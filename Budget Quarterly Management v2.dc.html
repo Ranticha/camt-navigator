@@ -20,9 +20,20 @@ a{color:#B8530A;text-decoration:none}a:hover{color:#B8530A;text-decoration:under
 button,input,select,textarea{font-family:inherit}
 .ico{display:inline-block;width:1em;height:1em;vertical-align:-.125em;flex:none;background:currentColor;-webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat}
 .ico.t{margin-right:.3em}
+:root{--ease-apple:cubic-bezier(.25,.1,.25,1)}
+button{transition:background-color .2s var(--ease-apple),border-color .2s var(--ease-apple),color .2s var(--ease-apple),opacity .2s var(--ease-apple),transform .15s var(--ease-apple)}
+button:active{transform:scale(.98)}
+@keyframes cam-fade-up{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes cam-fade{from{opacity:0}to{opacity:1}}
+@keyframes cam-grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.cam-pop{animation:cam-fade-up .25s var(--ease-apple) both}
+.cam-overlay{animation:cam-fade .2s var(--ease-apple) both}
+.cam-bar{transform-origin:bottom;animation:cam-grow .6s var(--ease-apple) both}
+.cam-cell{transition:background-color .3s var(--ease-apple),border-color .3s var(--ease-apple)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </helmet>
-<div style="display:grid;grid-template-columns:{{ sbGrid }};min-height:100vh;min-width:1280px;background:#FDFCF8;font-family:'IBM Plex Sans Thai',system-ui,sans-serif;color:#212529;font-size:14px;line-height:1.55">
+<div style="display:grid;transition:grid-template-columns .3s cubic-bezier(.25,.1,.25,1);grid-template-columns:{{ sbGrid }};min-height:100vh;min-width:1280px;background:#FDFCF8;font-family:'IBM Plex Sans Thai',system-ui,sans-serif;color:#212529;font-size:14px;line-height:1.55">
 
   <aside style="position:sticky;top:0;height:100vh;background:#fff;border-right:1px solid #E8DFD5;display:flex;flex-direction:column;overflow:auto;z-index:20">
     <div style="height:56px;flex:none;display:flex;align-items:center;justify-content:{{ sbJustify }};gap:10px;padding:0 12px;box-shadow:0 1px 3px rgba(0,0,0,.08)">
@@ -55,7 +66,7 @@ button,input,select,textarea{font-family:inherit}
         </button>
         <sc-if value="{{ profileOpen }}" hint-placeholder-val="{{ false }}">
           <div onClick="{{ closeProfile }}" style="position:fixed;inset:0;z-index:30"></div>
-          <div style="position:absolute;right:0;top:calc(100% + 8px);width:300px;background:#fff;border:1px solid #E8DFD5;border-radius:8px;box-shadow:0 8px 24px rgba(62,39,35,.14);padding:10px;z-index:31;display:flex;flex-direction:column;gap:6px">
+          <div class="cam-pop" style="position:absolute;right:0;top:calc(100% + 8px);width:300px;background:#fff;border:1px solid #E8DFD5;border-radius:8px;box-shadow:0 8px 24px rgba(62,39,35,.14);padding:10px;z-index:31;display:flex;flex-direction:column;gap:6px">
             <span style="font-size:12px;font-weight:600;color:#5C636A;padding:2px 6px">สลับบทบาท (ต้นแบบ)</span>
             <sc-for list="{{ roleOpts }}" as="o" hint-placeholder-count="5">
               <button onClick="{{ o.onClick }}" style="display:flex;flex-direction:column;align-items:flex-start;min-height:44px;padding:6px 10px;border-radius:6px;cursor:pointer;text-align:left;border:1px solid {{ o.border }};background:{{ o.bg }};color:#212529">
@@ -137,8 +148,8 @@ button,input,select,textarea{font-family:inherit}
               <div title="{{ c.tip }}" style="display:flex;flex-direction:column;gap:8px;padding:10px 12px 12px;border-radius:4px;background:{{ c.bg }};border:2px solid {{ c.ol }}">
                 <div style="display:flex;align-items:center;gap:8px;min-height:20px"><span style="font-weight:600;color:#3E2723">{{ c.name }}</span><span style="font-size:12px;color:#5C636A">{{ c.range }}</span><sc-if value="{{ c.isCur }}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;font-weight:600;color:#9A4A08;background:#fff;border:1px solid #E87722;border-radius:3px;padding:0 6px">ไตรมาสปัจจุบัน</span></sc-if></div>
                 <div style="height:180px;display:flex;align-items:flex-end;gap:2px;border-bottom:1px solid #D1C4B6;padding:0 14px">
-                  <div title="{{ c.confTip }}" style="flex:1;height:{{ c.confH }};border:1.5px solid #5C636A;border-bottom:none;border-radius:4px 4px 0 0;background:repeating-linear-gradient(45deg,#F7F3EC 0 3px,#E8DFD5 3px 4px)"></div>
-                  <div title="{{ c.actTip }}" style="flex:1;height:{{ c.actH }};background:#E87722;border-radius:4px 4px 0 0"></div>
+                  <div class="cam-bar" title="{{ c.confTip }}" style="flex:1;height:{{ c.confH }};border:1.5px solid #5C636A;border-bottom:none;border-radius:4px 4px 0 0;background:repeating-linear-gradient(45deg,#F7F3EC 0 3px,#E8DFD5 3px 4px)"></div>
+                  <div class="cam-bar" title="{{ c.actTip }}" style="flex:1;height:{{ c.actH }};background:#E87722;border-radius:4px 4px 0 0"></div>
                 </div>
                 <div style="display:flex;flex-direction:column;gap:2px;font-size:12px;line-height:1.4;font-variant-numeric:tabular-nums">
                   <span style="color:#5C636A">แผนที่ยืนยัน {{ c.conf }}<span class="baht">บาท</span></span>
@@ -168,10 +179,10 @@ button,input,select,textarea{font-family:inherit}
             <sc-for list="{{ ganttRows }}" as="g" hint-placeholder-count="6">
               <div style="display:grid;grid-template-columns:minmax(0,240px) repeat(4,minmax(0,1fr));gap:6px;align-items:center;min-height:34px">
                 <span style="display:block;min-width:0;overflow:hidden;clip-path:inset(0)"><span style="display:block;font-size:13px;font-weight:600;color:#212529;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ g.name }}</span><span style="display:block;font-size:11px;color:#5C636A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ g.unit }}{{ g.closed }}</span></span>
-                <div title="{{ g.c0tip }}" style="height:26px;border-radius:3px;background:{{ g.c0bg }};border:1px {{ g.c0bs }} {{ g.c0bd }};display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:{{ g.c0tc }};white-space:nowrap">{{ g.c0tx }}</div>
-                <div title="{{ g.c1tip }}" style="height:26px;border-radius:3px;background:{{ g.c1bg }};border:1px {{ g.c1bs }} {{ g.c1bd }};display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:{{ g.c1tc }};white-space:nowrap">{{ g.c1tx }}</div>
-                <div title="{{ g.c2tip }}" style="height:26px;border-radius:3px;background:{{ g.c2bg }};border:1px {{ g.c2bs }} {{ g.c2bd }};display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:{{ g.c2tc }};white-space:nowrap">{{ g.c2tx }}</div>
-                <div title="{{ g.c3tip }}" style="height:26px;border-radius:3px;background:{{ g.c3bg }};border:1px {{ g.c3bs }} {{ g.c3bd }};display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:{{ g.c3tc }};white-space:nowrap">{{ g.c3tx }}</div>
+                <div class="cam-cell" title="{{ g.c0tip }}" style="height:26px;border-radius:3px;background:{{ g.c0bg }};border:1px {{ g.c0bs }} {{ g.c0bd }};display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:{{ g.c0tc }};white-space:nowrap">{{ g.c0tx }}</div>
+                <div class="cam-cell" title="{{ g.c1tip }}" style="height:26px;border-radius:3px;background:{{ g.c1bg }};border:1px {{ g.c1bs }} {{ g.c1bd }};display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:{{ g.c1tc }};white-space:nowrap">{{ g.c1tx }}</div>
+                <div class="cam-cell" title="{{ g.c2tip }}" style="height:26px;border-radius:3px;background:{{ g.c2bg }};border:1px {{ g.c2bs }} {{ g.c2bd }};display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:{{ g.c2tc }};white-space:nowrap">{{ g.c2tx }}</div>
+                <div class="cam-cell" title="{{ g.c3tip }}" style="height:26px;border-radius:3px;background:{{ g.c3bg }};border:1px {{ g.c3bs }} {{ g.c3bd }};display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:{{ g.c3tc }};white-space:nowrap">{{ g.c3tx }}</div>
               </div>
             </sc-for>
           </div>
@@ -318,8 +329,8 @@ button,input,select,textarea{font-family:inherit}
               <sc-for list="{{ d.qchart }}" as="c" hint-placeholder-count="4">
                 <div style="display:flex;flex-direction:column;gap:6px;padding:8px 10px;border-radius:4px;background:{{ c.bg }}">
                   <div style="height:120px;display:flex;align-items:flex-end;gap:2px;border-bottom:1px solid #D1C4B6;padding:0 20px">
-                    <div title="{{ c.confTip }}" style="flex:1;height:{{ c.confH }};border:1.5px solid #5C636A;border-bottom:none;border-radius:4px 4px 0 0;background:repeating-linear-gradient(45deg,#F7F3EC 0 3px,#E8DFD5 3px 4px)"></div>
-                    <div title="{{ c.actTip }}" style="flex:1;height:{{ c.actH }};background:#E87722;border-radius:4px 4px 0 0"></div>
+                    <div class="cam-bar" title="{{ c.confTip }}" style="flex:1;height:{{ c.confH }};border:1.5px solid #5C636A;border-bottom:none;border-radius:4px 4px 0 0;background:repeating-linear-gradient(45deg,#F7F3EC 0 3px,#E8DFD5 3px 4px)"></div>
+                    <div class="cam-bar" title="{{ c.actTip }}" style="flex:1;height:{{ c.actH }};background:#E87722;border-radius:4px 4px 0 0"></div>
                   </div>
                   <div style="display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-size:12px"><span style="font-weight:600;color:#3E2723">{{ c.name }}</span><span style="font-weight:600;color:{{ c.pctC }}">{{ c.pct }} {{ c.status }}</span></div>
                 </div>
@@ -606,8 +617,8 @@ button,input,select,textarea{font-family:inherit}
   </div>
 
   <sc-if value="{{ hasModal }}" hint-placeholder-val="{{ false }}">
-    <div style="position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:flex;align-items:center;justify-content:center;padding:24px">
-      <div role="dialog" aria-modal="true" style="width:540px;max-width:100%;background:#fff;border-radius:6px;box-shadow:0 20px 50px rgba(0,0,0,.25);display:flex;flex-direction:column;overflow:hidden">
+    <div class="cam-overlay" style="position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:flex;align-items:center;justify-content:center;padding:24px">
+      <div class="cam-pop" role="dialog" aria-modal="true" style="width:540px;max-width:100%;background:#fff;border-radius:6px;box-shadow:0 20px 50px rgba(0,0,0,.25);display:flex;flex-direction:column;overflow:hidden">
         <div style="padding:14px 22px;background:#E87722;font-weight:600;font-size:19px;color:#3E2723">{{ modal.title }}</div>
         <div style="padding:18px 22px 6px;display:flex;flex-direction:column;gap:12px">
           <span style="font-size:15px;line-height:1.6">{{ modal.lead }}</span>
@@ -629,7 +640,7 @@ button,input,select,textarea{font-family:inherit}
     </div>
   </sc-if>
   <sc-if value="{{ hasImp }}" hint-placeholder-val="{{ false }}">
-    <div style="position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:55;display:flex;align-items:center;justify-content:center;padding:24px">
+    <div class="cam-overlay" style="position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:55;display:flex;align-items:center;justify-content:center;padding:24px">
       <div role="dialog" aria-modal="true" aria-label="นำเข้าข้อมูลเบิกจ่ายจาก Smart Office" style="width:760px;max-width:100%;max-height:calc(100vh - 48px);background:#fff;border-radius:6px;box-shadow:0 20px 50px rgba(0,0,0,.25);display:flex;flex-direction:column;overflow:hidden">
         <div style="padding:14px 22px;background:#E87722;font-weight:600;font-size:19px;color:#3E2723;flex:none">นำเข้าข้อมูลเบิกจ่ายจาก Smart Office</div>
         <div style="display:flex;align-items:center;gap:10px;padding:12px 22px;border-bottom:1px solid #E8DFD5;flex:none;flex-wrap:wrap">
@@ -782,7 +793,7 @@ button,input,select,textarea{font-family:inherit}
     </div>
   </sc-if>
   <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
-    <div role="status" style="position:fixed;right:24px;bottom:24px;z-index:60;background:#212529;color:#fff;border-radius:4px;padding:12px 16px;font-size:14px;display:flex;align-items:center;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,.25)"><span style="color:#E87722;font-weight:700"><span class="ico" style="--ico:url(./assets/icons/check.svg)"></span></span>{{ toast }}</div>
+    <div class="cam-pop" role="status" style="position:fixed;right:24px;bottom:24px;z-index:60;background:#212529;color:#fff;border-radius:4px;padding:12px 16px;font-size:14px;display:flex;align-items:center;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,.25)"><span style="color:#E87722;font-weight:700"><span class="ico" style="--ico:url(./assets/icons/check.svg)"></span></span>{{ toast }}</div>
   </sc-if>
 </div>
 </x-dc>
