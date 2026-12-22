@@ -75,7 +75,7 @@ button,input,select,textarea{font-family:inherit}
             <span style="font-size:13px;color:#5C636A">{{ dashSub }}</span>
           </div>
           <sc-if value="{{ isAdmin }}" hint-placeholder-val="{{ true }}">
-            <button onClick="{{ askImport }}" style="min-height:40px;padding:0 14px;border-radius:4px;border:1px solid #D1C4B6;background:#fff;color:#212529;cursor:pointer;font-size:14px;display:flex;align-items:center;gap:8px" style-hover="background:#F7F3EC">⤒ นำเข้าข้อมูลเบิกจ่าย (Excel จาก Smart Office)</button>
+            <button onClick="{{ askImport }}" style="min-height:40px;padding:0 14px;border-radius:4px;border:1px solid #D1C4B6;background:#fff;color:#212529;cursor:pointer;font-size:14px;display:flex;align-items:center;gap:8px" style-hover="background:#F7F3EC"><span style="display:flex;flex-direction:column;align-items:flex-start;line-height:1.3"><span>⤒ นำเข้าข้อมูลเบิกจ่ายจาก Smart Office</span><span style="font-size:11px;color:#5C636A">ล่าสุด {{ importAt }}</span></span></button>
           </sc-if>
         </div>
 
@@ -594,6 +594,159 @@ button,input,select,textarea{font-family:inherit}
       </div>
     </div>
   </sc-if>
+  <sc-if value="{{ hasImp }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:55;display:flex;align-items:center;justify-content:center;padding:24px">
+      <div role="dialog" aria-modal="true" aria-label="นำเข้าข้อมูลเบิกจ่ายจาก Smart Office" style="width:760px;max-width:100%;max-height:calc(100vh - 48px);background:#fff;border-radius:6px;box-shadow:0 20px 50px rgba(0,0,0,.25);display:flex;flex-direction:column;overflow:hidden">
+        <div style="padding:14px 22px;background:#E87722;font-weight:600;font-size:19px;color:#3E2723;flex:none">นำเข้าข้อมูลเบิกจ่ายจาก Smart Office</div>
+        <div style="display:flex;align-items:center;gap:10px;padding:12px 22px;border-bottom:1px solid #E8DFD5;flex:none;flex-wrap:wrap">
+          <sc-for list="{{ iv.steps }}" as="p" hint-placeholder-count="4">
+            <span style="display:flex;align-items:center;gap:8px;font-size:13px;color:{{ p.c }};font-weight:{{ p.w }}">
+              <span style="width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex:none;background:{{ p.bg }};color:{{ p.nc }};border:1.5px solid {{ p.border }}"><sc-if value="{{ p.done }}" hint-placeholder-val="{{ false }}"><span class="ico" style="--ico:url(./assets/icons/check.svg)"></span></sc-if><sc-if value="{{ p.notDone }}" hint-placeholder-val="{{ true }}">{{ p.n }}</sc-if></span>{{ p.label }}<sc-if value="{{ p.sep }}" hint-placeholder-val="{{ true }}"><span style="width:20px;height:1px;background:#D1C4B6;margin-left:2px"></span></sc-if>
+            </span>
+          </sc-for>
+        </div>
+        <div style="overflow:auto;display:flex;flex-direction:column;min-height:0">
+
+          <!-- 1 source -->
+          <sc-if value="{{ iv.isSource }}" hint-placeholder-val="{{ true }}">
+            <div style="padding:18px 22px 6px;display:flex;flex-direction:column;gap:14px">
+              <div style="padding:10px 14px;border-radius:4px;background:#F7F3EC;font-size:13px;color:#212529">{{ iv.lastText }}</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+                <div style="display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-radius:4px;border:2px solid #E87722;background:#FFF1E6">
+                  <span style="font-weight:600;font-size:15px">ไฟล์ Excel จาก Smart Office</span>
+                  <span style="font-size:12px;color:#5C636A">รายงานแยกตามประเภทโครงการ (.xlsx) · ใช้ชั่วคราวจนกว่าจะเชื่อมต่อ API ได้</span>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-radius:4px;border:1px solid #E8DFD5;background:#F7F3EC;opacity:.85">
+                  <span style="display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px;color:#5C636A">เชื่อมต่อ API Smart Office<span style="font-size:11px;font-weight:600;color:#6C3FB5;border:1px dashed #6C3FB5;border-radius:4px;padding:0 6px">[P]</span></span>
+                  <span style="font-size:12px;color:#5C636A">ยังไม่พร้อมใช้งาน · รอยืนยันกับผู้พัฒนา Smart Office</span>
+                </div>
+              </div>
+              <label style="display:flex;align-items:center;gap:10px;font-size:13px;color:#5C636A">ช่วงข้อมูล
+                <select value="{{ iv.range }}" onChange="{{ iv.onRange }}" style="height:38px;min-width:240px;border:1px solid #D1C4B6;border-radius:4px;padding:0 8px;font-size:14px;background:#fff;color:#212529"><option value="cur">{{ iv.curLabel }}</option><option value="year">สะสมทั้งปี</option></select>
+              </label>
+              <div onDragOver="{{ iv.onDragOver }}" onDrop="{{ iv.onDrop }}" style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px 16px;border:2px dashed #D1C4B6;border-radius:6px;background:#FDFCF8;text-align:center">
+                <sc-if value="{{ iv.noFile }}" hint-placeholder-val="{{ true }}">
+                  <span style="font-size:14px;color:#212529">ลากไฟล์มาวางที่นี่ หรือ</span>
+                  <button onClick="{{ iv.onPick }}" style="min-height:40px;padding:0 16px;border-radius:4px;border:1px solid #D1C4B6;background:#fff;color:#212529;font-size:14px;cursor:pointer;font-weight:600" style-hover="background:#F7F3EC">เลือกไฟล์ Excel</button>
+                  <span style="font-size:12px;color:#5C636A">รองรับ .xlsx ขนาดไม่เกิน 10 MB</span>
+                </sc-if>
+                <sc-if value="{{ iv.hasFile }}" hint-placeholder-val="{{ false }}">
+                  <span style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:4px;background:#E6EFE9;color:#1A4D2E;font-size:14px;font-weight:600"><span class="ico" style="--ico:url(./assets/icons/check.svg)"></span>{{ iv.fileText }}</span>
+                  <button onClick="{{ iv.onPick }}" style="min-height:36px;padding:0 14px;border-radius:4px;border:1px solid #D1C4B6;background:#fff;color:#212529;font-size:13px;cursor:pointer" style-hover="background:#F7F3EC">เปลี่ยนไฟล์</button>
+                </sc-if>
+              </div>
+              <ul style="margin:0;padding:0 0 0 20px;display:flex;flex-direction:column;gap:5px;font-size:13px;color:#5C636A;line-height:1.55">
+                <li>ใช้ชั่วคราวจนกว่าจะเชื่อมต่อ API ได้ (รอยืนยันกับผู้พัฒนา Smart Office)</li>
+                <li>รวมการโอนงบระหว่างโครงการ (โอนเข้า / โอนออก)</li>
+                <li>ข้อมูลไตรมาสที่รายงานแล้วจะไม่ถูกเขียนทับ</li>
+              </ul>
+              <button onClick="{{ iv.onFail }}" style="align-self:flex-start;border:none;background:none;padding:0;font-size:12px;color:#6C3FB5;text-decoration:underline dashed;cursor:pointer">จำลองไฟล์ผิดรูปแบบ [P]</button>
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:10px;padding:16px 22px 20px">
+              <button onClick="{{ iv.onCancel }}" style="min-height:42px;padding:0 18px;border-radius:4px;font-size:14px;cursor:pointer;border:1px solid #D1C4B6;background:#fff;color:#212529">ยกเลิก</button>
+              <button onClick="{{ iv.onNext }}" disabled="{{ iv.noFile }}" style="min-height:42px;padding:0 18px;border-radius:4px;font-size:14px;cursor:pointer;border:none;font-weight:600;background:{{ iv.nextBg }};color:{{ iv.nextC }}" style-hover="background:#B8530A">ถัดไป: อ่านไฟล์</button>
+            </div>
+          </sc-if>
+
+          <!-- 2 reading -->
+          <sc-if value="{{ iv.isReading }}" hint-placeholder-val="{{ false }}">
+            <div style="padding:18px 22px 6px;display:flex;flex-direction:column;gap:14px">
+              <span style="font-size:15px;line-height:1.6">กำลังอ่านไฟล์ {{ iv.fileName }} กรุณาอย่าปิดหน้าต่างนี้</span>
+              <div style="display:flex;flex-direction:column;gap:6px">
+                <div style="height:10px;border-radius:5px;background:#E8DFD5;overflow:hidden"><div style="height:100%;width:{{ iv.readW }};background:#E87722;transition:width .3s"></div></div>
+                <span style="font-size:13px;color:#5C636A;font-variant-numeric:tabular-nums">อ่านแล้ว {{ iv.read }} / {{ iv.total }} แถว</span>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:2px">
+                <sc-for list="{{ iv.phases }}" as="p" hint-placeholder-count="4">
+                  <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #E8DFD5;font-size:14px;color:{{ p.c }}">
+                    <span style="width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;flex:none;background:{{ p.bg }};color:#fff"><sc-if value="{{ p.done }}" hint-placeholder-val="{{ false }}"><span class="ico" style="--ico:url(./assets/icons/check.svg)"></span></sc-if></span>
+                    <span style="flex:1">{{ p.label }}</span><span style="font-size:12px;font-weight:600">{{ p.state }}</span>
+                  </div>
+                </sc-for>
+              </div>
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:10px;padding:16px 22px 20px">
+              <button onClick="{{ iv.onCancel }}" style="min-height:42px;padding:0 18px;border-radius:4px;font-size:14px;cursor:pointer;border:1px solid #D1C4B6;background:#fff;color:#212529">ยกเลิกการนำเข้า</button>
+            </div>
+          </sc-if>
+
+          <!-- error -->
+          <sc-if value="{{ iv.isError }}" hint-placeholder-val="{{ false }}">
+            <div style="padding:18px 22px 6px;display:flex;flex-direction:column;gap:12px">
+              <span style="font-size:19px;font-weight:600;color:#B42318"><span class="ico t" style="--ico:url(./assets/icons/alert-triangle.svg)"></span>อ่านไฟล์ไม่สำเร็จ</span>
+              <span style="font-size:15px;line-height:1.6">ไม่พบคอลัมน์ รหัสโครงการ ในแผ่นงานแรกของไฟล์</span>
+              <ul style="margin:0;padding:0 0 0 20px;display:flex;flex-direction:column;gap:5px;font-size:13px;color:#5C636A;line-height:1.55">
+                <li>ตรวจสอบว่าเลือก รายงานแยกตามประเภทโครงการ ใน Smart Office</li>
+                <li>ส่งออกเป็น .xlsx โดยไม่แก้ไขหัวคอลัมน์</li>
+                <li>ข้อมูลเดิมในระบบยังไม่ถูกเปลี่ยนแปลง</li>
+              </ul>
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:10px;padding:16px 22px 20px">
+              <button onClick="{{ iv.onCancel }}" style="min-height:42px;padding:0 18px;border-radius:4px;font-size:14px;cursor:pointer;border:1px solid #D1C4B6;background:#fff;color:#212529">ยกเลิก</button>
+              <button onClick="{{ iv.onRetry }}" style="min-height:42px;padding:0 18px;border-radius:4px;font-size:14px;cursor:pointer;border:none;font-weight:600;background:#E87722;color:#212529" style-hover="background:#B8530A">เลือกไฟล์ใหม่</button>
+            </div>
+          </sc-if>
+
+          <!-- 3 preview -->
+          <sc-if value="{{ iv.isPreview }}" hint-placeholder-val="{{ false }}">
+            <div style="padding:18px 22px 6px;display:flex;flex-direction:column;gap:12px">
+              <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px">
+                <sc-for list="{{ iv.tiles }}" as="t" hint-placeholder-count="4">
+                  <div style="display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:4px;background:{{ t.bg }};border:1px solid #E8DFD5">
+                    <span style="font-size:20px;font-weight:700;color:{{ t.c }};font-variant-numeric:tabular-nums">{{ t.big }}</span>
+                    <span style="font-size:12px;color:#212529;line-height:1.4">{{ t.label }}</span>
+                  </div>
+                </sc-for>
+              </div>
+              <div style="display:flex;gap:8px">
+                <sc-for list="{{ iv.tabs }}" as="t" hint-placeholder-count="2">
+                  <button onClick="{{ t.onClick }}" style="min-height:36px;padding:0 14px;border-radius:4px;font-size:13px;font-weight:600;cursor:pointer;border:1px solid {{ t.border }};background:{{ t.bg }};color:{{ t.color }}">{{ t.label }}</button>
+                </sc-for>
+              </div>
+              <div style="border:1px solid #E8DFD5;border-radius:4px;overflow:auto;max-height:320px">
+                <div style="min-width:680px">
+                  <div style="display:grid;grid-template-columns:56px 128px 100px minmax(110px,1fr) 104px 128px;gap:8px;padding:0 12px;min-height:38px;align-items:center;background:#F7F3EC;color:#3E2723;border-bottom:1px solid #E8DFD5;font-size:12px;font-weight:600;position:sticky;top:0">
+                    <span>วันที่</span><span>เลขที่เอกสาร</span><span>รหัสในไฟล์</span><span>โครงการที่จับคู่</span><span style="text-align:right">จำนวนเงิน</span><span>สถานะ</span>
+                  </div>
+                  <sc-for list="{{ iv.rows }}" as="r" hint-placeholder-count="6">
+                    <div style="display:grid;grid-template-columns:56px 128px 100px minmax(110px,1fr) 104px 128px;gap:8px;padding:6px 12px;min-height:44px;align-items:center;border-bottom:1px solid #E8DFD5;font-size:12px;background:{{ r.bg }}">
+                      <span>{{ r.date }}</span><span style="font-family:monospace;font-size:11px;word-break:break-all">{{ r.doc }}</span><span style="font-family:monospace;font-size:11px;color:{{ r.codeC }}">{{ r.code }}</span>
+                      <span style="min-width:0">
+                        <sc-if value="{{ r.isUn }}" hint-placeholder-val="{{ false }}"><select value="{{ r.fixVal }}" onChange="{{ r.onFix }}" aria-label="เลือกโครงการสำหรับ {{ r.code }}" style="height:32px;width:100%;border:1px solid #D1C4B6;border-radius:4px;padding:0 6px;font-size:12px;background:#fff;color:#212529"><sc-for list="{{ r.opts }}" as="o" hint-placeholder-count="3"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></select></sc-if>
+                        <sc-if value="{{ r.notUn }}" hint-placeholder-val="{{ true }}">{{ r.proj }}</sc-if>
+                      </span>
+                      <span style="text-align:right;font-variant-numeric:tabular-nums">{{ r.amt }}</span>
+                      <span style="display:flex;flex-direction:column;gap:1px;line-height:1.35"><span style="font-weight:600;color:{{ r.stC }}">{{ r.st }}</span><sc-if value="{{ r.hasSub }}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;color:#5C636A">{{ r.sub }}</span></sc-if></span>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+              <span style="font-size:12px;color:#5C636A">{{ iv.foot }}</span>
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:10px;padding:16px 22px 20px">
+              <button onClick="{{ iv.onBack }}" style="min-height:42px;padding:0 18px;border-radius:4px;font-size:14px;cursor:pointer;border:1px solid #D1C4B6;background:#fff;color:#212529">ย้อนกลับ</button>
+              <button onClick="{{ iv.onConfirm }}" style="min-height:42px;padding:0 18px;border-radius:4px;font-size:14px;cursor:pointer;border:none;font-weight:600;background:#E87722;color:#212529" style-hover="background:#B8530A">{{ iv.confirmLabel }}</button>
+            </div>
+          </sc-if>
+
+          <!-- 4 done -->
+          <sc-if value="{{ iv.isDone }}" hint-placeholder-val="{{ false }}">
+            <div style="padding:18px 22px 6px;display:flex;flex-direction:column;gap:10px">
+              <span style="display:flex;align-items:center;gap:10px;font-size:19px;font-weight:600;color:#1A4D2E"><span style="width:28px;height:28px;border-radius:50%;background:#1A4D2E;color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px"><span class="ico" style="--ico:url(./assets/icons/check.svg)"></span></span>นำเข้าข้อมูลสำเร็จ</span>
+              <ul style="margin:0;padding:0 0 0 20px;display:flex;flex-direction:column;gap:5px;font-size:14px;color:#212529;line-height:1.55">
+                <sc-for list="{{ iv.doneLines }}" as="l" hint-placeholder-count="5"><li>{{ l }}</li></sc-for>
+              </ul>
+            </div>
+            <div style="display:flex;justify-content:flex-end;gap:10px;padding:16px 22px 20px">
+              <button onClick="{{ iv.onAlerts }}" style="min-height:42px;padding:0 18px;border-radius:4px;font-size:14px;cursor:pointer;border:1px solid #D1C4B6;background:#fff;color:#212529">ดูการแจ้งเตือน</button>
+              <button onClick="{{ iv.onCancel }}" style="min-height:42px;padding:0 18px;border-radius:4px;font-size:14px;cursor:pointer;border:none;font-weight:600;background:#E87722;color:#212529" style-hover="background:#B8530A">ปิด</button>
+            </div>
+          </sc-if>
+
+        </div>
+      </div>
+    </div>
+  </sc-if>
   <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
     <div role="status" style="position:fixed;right:24px;bottom:24px;z-index:60;background:#212529;color:#fff;border-radius:4px;padding:12px 16px;font-size:14px;display:flex;align-items:center;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,.25)"><span style="color:#E87722;font-weight:700"><span class="ico" style="--ico:url(./assets/icons/check.svg)"></span></span>{{ toast }}</div>
   </sc-if>
@@ -718,13 +871,44 @@ class Component extends DCLogic {
       requests:[se&&{id:'rq1',itemId:se.id,at:new Date(base.getTime()-3600e3*0.4),reason:'จำนวนผู้เข้าร่วมงานเพิ่มขึ้น ขอเพิ่มยอด Q3 เป็น 150,000 บาท',status:'pending'},hr&&{id:'rq2',itemId:hr.id,at:new Date(base.getTime()-3600e3*20),reason:'ยืนยันยอดผิด ต้องการแก้ไขให้ตรงกับใบเสนอราคา',status:'pending'}].filter(Boolean),
       unlocks:{},returns:{},followed:{},logs:{},
       notices:[{id:'n0',unit:'DG',itemId:null,at:qDate(2569,cqi,1,8,30),from:'น้ำมนต์ ผกามาศ',msg:'เปิดให้ยืนยันแผน '+QN[cqi]+' แล้ว กรุณายืนยันหรือแก้ไขยอดภายในวันที่ '+dS(qDate(2569,cqi,15))}],
-      modal:null,modalOpt:2,msgText:'',toast:null,tick:0};
+      modal:null,modalOpt:2,msgText:'',toast:null,tick:0,
+      imp:null,lastImport:{at:new Date(base.getTime()-864e5-1800e3),by:'งานนโยบายและแผน',file:'SmartOffice_เบิกจ่าย_2569.xlsx',rows:null,projects:D.items.length,amount:null,skipped:0}};
     const w=WF2[p.wf];if(w)Object.assign(this.state,w.s(D,(c,pre)=>D.items.find(x=>x.unit.c===c&&x.name.startsWith(pre))));
   }
   componentDidMount(){const w=WF2[this.props.wf];if(w){wfRun(this,w);return}this._iv=setInterval(()=>{const S=this.state;if(Object.keys(S.unlocks).length&&['window','confirm','detail'].includes(S.screen))this.setState({tick:Math.floor((Date.now()-this.t0)/1000)})},1000)}
-  componentWillUnmount(){clearInterval(this._iv);clearTimeout(this._t)}
+  componentWillUnmount(){clearInterval(this._iv);clearTimeout(this._t);clearInterval(this._impT)}
   go(screen,extra){this.setState(s=>({screen,prev:s.screen==='detail'?s.prev:s.screen,...(extra||{})}));const m=document.scrollingElement;if(m)m.scrollTop=0}
   showToast(t){this.setState({toast:t});clearTimeout(this._t);this._t=setTimeout(()=>this.setState({toast:null}),3200)}
+  // ---- Smart Office import (simulated, never writes act[]) ----
+  impOpen(){this.setState({imp:{step:'source',src:'excel',range:'cur',file:null,phase:0,read:0,total:0,fixes:{},filter:'issues',fail:false}})}
+  impPatch(p){this.setState(s=>s.imp?{imp:{...s.imp,...p}}:null)}
+  impStop(){clearInterval(this._impT);this._impT=null}
+  impCancel(){this.impStop();this.setState({imp:null})}
+  impRead(total,fail){
+    this.impStop();let t=0;
+    this.impPatch({step:'reading',phase:0,read:0,total});
+    this._impT=setInterval(()=>{
+      t++;
+      if(fail&&t>=6){this.impStop();this.impPatch({step:'error'});return}
+      if(t>=8){this.impStop();this.impPatch({step:'preview',phase:4,read:total,filter:'issues'});return}
+      this.impPatch({phase:Math.floor(t/2),read:Math.round(total*t/8)});
+    },350);
+  }
+  // rows come from each item's existing pays, plus 2 unmatched codes and 1 conflict
+  impRows(items,range,cqi,baseNow){
+    const lastQ=Math.max(0,Math.min(cqi,4)-1),rows=[];
+    items.forEach(it=>it.pays.forEach((p,i)=>{
+      const q=Math.floor(((p.at.getMonth()+3)%12)/3);
+      if(range==='cur'&&q!==lastQ)return;
+      rows.push({id:it.id+'|'+i,at:p.at,q,doc:p.doc||it.code,code:it.code,name:it.name,itemId:it.id,unitC:it.unit.c,amt:p.amt,kind:'ok'});
+    }));
+    const se=rows.filter(r=>r.name==='SE Show Pro 2569'&&r.unitC==='SE');
+    const cf=se.find(r=>/REQ003$/.test(r.doc))||se[se.length-1];
+    if(cf){cf.kind='conflict';cf.fileAmt=cf.amt+2000}
+    rows.push({id:'u1',at:new Date(baseNow.getTime()-3*864e5),q:lastQ,doc:'2569-DG-0O3-REQ001',code:'2569-DG-0O3',name:'',itemId:null,unitC:'DG',amt:3200,kind:'unmatched'});
+    rows.push({id:'u2',at:new Date(baseNow.getTime()-5*864e5),q:lastQ,doc:'2569-XX-014-REQ001',code:'2569-XX-014',name:'',itemId:null,unitC:'XX',amt:7850,kind:'unmatched'});
+    return rows.sort((a,b)=>b.at-a.at);
+  }
   addLog(id,e){this.setState(s=>({logs:{...s.logs,[id]:[...(s.logs[id]||[]),e]}}))}
   renderVals(){
     const S=this.state,P=this.props,cqP=Math.min(4,Math.max(2,+(P.currentQuarter??3)));
@@ -928,6 +1112,66 @@ class Component extends DCLogic {
       unit:[['dash','ภาพรวมหน่วยงาน','layout-grid'],['confirm','ยืนยันแผนไตรมาส','pencil',isCur?SX.filter(x=>x.needs&&!x.confirmed).length:0],['return','คืนงบที่ไม่ได้ใช้','corner-up-left',pendRet.length],['alerts','ข้อความและการแจ้งเตือน','bell',myNotices.length],['report','รายงานรายไตรมาส','menu']],
       head:[['dash','ภาพรวมหน่วยงาน','layout-grid'],['report','รายงานรายไตรมาส','menu']],fin:[['dash','ภาพรวมทุกรายการ','layout-grid'],['report','รายงานรายไตรมาส','menu']],exec:[['dash','ภาพรวมผู้บริหาร','layout-grid'],['report','รายงานรายไตรมาส','menu']]}[S.role];
     const activeNav=S.screen==='detail'?S.prev:S.screen;
+    // ---- Smart Office import view model ----
+    const LI=S.lastImport;
+    let iv={},hasImp=!!S.imp;
+    if(S.imp){
+      const im=S.imp,rows=this.impRows(items,im.range,cqi,baseNow),fx=im.fixes;
+      const okRows=rows.filter(r=>r.kind==='ok'),unRows=rows.filter(r=>r.kind==='unmatched'),cfRows=rows.filter(r=>r.kind==='conflict');
+      const fixed=unRows.filter(r=>fx[r.id]&&fx[r.id]!=='skip'),open_=unRows.filter(r=>!fx[r.id]);
+      const inRows=[...okRows,...fixed],amt=sum(inRows,r=>r.amt);
+      const projSet=new Set([...okRows.map(r=>r.itemId),...fixed.map(r=>fx[r.id])]);
+      const skipN=unRows.length-fixed.length+cfRows.length;
+      const issues=unRows.length+cfRows.length;
+      const stepNo={source:0,reading:1,error:1,preview:2,done:3}[im.step];
+      const sName=['เลือกแหล่งข้อมูล','อ่านไฟล์','ตรวจสอบการจับคู่','เสร็จสิ้น'];
+      const steps=sName.map((label,i)=>{const done=i<stepNo||im.step==='done',act=i===stepNo&&im.step!=='done';
+        return{n:i+1,label,done,notDone:!done,sep:i<3,w:act?600:400,c:act?'#212529':done?'#1A4D2E':'#5C636A',bg:done?'#1A4D2E':act?'#E87722':'#F7F3EC',nc:done?'#fff':act?'#212529':'#5C636A',border:done?'#1A4D2E':act?'#E87722':'#8A8F94'}});
+      const pLabels=['อัปโหลดไฟล์','อ่านคอลัมน์ (วันที่ · เลขที่เอกสาร · รหัสโครงการ · จำนวนเงิน)','จับคู่รหัสโครงการกับรายการจาก Module 2','ตรวจสอบไตรมาสที่รายงานแล้ว'];
+      const phases=pLabels.map((label,i)=>{const done=im.phase>i,act=im.phase===i&&im.step==='reading';
+        return{label,done,state:done?'เสร็จแล้ว':act?'กำลังดำเนินการ':'รอดำเนินการ',c:done?'#1A4D2E':act?'#9A4A08':'#5C636A',bg:done?'#1A4D2E':act?'#E87722':'#8A8F94'}});
+      const unitItems=c=>{const m=items.filter(x=>x.unit.c===c);return m.length?m:items};
+      const shown=im.filter==='issues'?rows.filter(r=>r.kind!=='ok'):rows;
+      const vrows=shown.map(r=>{
+        const un=r.kind==='unmatched',cf=r.kind==='conflict',fv=fx[r.id]||'';
+        const base_={date:dS(r.at),doc:r.doc,code:r.code,amt:fmtB(r.kind==='conflict'?r.fileAmt:r.amt),isUn:un,notUn:!un,codeC:un?C.bad:'#212529',hasSub:false,sub:'',bg:'#fff'};
+        if(un){const fixedItem=fv&&fv!=='skip'?items.find(x=>x.id===fv):null;
+          return{...base_,bg:fv?'#fff':C.badBg,fixVal:fv,opts:[{v:'',l:'เลือกโครงการ…'},...unitItems(r.unitC).map(x=>({v:x.id,l:x.name})),{v:'skip',l:'ข้ามแถวนี้'}],onFix:e=>this.impPatch({fixes:{...im.fixes,[r.id]:e.target.value}}),
+            st:!fv?'ไม่พบรหัสโครงการ':fv==='skip'?'ข้าม':'จับคู่ด้วยตนเอง',stC:!fv?C.bad:fv==='skip'?'#5C636A':C.ok,proj:fixedItem?fixedItem.name:''}}
+        if(cf)return{...base_,bg:C.warnBg,proj:r.name,st:'ไม่เขียนทับ',stC:C.warn,hasSub:true,sub:QN[r.q]+' รายงานแล้ว · ในระบบ '+fmtB(r.amt)+' · ในไฟล์ '+fmtB(r.fileAmt)};
+        return{...base_,proj:r.name,st:'จับคู่แล้ว',stC:C.ok};
+      });
+      const tiles=[
+        {big:okRows.length+' แถว',label:'จับคู่ได้ · '+new Set(okRows.map(r=>r.itemId)).size+' โครงการ',c:C.ok,bg:C.okBg},
+        {big:unRows.length+' แถว',label:'ไม่พบรหัสโครงการ',c:C.bad,bg:unRows.length?C.badBg:'#fff'},
+        {big:cfRows.length+' แถว',label:'ขัดแย้งกับไตรมาสที่รายงานแล้ว',c:C.warn,bg:cfRows.length?C.warnBg:'#fff'},
+        {big:fmt(amt),label:'ยอดรวมที่จะนำเข้า (บาท)',c:'#212529',bg:'#F7F3EC'}];
+      const tabs=[['issues','ต้องตรวจสอบ ('+issues+')'],['all','ทั้งหมด ('+rows.length+')']].map(([k,label])=>({label,onClick:()=>this.impPatch({filter:k}),border:im.filter===k?'#3E2723':'#D1C4B6',bg:im.filter===k?'#3E2723':'#fff',color:im.filter===k?'#fff':'#212529'}));
+      const R_=ROLES[S.role];
+      const finish=()=>{const at=this.nowD();
+        this.impStop();
+        this.setState(s=>({imp:{...s.imp,step:'done',result:{at,m:inRows.length,p:projSet.size,x:amt,s:skipN,a:unRows.length-fixed.length,b:cfRows.length,file:im.file.name,by:R_.name}},
+          lastImport:{at,by:R_.name,file:im.file.name,rows:inRows.length,projects:projSet.size,amount:amt,skipped:skipN}}));
+        this.showToast('นำเข้าข้อมูลสำเร็จ · '+inRows.length+' แถว')};
+      const rs=im.result;
+      iv={steps,phases,rows:vrows,tiles,tabs,
+        isSource:im.step==='source',isReading:im.step==='reading',isError:im.step==='error',isPreview:im.step==='preview',isDone:im.step==='done',
+        lastText:'นำเข้าล่าสุด '+dT(LI.at)+' โดย '+LI.by+' · จับคู่ได้ '+LI.projects+' โครงการ',
+        range:im.range,curLabel:'ไตรมาสปัจจุบัน ('+QN[Math.min(cqi,3)]+' '+QR[Math.min(cqi,3)]+')',onRange:e=>this.impPatch({range:e.target.value}),
+        noFile:!im.file,hasFile:!!im.file,fileName:im.file?im.file.name:'',fileText:im.file?im.file.name+' · '+im.file.size:'',
+        onPick:()=>this.impPatch({file:{name:'SmartOffice_เบิกจ่าย_2569.xlsx',size:'48 KB'}}),
+        onDragOver:e=>e.preventDefault(),onDrop:e=>{e.preventDefault();this.impPatch({file:{name:'SmartOffice_เบิกจ่าย_2569.xlsx',size:'48 KB'}})},
+        onFail:()=>this.impPatch({fail:!im.fail,file:{name:'SmartOffice_เบิกจ่าย_2569.xlsx',size:'48 KB'}}),
+        nextBg:im.file?'#E87722':'#E8DFD5',nextC:im.file?'#212529':'#8A8F94',
+        onNext:()=>this.impRead(rows.length,im.fail),
+        readW:im.total?Math.round(im.read/im.total*100)+'%':'0%',read:im.read,total:im.total,
+        onCancel:()=>this.impCancel(),onRetry:()=>this.impPatch({step:'source',file:null,fail:false,phase:0,read:0}),
+        onBack:()=>this.impPatch({step:'source'}),
+        foot:'แถวที่ยังไม่จัดการ '+open_.length+' แถว จะถูกข้ามและบันทึกไว้ในประวัติการนำเข้า',
+        confirmLabel:'นำเข้า '+inRows.length+' แถว ('+fmtB(amt)+')',onConfirm:finish,
+        doneLines:rs?['นำเข้าเมื่อ '+dT(rs.at)+' โดย '+rs.by,'ไฟล์ '+rs.file,'นำเข้า '+rs.m+' แถว · '+rs.p+' โครงการ · รวม '+fmtB(rs.x),'ข้าม '+rs.s+' แถว (ไม่พบรหัส '+rs.a+' · ไตรมาสที่รายงานแล้ว '+rs.b+')','ระบบตรวจการแจ้งเตือนใหม่จากข้อมูลชุดนี้แล้ว']:[],
+        onAlerts:()=>{this.impCancel();this.go('alerts')}};
+    }
     const nav=navDef.map(([k,l,ic,b])=>{const on=activeNav===k;return{label:l,ico:IC(ic),bar:on?'#E87722':'transparent',bg:on?'#FFF1E6':'transparent',color:on?'#B8530A':'#5C636A',iconColor:on?'#B8530A':'#5C636A',hasBadge:!!b,badge:b,onClick:()=>this.go(k,k==='dash'?{unitView:null}:{})}});
     const roleOpts=Object.keys(ROLES).map(k=>({label:ROLES[k].label,sub:ROLES[k].sub,border:S.role===k?'#E87722':'#E8DFD5',bg:S.role===k?'#FFF1E6':'#fff',onClick:()=>this.setState({role:k,screen:'dash',unitView:null,dashMode:null,reportQ:undefined})}));
     const mo=S.modal;
@@ -938,9 +1182,9 @@ class Component extends DCLogic {
       isAdmin,isCurYear:isCur,notCurYear:!isCur,showBack:R.all&&!!S.unitView,backAll:()=>this.go('dash',{unitView:null}),scopeName:scopeU?scopeU.n:'ทุกหน่วยงาน',
       dashTitle:scopeU?scopeU.n:S.role==='exec'?'ภาพรวมงบประมาณวิทยาลัย':'ภาพรวมงบประมาณ ปีงบประมาณ '+fy,
       dashSub:scopeU?TYPES[scopeU.t]+' · ปีงบประมาณ '+fy+(S.role==='head'?' · มุมมองหัวหน้าหน่วยงาน (อ่านอย่างเดียว)':''):'วิทยาลัยศิลปะ สื่อ และเทคโนโลยี · '+UNITS.length+' หน่วยงาน · ข้อมูลเรียลไทม์',
-      askImport:()=>this.setState({modal:{title:'นำเข้าข้อมูลเบิกจ่ายจาก Smart Office',lead:'อัปโหลดไฟล์ Excel ที่ส่งออกจาก Smart Office (รายงานแยกตามประเภทโครงการ) ระบบจะจับคู่ด้วยรหัสโครงการ',lines:['ใช้ชั่วคราวจนกว่าจะเชื่อมต่อ API ได้ (รอยืนยันกับผู้พัฒนา Smart Office)','รวมการโอนงบระหว่างโครงการ (โอนเข้า / โอนออก)','ข้อมูลไตรมาสที่รายงานแล้วจะไม่ถูกเขียนทับ'],confirm:'เลือกไฟล์ Excel',onConfirm:()=>{this.setState({modal:null});this.showToast('นำเข้าข้อมูลสำเร็จ · จับคู่ได้ '+items.length+' โครงการ')}}}),
+      askImport:()=>this.impOpen(),hasImp,iv,
       yearVal:String(fy),onYear:e=>this.setState({year:+e.target.value,reportQ:undefined}),qfVal:String(S.qf),onQf:e=>this.setState({qf:e.target.value}),
-      canPickUnit:!!R.all,unitList:UNITS,unitVal:S.unitView||'',onUnit:e=>this.go('dash',{unitView:e.target.value||null}),importAt:dT(new Date(baseNow.getTime()-864e5*1-3600e3*0.5)),importNote:(isAdmin?'ข้อมูลเบิกจ่ายจาก Smart Office · นำเข้าล่าสุด ':'ข้อมูลเบิกจ่ายจาก Smart Office · งานแผนเป็นผู้นำเข้า · อัปเดตล่าสุด ')+dT(new Date(baseNow.getTime()-864e5*1-3600e3*0.5)),
+      canPickUnit:!!R.all,unitList:UNITS,unitVal:S.unitView||'',onUnit:e=>this.go('dash',{unitView:e.target.value||null}),importAt:dT(LI.at),importNote:(isAdmin?'ข้อมูลเบิกจ่ายจาก Smart Office · นำเข้าล่าสุด ':'ข้อมูลเบิกจ่ายจาก Smart Office · งานแผนเป็นผู้นำเข้า · อัปเดตล่าสุด ')+dT(LI.at),
       banner,kpis,qchart,scopeAll:!scopeCode,scopeOne:!!scopeCode,st,riskSub:lowN+' จาก '+riskPool.length+' โครงการเบิกจ่ายต่ำกว่า 50% ของแผนที่ยืนยัน ('+qLabel+')',risk,riskEmpty:!risk.length,
       goWindowOrConfirm:()=>this.go(isAdmin?'window':S.role==='unit'?'confirm':'dash'),tableTitle:dashMode==='unit'?'โครงการตามแผน / ไม่ตามแผน รายหน่วยงาน':'ภาพรวมตามประเภทหน่วยงาน',firstCol:dashMode==='unit'?'หน่วยงาน':'ประเภทหน่วยงาน',modeOpts,groupRows,projRows,projRowsN:projRows.length,
       d,showCode:S.showCode,toggleCode:()=>this.setState(s=>({showCode:!s.showCode})),goBack:()=>this.go(S.prev||'dash'),
