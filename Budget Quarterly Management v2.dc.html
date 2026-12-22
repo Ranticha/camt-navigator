@@ -117,6 +117,32 @@ button,input,select,textarea{font-family:inherit}
           </sc-for>
         </div>
 
+        <section style="background:#fff;border:1px solid #E8DFD5;border-radius:4px;padding:16px 18px;display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+            <div style="display:flex;flex-direction:column"><span style="font-size:17px;font-weight:600;color:#3E2723">การเบิกจ่ายรายไตรมาส</span><span style="font-size:12px;color:#5C636A">แผนที่ยืนยันเทียบกับเบิกจ่ายจริง (Smart Office)</span></div>
+            <div style="display:flex;align-items:center;gap:14px;font-size:12px;color:#5C636A">
+              <span style="display:flex;align-items:center;gap:6px"><span style="width:14px;height:10px;border-radius:2px;border:1.5px solid #5C636A;background:repeating-linear-gradient(45deg,#F7F3EC 0 3px,#E8DFD5 3px 4px)"></span>แผนที่ยืนยัน</span>
+              <span style="display:flex;align-items:center;gap:6px"><span style="width:14px;height:10px;border-radius:2px;background:#E87722"></span>เบิกจ่ายจริง</span>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px">
+            <sc-for list="{{ qchart }}" as="c" hint-placeholder-count="4">
+              <div title="{{ c.tip }}" style="display:flex;flex-direction:column;gap:8px;padding:10px 12px 12px;border-radius:4px;background:{{ c.bg }};border:2px solid {{ c.ol }}">
+                <div style="display:flex;align-items:center;gap:8px;min-height:20px"><span style="font-weight:600;color:#3E2723">{{ c.name }}</span><span style="font-size:12px;color:#5C636A">{{ c.range }}</span><sc-if value="{{ c.isCur }}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;font-weight:600;color:#9A4A08;background:#fff;border:1px solid #E87722;border-radius:3px;padding:0 6px">ไตรมาสปัจจุบัน</span></sc-if></div>
+                <div style="height:180px;display:flex;align-items:flex-end;gap:2px;border-bottom:1px solid #D1C4B6;padding:0 14px">
+                  <div title="{{ c.confTip }}" style="flex:1;height:{{ c.confH }};border:1.5px solid #5C636A;border-bottom:none;border-radius:4px 4px 0 0;background:repeating-linear-gradient(45deg,#F7F3EC 0 3px,#E8DFD5 3px 4px)"></div>
+                  <div title="{{ c.actTip }}" style="flex:1;height:{{ c.actH }};background:#E87722;border-radius:4px 4px 0 0"></div>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:2px;font-size:12px;line-height:1.4;font-variant-numeric:tabular-nums">
+                  <span style="color:#5C636A">แผนที่ยืนยัน {{ c.conf }}<span class="baht">บาท</span></span>
+                  <span style="color:#212529">{{ c.act }}<sc-if value="{{ c.hasAct }}" hint-placeholder-val="{{ true }}"><span class="baht">บาท</span></sc-if></span>
+                  <sc-if value="{{ c.hasAct }}" hint-placeholder-val="{{ true }}"><span style="font-weight:600;color:{{ c.pctC }}">{{ c.pct }} · {{ c.status }}</span></sc-if>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </section>
+
         <sc-if value="{{ scopeAll }}" hint-placeholder-val="{{ true }}">
           <div style="display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:14px;align-items:start">
             <section style="background:#fff;border:1px solid #E8DFD5;border-radius:4px;overflow:hidden">
@@ -704,6 +730,21 @@ class Component extends DCLogic {
         :{label:'งบกลางคงเหลือ',value:fmt(central),sub:'จากงบรวม '+fmtB(TOTAL)+' · รวมเงินคืน '+fmtB(retSum),subC:'#5C636A',accent:'#3E2723'}];
     const disb=SX.filter(x=>!x.it.closed).length,closed=SX.length-disb,pend=SX.filter(x=>x.needs&&!x.confirmed).length;
     const st={disb,closed,disbW:SX.length?disb/SX.length*100+'%':'0%',closedW:SX.length?closed/SX.length*100+'%':'0%',pending:pend,pendingSub:winOpen?'ช่วงยืนยันเปิดถึง '+dS(winEnd):'ช่วงยืนยันปิดแล้ว · ใช้แผนเดิม',total:SX.length,units:new Set(SX.map(x=>x.it.unit.c)).size};
+    // quarterly chart: confirmed plan vs actual, 4 quarters of the fiscal year
+    const qrows=[0,1,2,3].map(q=>({q,conf:sum(SX,x=>x.effs[q]),plan:sum(SX,x=>x.it.plan[q]),act:q<cqi?sum(SX,x=>x.it.act[q]):null}));
+    const qMax=Math.max(1,...qrows.map(r=>Math.max(r.conf,r.act||0)));
+    const barH=v=>v>0?Math.max(1.5,v/qMax*100)+'%':'0%';
+    const qchart=qrows.map(r=>{
+      const p=r.act!=null&&r.conf?r.act/r.conf*100:null;
+      const status=r.act==null?'':p==null?'ไม่มีแผน':p<80?'ต่ำกว่าแผน':p<=105?'ตามแผน':'เกินแผน';
+      const cur=r.q===cqi&&isCur;
+      const sel=qf!=='all'&&qf===r.q;
+      return{name:QN[r.q],range:QR[r.q],isCur:cur,conf:fmt(r.conf),act:r.act==null?'ยังไม่ถึงไตรมาส':'เบิกจ่ายจริง '+fmt(r.act),hasAct:r.act!=null,
+        pct:pctS(p),pctC:pctC(p)==='#E87722'?C.warn:pctC(p),status,confH:barH(r.conf),actH:barH(r.act||0),
+        bg:cur?'#FFF1E6':'#fff',ol:sel?'#3E2723':cur?'#FFF1E6':'transparent',
+        confTip:QN[r.q]+' แผนที่ยืนยัน '+fmtB(r.conf)+' (แผนเดิม '+fmtB(r.plan)+')',
+        actTip:QN[r.q]+(r.act==null?' ยังไม่ถึงไตรมาส':' เบิกจ่ายจริง '+fmtB(r.act)),
+        tip:QN[r.q]+' '+QR[r.q]}});
     const riskPool=SX.filter(x=>!x.it.closed&&met(x).conf>0).map(x=>({x,p:met(x).act/met(x).conf*100})).sort((a,b)=>a.p-b.p);
     const lowN=riskPool.filter(r=>r.p<50).length;
     const risk=riskPool.slice(0,5).filter(r=>r.p<80).map(({x,p})=>({name:x.it.name,unit:x.it.unit.n,toQ:qLabel,conf:fmt(met(x).conf),act:fmt(met(x).act),pct:pctS(p),barW:Math.min(p,100)+'%',c:pctC(p),open:open(x.it)}));
@@ -858,7 +899,7 @@ class Component extends DCLogic {
       askImport:()=>this.setState({modal:{title:'นำเข้าข้อมูลเบิกจ่ายจาก Smart Office',lead:'อัปโหลดไฟล์ Excel ที่ส่งออกจาก Smart Office (รายงานแยกตามประเภทโครงการ) ระบบจะจับคู่ด้วยรหัสโครงการ',lines:['ใช้ชั่วคราวจนกว่าจะเชื่อมต่อ API ได้ (รอยืนยันกับผู้พัฒนา Smart Office)','รวมการโอนงบระหว่างโครงการ (โอนเข้า / โอนออก)','ข้อมูลไตรมาสที่รายงานแล้วจะไม่ถูกเขียนทับ'],confirm:'เลือกไฟล์ Excel',onConfirm:()=>{this.setState({modal:null});this.showToast('นำเข้าข้อมูลสำเร็จ · จับคู่ได้ '+items.length+' โครงการ')}}}),
       yearVal:String(fy),onYear:e=>this.setState({year:+e.target.value,reportQ:undefined}),qfVal:String(S.qf),onQf:e=>this.setState({qf:e.target.value}),
       canPickUnit:!!R.all,unitList:UNITS,unitVal:S.unitView||'',onUnit:e=>this.go('dash',{unitView:e.target.value||null}),importAt:dT(new Date(baseNow.getTime()-864e5*1-3600e3*0.5)),importNote:(isAdmin?'ข้อมูลเบิกจ่ายจาก Smart Office · นำเข้าล่าสุด ':'ข้อมูลเบิกจ่ายจาก Smart Office · งานแผนเป็นผู้นำเข้า · อัปเดตล่าสุด ')+dT(new Date(baseNow.getTime()-864e5*1-3600e3*0.5)),
-      banner,kpis,scopeAll:!scopeCode,scopeOne:!!scopeCode,st,riskSub:lowN+' จาก '+riskPool.length+' โครงการเบิกจ่ายต่ำกว่า 50% ของแผนที่ยืนยัน ('+qLabel+')',risk,riskEmpty:!risk.length,
+      banner,kpis,qchart,scopeAll:!scopeCode,scopeOne:!!scopeCode,st,riskSub:lowN+' จาก '+riskPool.length+' โครงการเบิกจ่ายต่ำกว่า 50% ของแผนที่ยืนยัน ('+qLabel+')',risk,riskEmpty:!risk.length,
       goWindowOrConfirm:()=>this.go(isAdmin?'window':S.role==='unit'?'confirm':'dash'),tableTitle:dashMode==='unit'?'โครงการตามแผน / ไม่ตามแผน รายหน่วยงาน':'ภาพรวมตามประเภทหน่วยงาน',firstCol:dashMode==='unit'?'หน่วยงาน':'ประเภทหน่วยงาน',modeOpts,groupRows,projRows,projRowsN:projRows.length,
       d,showCode:S.showCode,toggleCode:()=>this.setState(s=>({showCode:!s.showCode})),goBack:()=>this.go(S.prev||'dash'),
       cf,qSteps,wn,reqs,reqN:reqs.length,reqEmpty:!reqs.length,unls,unlN:unls.length,unlEmpty:!unls.length,rt,al,rp,
