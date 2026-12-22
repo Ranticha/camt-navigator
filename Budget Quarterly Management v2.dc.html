@@ -143,6 +143,33 @@ button,input,select,textarea{font-family:inherit}
           </div>
         </section>
 
+        <section style="background:#fff;border:1px solid #E8DFD5;border-radius:4px;padding:16px 18px;display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
+            <div style="display:flex;flex-direction:column"><span style="font-size:17px;font-weight:600;color:#3E2723">ไทม์ไลน์โครงการรายปีงบประมาณ</span><span style="font-size:12px;color:#5C636A">{{ ganttSub }}</span></div>
+            <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:#5C636A;align-items:center">
+              <span style="display:flex;align-items:center;gap:6px"><span style="width:14px;height:10px;border-radius:2px;background:#1A4D2E"></span>ตามแผน 80-105%</span>
+              <span style="display:flex;align-items:center;gap:6px"><span style="width:14px;height:10px;border-radius:2px;background:#E87722"></span>ต่ำกว่าแผน 50-80%</span>
+              <span style="display:flex;align-items:center;gap:6px"><span style="width:14px;height:10px;border-radius:2px;background:#B42318"></span>ต่ำกว่า 50% หรือเกินแผน</span>
+              <span style="display:flex;align-items:center;gap:6px"><span style="width:14px;height:10px;border-radius:2px;border:1px dashed #D1C4B6;background:#F7F3EC"></span>ยังไม่ถึงไตรมาส</span>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:minmax(0,240px) repeat(4,minmax(0,1fr));gap:6px;align-items:end;padding-bottom:6px;border-bottom:1px solid #E8DFD5;font-size:12px">
+            <span style="color:#5C636A">โครงการ</span>
+            <sc-for list="{{ ganttHead }}" as="h" hint-placeholder-count="4"><span style="{{ h.st }}">{{ h.label }}</span></sc-for>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:4px;max-height:360px;overflow:auto">
+            <sc-for list="{{ ganttRows }}" as="g" hint-placeholder-count="6">
+              <div style="display:grid;grid-template-columns:minmax(0,240px) repeat(4,minmax(0,1fr));gap:6px;align-items:center;min-height:34px">
+                <span style="display:block;min-width:0;overflow:hidden;clip-path:inset(0)"><span style="display:block;font-size:13px;font-weight:600;color:#212529;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ g.name }}</span><span style="display:block;font-size:11px;color:#5C636A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ g.unit }}{{ g.closed }}</span></span>
+                <div title="{{ g.c0tip }}" style="height:26px;border-radius:3px;background:{{ g.c0bg }};border:1px {{ g.c0bs }} {{ g.c0bd }};display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:{{ g.c0tc }};white-space:nowrap">{{ g.c0tx }}</div>
+                <div title="{{ g.c1tip }}" style="height:26px;border-radius:3px;background:{{ g.c1bg }};border:1px {{ g.c1bs }} {{ g.c1bd }};display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:{{ g.c1tc }};white-space:nowrap">{{ g.c1tx }}</div>
+                <div title="{{ g.c2tip }}" style="height:26px;border-radius:3px;background:{{ g.c2bg }};border:1px {{ g.c2bs }} {{ g.c2bd }};display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:{{ g.c2tc }};white-space:nowrap">{{ g.c2tx }}</div>
+                <div title="{{ g.c3tip }}" style="height:26px;border-radius:3px;background:{{ g.c3bg }};border:1px {{ g.c3bs }} {{ g.c3bd }};display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:{{ g.c3tc }};white-space:nowrap">{{ g.c3tx }}</div>
+              </div>
+            </sc-for>
+          </div>
+        </section>
+
         <sc-if value="{{ scopeAll }}" hint-placeholder-val="{{ true }}">
           <div style="display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:14px;align-items:start">
             <section style="background:#fff;border:1px solid #E8DFD5;border-radius:4px;overflow:hidden">
@@ -954,6 +981,20 @@ class Component extends DCLogic {
     const qrows=[0,1,2,3].map(q=>({q,conf:sum(SX,x=>x.effs[q]),plan:sum(SX,x=>x.it.plan[q]),act:q<cqi?sum(SX,x=>x.it.act[q]):null}));
     const qMax=Math.max(1,...qrows.map(r=>Math.max(r.conf,r.act||0)));
     const barH=v=>v>0?Math.max(1.5,v/qMax*100)+'%':'0%';
+    const ganttCell=(x,q)=>{
+      const it=x.it,e=x.effs[q],plan=it.plan[q],isCurQ=q===cqi&&isCur;
+      if(!e&&!plan)return{bg:'transparent',bd:'transparent',bs:'solid',txt:'',tc:'#8A8F94',tip:QN[q]+': ไม่มีแผน'};
+      if(q<cqi){const p=e?it.act[q]/e*100:0,pc=pctC(p);return{bg:pc,bd:pc,bs:'solid',txt:pctS(p),tc:pc==='#E87722'?'#212529':'#FFFFFF',tip:QN[q]+': แผน '+fmtB(e)+' · เบิกจ่าย '+fmtB(it.act[q])+' ('+pctS(p)+')'}}
+      if(isCurQ)return{bg:'#FFF1E6',bd:'#E87722',bs:'solid',txt:it.conf[q]!=null?'ยืนยันแล้ว':'รอยืนยัน',tc:'#3E2723',tip:QN[q]+' (ไตรมาสปัจจุบัน): แผน '+fmtB(e||plan)};
+      return{bg:'#F7F3EC',bd:'#D1C4B6',bs:'dashed',txt:'',tc:'#5C636A',tip:QN[q]+': แผน '+fmtB(e||plan)+' (ยังไม่ถึงไตรมาส)'};
+    };
+    const ganttRows=[...SX].sort((a,b)=>b.it.approved-a.it.approved).slice(0,scopeCode?99:12).map(x=>{
+      const row={name:x.it.name,unit:x.it.unit.n,closed:x.it.closed?' · ปิดแล้ว':''};
+      [0,1,2,3].forEach(q=>{const c=ganttCell(x,q);row['c'+q+'bg']=c.bg;row['c'+q+'bd']=c.bd;row['c'+q+'bs']=c.bs;row['c'+q+'tc']=c.tc;row['c'+q+'tx']=c.txt;row['c'+q+'tip']=c.tip});
+      return row;
+    });
+    const ganttHead=[0,1,2,3].map(q=>({label:QN[q]+' '+QR[q],st:q===cqi&&isCur?'font-weight:700;color:#B8530A':'font-weight:600;color:#3E2723'}));
+    const ganttSub=scopeCode?SX.length+' โครงการในหน่วยงาน':'แสดง '+Math.min(12,SX.length)+' จาก '+SX.length+' โครงการ (งบสูงสุด) · เลือกหน่วยงานเพื่อดูทั้งหมด';
     const qchart=qrows.map(r=>{
       const p=r.act!=null&&r.conf?r.act/r.conf*100:null;
       const status=r.act==null?'':p==null?'ไม่มีแผน':p<80?'ต่ำกว่าแผน':p<=105?'ตามแผน':'เกินแผน';
@@ -1185,7 +1226,7 @@ class Component extends DCLogic {
       askImport:()=>this.impOpen(),hasImp,iv,
       yearVal:String(fy),onYear:e=>this.setState({year:+e.target.value,reportQ:undefined}),qfVal:String(S.qf),onQf:e=>this.setState({qf:e.target.value}),
       canPickUnit:!!R.all,unitList:UNITS,unitVal:S.unitView||'',onUnit:e=>this.go('dash',{unitView:e.target.value||null}),importAt:dT(LI.at),importNote:(isAdmin?'ข้อมูลเบิกจ่ายจาก Smart Office · นำเข้าล่าสุด ':'ข้อมูลเบิกจ่ายจาก Smart Office · งานแผนเป็นผู้นำเข้า · อัปเดตล่าสุด ')+dT(LI.at),
-      banner,kpis,qchart,scopeAll:!scopeCode,scopeOne:!!scopeCode,st,riskSub:lowN+' จาก '+riskPool.length+' โครงการเบิกจ่ายต่ำกว่า 50% ของแผนที่ยืนยัน ('+qLabel+')',risk,riskEmpty:!risk.length,
+      banner,kpis,qchart,ganttRows,ganttHead,ganttSub,scopeAll:!scopeCode,scopeOne:!!scopeCode,st,riskSub:lowN+' จาก '+riskPool.length+' โครงการเบิกจ่ายต่ำกว่า 50% ของแผนที่ยืนยัน ('+qLabel+')',risk,riskEmpty:!risk.length,
       goWindowOrConfirm:()=>this.go(isAdmin?'window':S.role==='unit'?'confirm':'dash'),tableTitle:dashMode==='unit'?'โครงการตามแผน / ไม่ตามแผน รายหน่วยงาน':'ภาพรวมตามประเภทหน่วยงาน',firstCol:dashMode==='unit'?'หน่วยงาน':'ประเภทหน่วยงาน',modeOpts,groupRows,projRows,projRowsN:projRows.length,
       d,showCode:S.showCode,toggleCode:()=>this.setState(s=>({showCode:!s.showCode})),goBack:()=>this.go(S.prev||'dash'),
       cf,qSteps,wn,reqs,reqN:reqs.length,reqEmpty:!reqs.length,unls,unlN:unls.length,unlEmpty:!unls.length,rt,al,rp,
