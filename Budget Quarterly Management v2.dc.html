@@ -22,23 +22,24 @@ button,input,select,textarea{font-family:inherit}
 .ico.t{margin-right:.3em}
 </style>
 </helmet>
-<div style="display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh;min-width:1280px;background:#FDFCF8;font-family:'IBM Plex Sans Thai',system-ui,sans-serif;color:#212529;font-size:14px;line-height:1.55">
+<div style="display:grid;grid-template-columns:{{ sbGrid }};min-height:100vh;min-width:1280px;background:#FDFCF8;font-family:'IBM Plex Sans Thai',system-ui,sans-serif;color:#212529;font-size:14px;line-height:1.55">
 
   <aside style="position:sticky;top:0;height:100vh;background:#fff;border-right:1px solid #E8DFD5;display:flex;flex-direction:column;overflow:auto;z-index:20">
-    <div style="height:56px;flex:none;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 1px 3px rgba(0,0,0,.08)">
-      <img src="./assets/camt-logo.svg" alt="CAMT" style="width:36px;height:36px;border-radius:6px;flex:none">
+    <div style="height:56px;flex:none;display:flex;align-items:center;justify-content:{{ sbJustify }};gap:10px;padding:0 12px;box-shadow:0 1px 3px rgba(0,0,0,.08)">
+      <button onClick="{{ toggleSb }}" aria-label="เปิดหรือปิดเมนู" title="เปิดหรือปิดเมนู" style="width:36px;height:36px;flex:none;border:none;border-radius:6px;background:none;cursor:pointer;color:#212529;font-size:20px;display:flex;align-items:center;justify-content:center"><span class="ico" style="--ico:url(./assets/icons/menu.svg)"></span></button>
+      <img src="./assets/camt-logo.svg" alt="CAMT" style="width:36px;height:36px;border-radius:6px;flex:none;display:{{ sbShow }}">
     </div>
     <nav style="display:flex;flex-direction:column;padding:8px 0">
       <sc-for list="{{ nav }}" as="n" hint-placeholder-count="5">
-        <button onClick="{{ n.onClick }}" style="display:flex;align-items:center;gap:14px;min-height:48px;padding:0 18px 0 16px;border:none;border-left:4px solid {{ n.bar }};background:{{ n.bg }};cursor:pointer;text-align:left;color:{{ n.color }};font-size:15px" style-hover="background:#FFF1E6">
+        <button onClick="{{ n.onClick }}" title="{{ n.label }}" style="display:flex;align-items:center;gap:14px;min-height:48px;padding:0 18px 0 16px;border:none;border-left:4px solid {{ n.bar }};background:{{ n.bg }};cursor:pointer;text-align:left;color:{{ n.color }};font-size:15px" style-hover="background:#FFF1E6">
           <span style="width:20px;text-align:center;color:{{ n.iconColor }};font-size:15px"><span class="ico" style="--ico:{{ n.ico }}"></span></span>
-          <span style="flex:1">{{ n.label }}</span>
-          <sc-if value="{{ n.hasBadge }}" hint-placeholder-val="{{ false }}"><span style="min-width:22px;height:20px;padding:0 6px;border-radius:10px;background:#B42318;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">{{ n.badge }}</span></sc-if>
+          <span style="flex:1;display:{{ sbShow }};white-space:nowrap">{{ n.label }}</span>
+          <sc-if value="{{ n.hasBadge }}" hint-placeholder-val="{{ false }}"><span style="min-width:22px;height:20px;padding:0 6px;border-radius:10px;background:#B42318;color:#fff;font-size:12px;font-weight:700;display:{{ sbShow }};align-items:center;justify-content:center">{{ n.badge }}</span></sc-if>
         </button>
       </sc-for>
     </nav>
     <div style="flex:1;min-height:20px"></div>
-    <div style="margin:12px;border:1px dashed #D1C4B6;border-radius:6px;padding:12px;display:flex;flex-direction:column;gap:6px;background:#F7F3EC">
+    <div style="margin:12px;border:1px dashed #D1C4B6;border-radius:6px;padding:12px;display:{{ sbShow }};flex-direction:column;gap:6px;background:#F7F3EC">
       <span style="font-size:11px;font-weight:700;color:#B8530A;letter-spacing:.04em">ต้นแบบ · สลับบทบาทผู้ใช้</span>
       <sc-for list="{{ roleOpts }}" as="o" hint-placeholder-count="5">
         <button onClick="{{ o.onClick }}" style="display:flex;flex-direction:column;align-items:flex-start;min-height:44px;padding:5px 10px;border-radius:4px;cursor:pointer;text-align:left;border:1px solid {{ o.border }};background:{{ o.bg }};color:#212529">
@@ -52,9 +53,8 @@ button,input,select,textarea{font-family:inherit}
 
   <div style="display:flex;flex-direction:column;min-width:0">
     <header style="height:56px;background:#E87722;display:flex;align-items:center;gap:18px;padding:0 24px 0 20px;position:sticky;top:0;z-index:15">
-      <span style="font-size:22px;color:#212529"><span class="ico" style="--ico:url(./assets/icons/menu.svg)"></span></span>
       <span style="font-weight:700;font-size:14px;color:#212529;letter-spacing:.02em">CAMT NAVIGATOR</span>
-      <span style="font-size:13px;color:#5C636A">Module 3 · ติดตามงบประมาณรายไตรมาส</span>
+      <span style="font-size:13px;color:#3E2723">Module 3 · ติดตามงบประมาณรายไตรมาส</span>
       <div style="flex:1"></div>
       <span style="display:flex;align-items:center;gap:8px;font-size:12px;color:#212529;background:rgba(255,255,255,.55);border-radius:4px;padding:4px 10px">วันที่จำลอง <b>{{ nowLabel }}</b> · ปีงบ {{ fyLabel }} · <b>{{ cqLabel }}</b></span>
       <button onClick="{{ goAlerts }}" aria-label="การแจ้งเตือน" style="position:relative;width:40px;height:40px;border-radius:50%;border:none;background:rgba(255,255,255,.55);cursor:pointer;font-size:17px;color:#212529"><span class="ico" style="--ico:url(./assets/icons/bell.svg)"></span><sc-if value="{{ hasBell }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:2px;right:0;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#B42318;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center">{{ bellCount }}</span></sc-if></button>
@@ -1177,7 +1177,7 @@ class Component extends DCLogic {
     const mo=S.modal;
     return{
       nav,roleOpts,user:R,nowLabel:dT(now),fyLabel:String(fy),cqLabel:isCur?QN[cqi]+' '+QR[cqi]:'ปิดปีแล้ว',cqName:isCur?QN[cqi]:'-',cqRange:isCur?QR[cqi]:'',prevQName:cqi>0&&cqi<4?QN[cqi-1]:'ไตรมาสก่อน',
-      goAlerts:()=>this.go('alerts'),hasBell:bellCount>0,bellCount,
+      goAlerts:()=>this.go('alerts'),sbGrid:(S.sbCollapsed?'64px':'240px')+' minmax(0,1fr)',sbShow:S.sbCollapsed?'none':'flex',sbJustify:S.sbCollapsed?'center':'flex-start',toggleSb:()=>this.setState(s=>({sbCollapsed:!s.sbCollapsed})),hasBell:bellCount>0,bellCount,
       isDash:S.screen==='dash',isDetail:S.screen==='detail',isConfirm:S.screen==='confirm',isWindow:S.screen==='window',isReturn:S.screen==='return',isAlerts:S.screen==='alerts',isReport:S.screen==='report',
       isAdmin,isCurYear:isCur,notCurYear:!isCur,showBack:R.all&&!!S.unitView,backAll:()=>this.go('dash',{unitView:null}),scopeName:scopeU?scopeU.n:'ทุกหน่วยงาน',
       dashTitle:scopeU?scopeU.n:S.role==='exec'?'ภาพรวมงบประมาณวิทยาลัย':'ภาพรวมงบประมาณ ปีงบประมาณ '+fy,
