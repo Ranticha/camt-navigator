@@ -3,75 +3,127 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CAMT Navigator - Screen Index</title>
+<title>CAMT Navigator - Module Index</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-body{margin:0;font-family:system-ui,'Sarabun',sans-serif;background:#f4f4f5;color:#333}
-header{background:#C2410C;color:#fff;padding:18px 28px;display:flex;align-items:center;gap:14px}
+:root{
+  --primary:#E87722;--primary-hover:#B8530A;--soft-orange:#FFF1E6;--forest:#1A4D2E;
+  --canvas:#FDFCF8;--surface:#FFFFFF;--subtle:#F7F3EC;--border:#E8DFD5;--strong-border:#D1C4B6;
+  --espresso:#3E2723;--charcoal:#212529;--slate:#5C636A;--muted:#8A8F94;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:'IBM Plex Sans Thai',system-ui,sans-serif;background:var(--canvas);color:var(--charcoal);font-size:15px;line-height:1.55}
+header{background:var(--espresso);color:#fff;padding:18px 28px;display:flex;align-items:center;gap:14px}
 header img{width:40px;height:40px;border-radius:8px}
 header h1{font-size:20px;margin:0;font-weight:600}
-main{max-width:980px;margin:24px auto;padding:0 20px}
-h2{font-size:15px;color:#C2410C;margin:26px 0 8px;text-transform:uppercase;letter-spacing:.04em}
-ul{list-style:none;padding:0;margin:0;background:#fff;border:1px solid #e1e1e1;border-radius:6px}
-li{border-bottom:1px solid #eee}
-li:last-child{border-bottom:none}
-a{display:block;padding:10px 16px;color:#1F6FB2;text-decoration:none}
-a:hover{background:#fff7ed;color:#C2410C}
-.main a{font-weight:600}
+main{max-width:1040px;margin:28px auto 56px;padding:0 20px}
+.lead{color:var(--slate);margin:0 0 20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:18px;display:flex;flex-direction:column;gap:8px;text-decoration:none;color:inherit;border-top:4px solid var(--primary)}
+a.card:hover{border-color:var(--strong-border);border-top-color:var(--primary-hover);box-shadow:0 2px 8px rgba(62,39,35,.08)}
+.card.primary{background:var(--soft-orange)}
+.card.disabled{border-top-color:var(--strong-border);color:var(--muted);background:var(--subtle)}
+.tag{font-size:12px;font-weight:600;color:var(--primary-hover);letter-spacing:.02em}
+.card.disabled .tag{color:var(--muted)}
+.card h2{font-size:17px;margin:0;color:var(--espresso);font-weight:600}
+.card p{margin:0;color:var(--slate);font-size:14px}
+.card.disabled p{color:var(--muted)}
+.run{margin-top:auto;font-size:12px;color:var(--slate);background:var(--subtle);border:1px solid var(--border);border-radius:4px;padding:6px 8px;font-family:ui-monospace,Menlo,monospace;word-break:break-all}
+.open{margin-top:auto;font-size:14px;font-weight:600;color:var(--primary-hover)}
+details{margin-top:32px;background:var(--surface);border:1px solid var(--border);border-radius:8px}
+summary{padding:12px 16px;cursor:pointer;color:var(--espresso);font-weight:600}
+details ul{list-style:none;padding:0 0 8px;margin:0}
+details li a{display:block;padding:8px 16px;color:var(--primary-hover);text-decoration:none;font-size:14px}
+details li a:hover{background:var(--soft-orange)}
 </style>
 </head>
 <body>
-<header><img src="./assets/camt-logo.svg" alt="CAMT"><h1>CAMT Navigator: screen index</h1></header>
+<header><img src="./assets/camt-logo.svg" alt="CAMT"><h1>CAMT Navigator</h1></header>
 <main>
-<h2>Full prototype</h2>
-<ul class="main">
-  <li><a href="./Budget%20Quarterly%20Management%20v2.dc.html">Budget Quarterly Management v2 (interactive, start here)</a></li>
-  <li><a href="./Budget%20Quarterly%20Management.dc.html">Budget Quarterly Management v1 (interactive)</a></li>
-</ul>
-<h2>Workflow screens</h2>
-<ul>
-  <li><a href="./WF-01-Admin-Dashboard.dc.html">WF-01 · Admin Dashboard</a></li>
-  <li><a href="./WF-02-Admin-Dashboard-Unit-Drilldown.dc.html">WF-02 · Admin Dashboard Unit Drilldown</a></li>
-  <li><a href="./WF-03-Admin-Project-Detail.dc.html">WF-03 · Admin Project Detail</a></li>
-  <li><a href="./WF-04-Admin-Confirmation-Window.dc.html">WF-04 · Admin Confirmation Window</a></li>
-  <li><a href="./WF-05-Admin-Close-Window-Modal.dc.html">WF-05 · Admin Close Window Modal</a></li>
-  <li><a href="./WF-06-Admin-Unlock-Approval-Modal.dc.html">WF-06 · Admin Unlock Approval Modal</a></li>
-  <li><a href="./WF-07-Admin-Alerts-Followup.dc.html">WF-07 · Admin Alerts Followup</a></li>
-  <li><a href="./WF-08-Admin-Send-Message-Modal.dc.html">WF-08 · Admin Send Message Modal</a></li>
-  <li><a href="./WF-09-Admin-Central-Budget-Returns.dc.html">WF-09 · Admin Central Budget Returns</a></li>
-  <li><a href="./WF-10-Admin-Quarterly-Report.dc.html">WF-10 · Admin Quarterly Report</a></li>
-  <li><a href="./WF-11-Admin-Export-PDF-Modal.dc.html">WF-11 · Admin Export PDF Modal</a></li>
-  <li><a href="./WF-12-Admin-Import-SmartOffice-Modal.dc.html">WF-12 · Admin Import SmartOffice Modal</a></li>
-  <li><a href="./WF-13-Unit-Dashboard.dc.html">WF-13 · Unit Dashboard</a></li>
-  <li><a href="./WF-14-Unit-Confirm-Plan.dc.html">WF-14 · Unit Confirm Plan</a></li>
-  <li><a href="./WF-15-Unit-Confirm-Plan-Modal.dc.html">WF-15 · Unit Confirm Plan Modal</a></li>
-  <li><a href="./WF-16-Unit-Unlock-Request-Modal.dc.html">WF-16 · Unit Unlock Request Modal</a></li>
-  <li><a href="./WF-17-Unit-Confirm-Plan-Unlocked.dc.html">WF-17 · Unit Confirm Plan Unlocked</a></li>
-  <li><a href="./WF-18-Unit-Confirm-Plan-Window-Closed.dc.html">WF-18 · Unit Confirm Plan Window Closed</a></li>
-  <li><a href="./WF-19-Unit-Return-Budget.dc.html">WF-19 · Unit Return Budget</a></li>
-  <li><a href="./WF-20-Unit-Return-Budget-Modal.dc.html">WF-20 · Unit Return Budget Modal</a></li>
-  <li><a href="./WF-21-Unit-Messages-Alerts.dc.html">WF-21 · Unit Messages Alerts</a></li>
-  <li><a href="./WF-22-Unit-Project-Detail-Closed.dc.html">WF-22 · Unit Project Detail Closed</a></li>
-  <li><a href="./WF-23-Head-Dashboard.dc.html">WF-23 · Head Dashboard</a></li>
-  <li><a href="./WF-24-Finance-Dashboard.dc.html">WF-24 · Finance Dashboard</a></li>
-  <li><a href="./WF-25-Exec-Dashboard.dc.html">WF-25 · Exec Dashboard</a></li>
-  <li><a href="./WF-26-Exec-Yearend-Report.dc.html">WF-26 · Exec Yearend Report</a></li>
-  <li><a href="./WF-27-V1-Dashboard.dc.html">WF-27 · V1 Dashboard</a></li>
-  <li><a href="./WF-28-V1-Dashboard-Sync-Failed.dc.html">WF-28 · V1 Dashboard Sync Failed</a></li>
-  <li><a href="./WF-29-V1-Dashboard-Loading.dc.html">WF-29 · V1 Dashboard Loading</a></li>
-  <li><a href="./WF-30-V1-Dashboard-Empty.dc.html">WF-30 · V1 Dashboard Empty</a></li>
-  <li><a href="./WF-31-V1-Dashboard-Error.dc.html">WF-31 · V1 Dashboard Error</a></li>
-  <li><a href="./WF-32-V1-Tracked-Items.dc.html">WF-32 · V1 Tracked Items</a></li>
-  <li><a href="./WF-33-V1-Tracked-Items-Filtered.dc.html">WF-33 · V1 Tracked Items Filtered</a></li>
-  <li><a href="./WF-34-V1-Tracked-Items-Unit-Dropdown.dc.html">WF-34 · V1 Tracked Items Unit Dropdown</a></li>
-  <li><a href="./WF-35-V1-Tracked-Items-No-Results.dc.html">WF-35 · V1 Tracked Items No Results</a></li>
-  <li><a href="./WF-36-V1-Export-Excel-Modal.dc.html">WF-36 · V1 Export Excel Modal</a></li>
-  <li><a href="./WF-37-V1-Item-Detail.dc.html">WF-37 · V1 Item Detail</a></li>
-  <li><a href="./WF-38-V1-YoY-Project.dc.html">WF-38 · V1 YoY Project</a></li>
-  <li><a href="./WF-39-V1-YoY-Unit.dc.html">WF-39 · V1 YoY Unit</a></li>
-  <li><a href="./WF-40-V1-Request-History-Panel.dc.html">WF-40 · V1 Request History Panel</a></li>
-  <li><a href="./WF-41-V1-Alerts-Proposed.dc.html">WF-41 · V1 Alerts Proposed</a></li>
-  <li><a href="./WF-42-V1-Hide-Alert-Modal.dc.html">WF-42 · V1 Hide Alert Modal</a></li>
-</ul>
+  <p class="lead">เลือกโมดูลที่ต้องการเปิด</p>
+
+  <div class="grid">
+    <a class="card" href="http://localhost:8081/">
+      <span class="tag">MODULE 1</span>
+      <h2>Budget Request Form</h2>
+      <p>ขอตั้งงบประมาณ: วางแผนคำขอและอนุมัติ</p>
+      <div class="run">java module1/src/BudgetServer.java 8081</div>
+      <span class="open">เปิด localhost:8081</span>
+    </a>
+
+    <a class="card" href="./module2/index.html">
+      <span class="tag">MODULE 2</span>
+      <h2>Budget Verification</h2>
+      <p>ตรวจสอบคำขอ จัดหมวด และติดตามการพิจารณา</p>
+      <div class="run">module2/index.html (static)</div>
+      <span class="open">เปิดโมดูล 2</span>
+    </a>
+
+    <a class="card primary" href="./Budget%20Quarterly%20Management%20v2.dc.html">
+      <span class="tag">MODULE 3 · ของเรา</span>
+      <h2>Budget Quarterly Management</h2>
+      <p>ติดตามการใช้งบรายไตรมาส นำเข้าข้อมูลจาก Smart Office และดูภาพรวม</p>
+      <div class="run">Budget Quarterly Management v2.dc.html</div>
+      <span class="open">เปิดโมดูล 3</span>
+    </a>
+
+    <div class="card disabled" aria-disabled="true">
+      <span class="tag">MODULE 4</span>
+      <h2>ยังไม่เชื่อมต่อ</h2>
+      <p>รอลิงก์ GitHub ของโมดูล 4</p>
+    </div>
+  </div>
+
+  <details>
+    <summary>หน้าจอของโมดูล 3 (WF-01 ถึง WF-42) และ v1</summary>
+    <ul>
+      <li><a href="./Budget%20Quarterly%20Management.dc.html">Budget Quarterly Management v1 (interactive)</a></li>
+      <li><a href="./WF-01-Admin-Dashboard.dc.html">WF-01 · Admin Dashboard</a></li>
+      <li><a href="./WF-02-Admin-Dashboard-Unit-Drilldown.dc.html">WF-02 · Admin Dashboard Unit Drilldown</a></li>
+      <li><a href="./WF-03-Admin-Project-Detail.dc.html">WF-03 · Admin Project Detail</a></li>
+      <li><a href="./WF-04-Admin-Confirmation-Window.dc.html">WF-04 · Admin Confirmation Window</a></li>
+      <li><a href="./WF-05-Admin-Close-Window-Modal.dc.html">WF-05 · Admin Close Window Modal</a></li>
+      <li><a href="./WF-06-Admin-Unlock-Approval-Modal.dc.html">WF-06 · Admin Unlock Approval Modal</a></li>
+      <li><a href="./WF-07-Admin-Alerts-Followup.dc.html">WF-07 · Admin Alerts Followup</a></li>
+      <li><a href="./WF-08-Admin-Send-Message-Modal.dc.html">WF-08 · Admin Send Message Modal</a></li>
+      <li><a href="./WF-09-Admin-Central-Budget-Returns.dc.html">WF-09 · Admin Central Budget Returns</a></li>
+      <li><a href="./WF-10-Admin-Quarterly-Report.dc.html">WF-10 · Admin Quarterly Report</a></li>
+      <li><a href="./WF-11-Admin-Export-PDF-Modal.dc.html">WF-11 · Admin Export PDF Modal</a></li>
+      <li><a href="./WF-12-Admin-Import-SmartOffice-Modal.dc.html">WF-12 · Admin Import SmartOffice Modal</a></li>
+      <li><a href="./WF-13-Unit-Dashboard.dc.html">WF-13 · Unit Dashboard</a></li>
+      <li><a href="./WF-14-Unit-Confirm-Plan.dc.html">WF-14 · Unit Confirm Plan</a></li>
+      <li><a href="./WF-15-Unit-Confirm-Plan-Modal.dc.html">WF-15 · Unit Confirm Plan Modal</a></li>
+      <li><a href="./WF-16-Unit-Unlock-Request-Modal.dc.html">WF-16 · Unit Unlock Request Modal</a></li>
+      <li><a href="./WF-17-Unit-Confirm-Plan-Unlocked.dc.html">WF-17 · Unit Confirm Plan Unlocked</a></li>
+      <li><a href="./WF-18-Unit-Confirm-Plan-Window-Closed.dc.html">WF-18 · Unit Confirm Plan Window Closed</a></li>
+      <li><a href="./WF-19-Unit-Return-Budget.dc.html">WF-19 · Unit Return Budget</a></li>
+      <li><a href="./WF-20-Unit-Return-Budget-Modal.dc.html">WF-20 · Unit Return Budget Modal</a></li>
+      <li><a href="./WF-21-Unit-Messages-Alerts.dc.html">WF-21 · Unit Messages Alerts</a></li>
+      <li><a href="./WF-22-Unit-Project-Detail-Closed.dc.html">WF-22 · Unit Project Detail Closed</a></li>
+      <li><a href="./WF-23-Head-Dashboard.dc.html">WF-23 · Head Dashboard</a></li>
+      <li><a href="./WF-24-Finance-Dashboard.dc.html">WF-24 · Finance Dashboard</a></li>
+      <li><a href="./WF-25-Exec-Dashboard.dc.html">WF-25 · Exec Dashboard</a></li>
+      <li><a href="./WF-26-Exec-Yearend-Report.dc.html">WF-26 · Exec Yearend Report</a></li>
+      <li><a href="./WF-27-V1-Dashboard.dc.html">WF-27 · V1 Dashboard</a></li>
+      <li><a href="./WF-28-V1-Dashboard-Sync-Failed.dc.html">WF-28 · V1 Dashboard Sync Failed</a></li>
+      <li><a href="./WF-29-V1-Dashboard-Loading.dc.html">WF-29 · V1 Dashboard Loading</a></li>
+      <li><a href="./WF-30-V1-Dashboard-Empty.dc.html">WF-30 · V1 Dashboard Empty</a></li>
+      <li><a href="./WF-31-V1-Dashboard-Error.dc.html">WF-31 · V1 Dashboard Error</a></li>
+      <li><a href="./WF-32-V1-Tracked-Items.dc.html">WF-32 · V1 Tracked Items</a></li>
+      <li><a href="./WF-33-V1-Tracked-Items-Filtered.dc.html">WF-33 · V1 Tracked Items Filtered</a></li>
+      <li><a href="./WF-34-V1-Tracked-Items-Unit-Dropdown.dc.html">WF-34 · V1 Tracked Items Unit Dropdown</a></li>
+      <li><a href="./WF-35-V1-Tracked-Items-No-Results.dc.html">WF-35 · V1 Tracked Items No Results</a></li>
+      <li><a href="./WF-36-V1-Export-Excel-Modal.dc.html">WF-36 · V1 Export Excel Modal</a></li>
+      <li><a href="./WF-37-V1-Item-Detail.dc.html">WF-37 · V1 Item Detail</a></li>
+      <li><a href="./WF-38-V1-YoY-Project.dc.html">WF-38 · V1 YoY Project</a></li>
+      <li><a href="./WF-39-V1-YoY-Unit.dc.html">WF-39 · V1 YoY Unit</a></li>
+      <li><a href="./WF-40-V1-Request-History-Panel.dc.html">WF-40 · V1 Request History Panel</a></li>
+      <li><a href="./WF-41-V1-Alerts-Proposed.dc.html">WF-41 · V1 Alerts Proposed</a></li>
+      <li><a href="./WF-42-V1-Hide-Alert-Modal.dc.html">WF-42 · V1 Hide Alert Modal</a></li>
+    </ul>
+  </details>
 </main>
 </body>
 </html>
