@@ -552,7 +552,7 @@ const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+Stri
 const leftS=ms=>{if(ms<=0)return'หมดเวลา';const s=Math.floor(ms/1000),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),ss=s%60;return(d?d+' วัน ':'')+String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(ss).padStart(2,'0')};
 function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const IC=n=>'url(./assets/icons/'+n+'.svg)';
-const C={ok:'#1E8E5A',okBg:'#E3F5EC',warn:'#9C5B00',warnBg:'#FDEBD0',bad:'#C0392B',badBg:'#FDEDEC',info:'#1F6FB2',infoBg:'#E3F0FB',mute:'#5D6D7E',muteBg:'#EEF0F1',teal:'#C2410C'};
+const C={ok:'#1A4D2E',okBg:'#E6EFE9',warn:'#9A4A08',warnBg:'#FFF1E6',bad:'#B42318',badBg:'#FDECEA',info:'#5C636A',infoBg:'#F7F3EC',mute:'#5C636A',muteBg:'#F7F3EC',teal:'#B8530A'};
 const UNITS=[{c:'HR',n:'หน่วยบริหารงานบุคคล',t:'sup'},{c:'SC',n:'หน่วยธุรการและสารบรรณ',t:'sup'},{c:'BD',n:'หน่วยอาคารสถานที่และยานพาหนะ',t:'sup'},{c:'COM',n:'หน่วยคอมพิวเตอร์และพัฒนาระบบ',t:'sup'},{c:'FIN',n:'หน่วยการเงินและบัญชี',t:'sup'},{c:'PNQA',n:'งานนโยบายและแผนและประกันคุณภาพการศึกษา',t:'sup'},{c:'EDU',n:'หน่วยบริการการศึกษา',t:'sup'},{c:'STU',n:'หน่วยพัฒนาคุณภาพนักศึกษา',t:'sup'},{c:'RE',n:'หน่วยบริหารงานวิจัย',t:'res'},{c:'IRD',n:'หน่วยบริหารงานวิเทศสัมพันธ์',t:'res'},{c:'SE',n:'หลักสูตรวิศวกรรมซอฟต์แวร์',t:'prog'},{c:'DG',n:'หลักสูตรดิจิทัลเกม',t:'prog'},{c:'AFX',n:'หลักสูตรแอนิเมชันและวิชวลเอฟเฟกต์',t:'prog'},{c:'MSE',n:'หลักสูตรวิศวกรรมซอฟต์แวร์ (ป.โท)',t:'prog'},{c:'KIM',n:'หลักสูตรการจัดการความรู้และนวัตกรรม',t:'prog'}];
 const TYPES={sup:'หน่วยงานสนับสนุน (สำนักงานวิทยาลัย)',res:'หน่วยงานวิจัยและวิเทศสัมพันธ์',prog:'หลักสูตร'};
 const POOL={sup:['ค่าตอบแทนล่วงเวลา','ค่าอาหารว่างและเครื่องดื่มในการประชุม','อบรมพัฒนาบุคลากรสายสนับสนุน','จัดซื้อวัสดุสำนักงาน','ซ่อมบำรุงยานพาหนะ','ปรับปรุงระบบไฟฟ้าและประปา','บำรุงรักษาระบบเครือข่าย','จัดซื้อครุภัณฑ์คอมพิวเตอร์','ประชุมวางแผนยุทธศาสตร์ประจำปี','ค่าใช้จ่ายประกันคุณภาพการศึกษา','จ้างเหมาบริการทำความสะอาด','ปฐมนิเทศนักศึกษาใหม่'],res:['ส่งเสริมการวิจัยร่วมภาคเอกชน','ทุนสนับสนุนการตีพิมพ์ผลงาน','ประชุมวิชาการนานาชาติ','อบรมจริยธรรมการวิจัย','รับรองอาจารย์ชาวต่างประเทศ','แลกเปลี่ยนนักศึกษาต่างประเทศ'],prog:['ค่าตอบแทนอาจารย์พิเศษ','ค่าตอบแทนวิทยากร','จัดซื้อวัสดุในรายวิชา','ค่าตอบแทนคณะกรรมการ','ค่านิเทศสหกิจศึกษา','โครงการดูงานนักศึกษา','ค่ายพัฒนาทักษะนักศึกษาชั้นปีที่ 1','ค่าอาหารว่างและเครื่องดื่มในการประชุม มคอ.7','โครงการพัฒนาหลักสูตร','สัมมนาวิชาการ']};
@@ -685,7 +685,7 @@ class Component extends DCLogic {
     const SX=scopeCode?XS.filter(x=>x.it.unit.c===scopeCode):XS;
     const qf=S.qf==='all'?'all':+S.qf;
     const met=x=>qf==='all'?{conf:x.confTD,act:x.actTD}:{conf:x.effs[qf],act:qf<cqi?x.it.act[qf]:0};
-    const pctC=p=>p==null?'#999':p>105?C.bad:p<50?C.bad:p<80?'#D68910':C.ok;
+    const pctC=p=>p==null?'#8A8F94':p>105?C.bad:p<50?C.bad:p<80?'#E87722':C.ok;
     const toQ=cqi>0?QN[Math.min(cqi,4)-1]:'—';
     const open=it=>()=>this.go('detail',{detailId:it.id,showCode:false});
     const prog=(a,c)=>c?Math.min(100,a/c*100)+'%':'0%';
@@ -696,28 +696,28 @@ class Component extends DCLogic {
     const qLabel=qf==='all'?'สะสมถึง '+toQ:QN[qf];
     const mPct=mConf?mAct/mConf*100:null;
     const kpis=[
-      {label:'งบที่ได้รับจัดสรร',value:fmt(alloc),sub:SX.length+' โครงการ',subC:'#666',accent:'#F58220'},
+      {label:'งบที่ได้รับจัดสรร',value:fmt(alloc),sub:SX.length+' โครงการ',subC:'#5C636A',accent:'#E87722'},
       {label:'เบิกจ่ายจริง ('+qLabel+')',value:fmt(mAct),hasBar:true,barW:prog(mAct,mConf),barC:pctC(mPct),sub:qf!=='all'&&qf>=cqi?'ยังไม่มีข้อมูลเบิกจ่ายของ '+QN[qf]:pctS(mPct)+' ของแผนที่ยืนยัน ('+fmt(mConf)+')',subC:pctC(mPct),accent:C.teal},
-      {label:'คงเหลือ (งบจัดสรร − ใช้จริง − คืนแล้ว)',value:fmt(sum(SX,x=>x.rem)),sub:'ใช้ไปแล้ว '+pctS(alloc?sum(SX,x=>x.actTD)/alloc*100:0)+' ของงบจัดสรร',subC:'#666',accent:'#2196F3'},
-      scopeCode?{label:'คงเหลือจาก '+(cqi>0&&cqi<4?QN[cqi-1]:'ไตรมาสก่อน')+' ยกไปไตรมาสถัดไปได้',value:fmt(sum(SX,x=>x.leftover)),sub:'ยกไปรวมได้ตอนยืนยันแผน '+(isCur?QN[cqi]:''),subC:'#666',accent:'#52525B'}
-        :{label:'งบกลางคงเหลือ',value:fmt(central),sub:'จากงบรวม '+fmt(TOTAL)+' · รวมเงินคืน '+fmt(retSum),subC:'#666',accent:'#52525B'}];
+      {label:'คงเหลือ (งบจัดสรร − ใช้จริง − คืนแล้ว)',value:fmt(sum(SX,x=>x.rem)),sub:'ใช้ไปแล้ว '+pctS(alloc?sum(SX,x=>x.actTD)/alloc*100:0)+' ของงบจัดสรร',subC:'#5C636A',accent:'#1A4D2E'},
+      scopeCode?{label:'คงเหลือจาก '+(cqi>0&&cqi<4?QN[cqi-1]:'ไตรมาสก่อน')+' ยกไปไตรมาสถัดไปได้',value:fmt(sum(SX,x=>x.leftover)),sub:'ยกไปรวมได้ตอนยืนยันแผน '+(isCur?QN[cqi]:''),subC:'#5C636A',accent:'#3E2723'}
+        :{label:'งบกลางคงเหลือ',value:fmt(central),sub:'จากงบรวม '+fmt(TOTAL)+' · รวมเงินคืน '+fmt(retSum),subC:'#5C636A',accent:'#3E2723'}];
     const disb=SX.filter(x=>!x.it.closed).length,closed=SX.length-disb,pend=SX.filter(x=>x.needs&&!x.confirmed).length;
     const st={disb,closed,disbW:SX.length?disb/SX.length*100+'%':'0%',closedW:SX.length?closed/SX.length*100+'%':'0%',pending:pend,pendingSub:winOpen?'ช่วงยืนยันเปิดถึง '+dS(winEnd):'ช่วงยืนยันปิดแล้ว · ใช้แผนเดิม',total:SX.length,units:new Set(SX.map(x=>x.it.unit.c)).size};
     const riskPool=SX.filter(x=>!x.it.closed&&met(x).conf>0).map(x=>({x,p:met(x).act/met(x).conf*100})).sort((a,b)=>a.p-b.p);
     const lowN=riskPool.filter(r=>r.p<50).length;
     const risk=riskPool.slice(0,5).filter(r=>r.p<80).map(({x,p})=>({name:x.it.name,unit:x.it.unit.n,toQ:qLabel,conf:fmt(met(x).conf),act:fmt(met(x).act),pct:pctS(p),barW:Math.min(p,100)+'%',c:pctC(p),open:open(x.it)}));
     const grp=(xs)=>{const on=xs.filter(x=>{const m=met(x);const p=m.conf?m.act/m.conf*100:null;return p==null||(p>=80&&p<=105)}),off=xs.filter(x=>!on.includes(x));const a=sum(xs,x=>met(x).act),c=sum(xs,x=>met(x).conf),p=c?a/c*100:null,pn=xs.filter(x=>x.needs&&!x.confirmed).length;
-      return{alloc:fmt(sum(xs,x=>x.it.approved)),onN:on.length,onAmt:fmt(sum(on,x=>met(x).conf)),offN:off.length,offAmt:fmt(sum(off,x=>met(x).conf)),offC:off.length?C.bad:'#999',offIco:off.length?IC('alert-triangle'):'',offIcon:off.length?'':'–',act:fmt(a),conf:fmt(c),pct:pctS(p),pctC:pctC(p),barW:prog(a,c),pend:isCur?pn:'–',pendBg:pn?C.warnBg:'#F2F2F2',pendC:pn?C.warn:'#888'}};
+      return{alloc:fmt(sum(xs,x=>x.it.approved)),onN:on.length,onAmt:fmt(sum(on,x=>met(x).conf)),offN:off.length,offAmt:fmt(sum(off,x=>met(x).conf)),offC:off.length?C.bad:'#8A8F94',offIco:off.length?IC('alert-triangle'):'',offIcon:off.length?'':'–',act:fmt(a),conf:fmt(c),pct:pctS(p),pctC:pctC(p),barW:prog(a,c),pend:isCur?pn:'–',pendBg:pn?C.warnBg:'#F7F3EC',pendC:pn?C.warn:'#8A8F94'}};
     const dashMode=S.dashMode||(S.role==='exec'?'type':'unit');
     const groupRows=dashMode==='unit'?UNITS.map((u,ui)=>{const xs=XS.filter(x=>x.it.unit.c===u.c);return{hdr:ui===0||UNITS[ui-1].t!==u.t,hdrText:TYPES[u.t]+' · '+UNITS.filter(v=>v.t===u.t).length+' หน่วยงาน',name:u.n,sub:xs.length+' โครงการ',...grp(xs),onClick:()=>this.go('dash',{unitView:u.c})}})
       :Object.keys(TYPES).map(t=>{const xs=XS.filter(x=>x.it.unit.t===t);return{name:TYPES[t],sub:UNITS.filter(u=>u.t===t).length+' หน่วยงาน · '+xs.length+' โครงการ',...grp(xs),onClick:()=>this.setState({dashMode:'unit'})}});
-    const modeOpts=[['unit','ตามหน่วยงาน'],['type','ตามประเภทหน่วยงาน']].map(([m,l])=>({label:l,bg:dashMode===m?'#52525B':'#fff',color:dashMode===m?'#fff':'#333',onClick:()=>this.setState({dashMode:m})}));
+    const modeOpts=[['unit','ตามหน่วยงาน'],['type','ตามประเภทหน่วยงาน']].map(([m,l])=>({label:l,bg:dashMode===m?'#3E2723':'#fff',color:dashMode===m?'#fff':'#212529',onClick:()=>this.setState({dashMode:m})}));
     const projRows=SX.map(x=>{const it=x.it;return{name:it.name,st:x.st,approved:fmt(it.approved),open:open(it),
-      qs:[0,1,2,3].map(q=>{const doneQ=q<cqi,curQ=q===cqi;if(!it.plan[q]&&!(doneQ&&it.act[q]))return{amt:'—',sub:'',ac:'#AAA',subC:'#999',bg:'transparent'};
-        const e=x.effs[q];if(doneQ){const p=e?it.act[q]/e*100:0;return{amt:fmt(e),sub:'จ่าย '+fmt(it.act[q]),ac:'#333',subC:pctC(p),bg:'transparent'}}
-        if(curQ)return{amt:fmt(e),subIco:x.confirmed?IC('check'):'',sub:x.confirmed?'ยืนยันแล้ว':winOpen?'รอยืนยัน':'ไม่ยืนยัน · แผนเดิม',ac:'#333',subC:x.confirmed?C.ok:C.warn,bg:'#FFF3E8'};
-        return{amt:fmt(e),subIco:IC('lock'),sub:'ล็อก',ac:'#888',subC:'#999',bg:'transparent'}}),
-      act:fmt(x.actTD),pct:pctS(x.pct),pctC:pctC(x.pct),barW:prog(x.actTD,x.confTD),rem:fmt(x.rem),remC:x.rem<0?C.bad:'#333'}});
+      qs:[0,1,2,3].map(q=>{const doneQ=q<cqi,curQ=q===cqi;if(!it.plan[q]&&!(doneQ&&it.act[q]))return{amt:'—',sub:'',ac:'#8A8F94',subC:'#8A8F94',bg:'transparent'};
+        const e=x.effs[q];if(doneQ){const p=e?it.act[q]/e*100:0;return{amt:fmt(e),sub:'จ่าย '+fmt(it.act[q]),ac:'#212529',subC:pctC(p),bg:'transparent'}}
+        if(curQ)return{amt:fmt(e),subIco:x.confirmed?IC('check'):'',sub:x.confirmed?'ยืนยันแล้ว':winOpen?'รอยืนยัน':'ไม่ยืนยัน · แผนเดิม',ac:'#212529',subC:x.confirmed?C.ok:C.warn,bg:'#FFF1E6'};
+        return{amt:fmt(e),subIco:IC('lock'),sub:'ล็อก',ac:'#8A8F94',subC:'#8A8F94',bg:'transparent'}}),
+      act:fmt(x.actTD),pct:pctS(x.pct),pctC:pctC(x.pct),barW:prog(x.actTD,x.confTD),rem:fmt(x.rem),remC:x.rem<0?C.bad:'#212529'}});
     let banner={show:false};
     if(isCur&&scopeCode){const pn=SX.filter(x=>x.needs&&!x.confirmed).length;
       if(pn&&winOpen&&S.role==='unit')banner={show:true,text:'เปิดให้ยืนยันแผน '+QN[cqi]+' ถึง '+dT(winEnd)+' · ยังไม่ยืนยัน '+pn+' โครงการ',cta:'ไปยืนยันแผน',onClick:()=>this.go('confirm')};
@@ -728,52 +728,52 @@ class Component extends DCLogic {
       const editable=(winOpen&&!c)||!!u,locked=!editable;const raw=ed!==undefined?ed:fmt(c?c.amt:it.plan[cqi]);const val=parseFloat(String(raw).replace(/[^0-9.]/g,''))||0;
       const futurePlan=sum(it.plan.slice(cqi+1)),after=it.approved-x.actTD-x.retAmt-val-futurePlan;const chg=it.plan[cqi]?(val-it.plan[cqi])/it.plan[cqi]*100:(val?100:0);
       const err=editable&&after<0?'ยอดเกินงบคงเหลือ: งบจัดสรร '+fmt(it.approved)+' − ใช้แล้ว '+fmt(x.actTD)+' − แผน Q ถัดไป '+fmt(futurePlan)+' เหลือให้ยืนยันได้สูงสุด '+fmt(it.approved-x.actTD-x.retAmt-futurePlan):'';
-      let stIco='',stx,stC,stSub,btn='',btnClick=null,btnBg='#C2410C',btnC='#fff',btnBorder='#C2410C',hasBtn=false,btnDisabled=false;
+      let stIco='',stx,stC,stSub,btn='',btnClick=null,btnBg='#E87722',btnC='#fff',btnBorder='#E87722',hasBtn=false,btnDisabled=false;
       if(u){stIco=IC('unlock');stx='ปลดล็อกชั่วคราว';stC=C.warn;stSub='เหลือ '+leftS(u-now.getTime());hasBtn=true;btn='ยืนยันใหม่';btnClick=()=>this.askConfirm([x],{[it.id]:val})}
-      else if(c){stIco=IC('check');stx='ยืนยันแล้ว';stC=C.ok;stSub=dT(c.at);if(canAct){hasBtn=true;btn='ขอปลดล็อก';btnBg='#fff';btnC='#333';btnBorder='#CFCFCF';btnClick=()=>this.askUnlock(it)}}
+      else if(c){stIco=IC('check');stx='ยืนยันแล้ว';stC=C.ok;stSub=dT(c.at);if(canAct){hasBtn=true;btn='ขอปลดล็อก';btnBg='#fff';btnC='#212529';btnBorder='#D1C4B6';btnClick=()=>this.askUnlock(it)}}
       else if(winOpen){stx='รอยืนยัน';stC=C.warn;stSub='ภายใน '+dS(winEnd);hasBtn=canAct;btn='ยืนยัน';btnClick=()=>this.askConfirm([x],{[it.id]:val})}
       else{stx='ไม่ได้ยืนยัน';stC=C.bad;stSub='ระบบใช้แผนเดิม';}
-      if(err){btnDisabled=true;btnBg='#BBB';btnBorder='#BBB'}
+      if(err){btnDisabled=true;btnBg='#E8DFD5';btnBorder='#E8DFD5';btnC='#8A8F94'}
       if(!canAct){hasBtn=false}
-      return{name:it.name,open:open(it),note:(it.plan[cqi]?'งบจัดสรร '+fmt(it.approved)+' · ใช้แล้ว '+fmt(x.actTD):'ไม่มีแผนใน '+QN[cqi]+' · มียอดคงเหลือจาก '+QN[cqi-1])+(it.plan[cqi]&&val!==it.plan[cqi]?' · ส่วนต่าง '+(val>it.plan[cqi]?'+':'')+fmt(val-it.plan[cqi])+' ปรับกับงบคงเหลือของปี (แผนไตรมาสถัดไปไม่เปลี่ยน)':''),noteC:'#666',
+      return{name:it.name,open:open(it),note:(it.plan[cqi]?'งบจัดสรร '+fmt(it.approved)+' · ใช้แล้ว '+fmt(x.actTD):'ไม่มีแผนใน '+QN[cqi]+' · มียอดคงเหลือจาก '+QN[cqi-1])+(it.plan[cqi]&&val!==it.plan[cqi]?' · ส่วนต่าง '+(val>it.plan[cqi]?'+':'')+fmt(val-it.plan[cqi])+' ปรับกับงบคงเหลือของปี (แผนไตรมาสถัดไปไม่เปลี่ยน)':''),noteC:'#5C636A',
         plan:fmt(it.plan[cqi]),left:cqi>0?fmt(x.leftover):'—',canCarry:editable&&canAct&&x.leftover>0,carry:()=>this.setState(s=>({edits:{...s.edits,[it.id]:fmt(it.plan[cqi]+x.leftover)}})),
-        editable:editable&&canAct,locked:locked||!canAct,val:editable&&canAct?raw:fmt(c?c.amt:it.plan[cqi]),onEdit:e=>{const v=e.target.value;this.setState(s=>({edits:{...s.edits,[it.id]:v}}))},inputBorder:err?C.bad:Math.abs(chg)>=0.05?'#F58220':'#CFCFCF',
-        chg:Math.abs(chg)<0.05?'ไม่เปลี่ยน':(chg>0?'+':'')+chg.toFixed(1)+'%',chgC:Math.abs(chg)<0.05?'#777':C.warn,chgBg:Math.abs(chg)<0.05?'#F2F2F2':C.warnBg,
-        st:stx,stIco,stC,stSub,hasBtn,btn,btnClick,btnBg,btnC,btnBorder,btnDisabled,hasErr:!!err,err,rowBg:u?'#FFF8F2':'#fff',_x:x,_val:val,_bulk:editable&&!err&&!c}}):[];
+        editable:editable&&canAct,locked:locked||!canAct,val:editable&&canAct?raw:fmt(c?c.amt:it.plan[cqi]),onEdit:e=>{const v=e.target.value;this.setState(s=>({edits:{...s.edits,[it.id]:v}}))},inputBorder:err?C.bad:Math.abs(chg)>=0.05?'#E87722':'#D1C4B6',
+        chg:Math.abs(chg)<0.05?'ไม่เปลี่ยน':(chg>0?'+':'')+chg.toFixed(1)+'%',chgC:Math.abs(chg)<0.05?'#5C636A':C.warn,chgBg:Math.abs(chg)<0.05?'#F7F3EC':C.warnBg,
+        st:stx,stIco,stC,stSub,hasBtn,btn,btnClick,btnBg,btnC,btnBorder,btnDisabled,hasErr:!!err,err,rowBg:u?'#FFF1E6':'#fff',_x:x,_val:val,_bulk:editable&&!err&&!c}}):[];
     const bulkRows=cfRows.filter(r=>r._bulk);
     const cfDone=SX.filter(x=>x.needs&&x.confirmed).length,cfTotal=SX.filter(x=>x.needs).length;
     const cf={taskText:!winOpen?'ช่วงยืนยันแผน '+QN[cqi]+' ปิดแล้ว · รายการที่ไม่ได้ยืนยันจะใช้แผนเดิม':cfTotal-cfDone?'ขั้นตอนถัดไป: ยืนยันยอด '+QN[cqi]+' ให้ครบ '+(cfTotal-cfDone)+' โครงการ ก่อนวันที่ '+dS(winEnd):'ยืนยันครบทุกโครงการแล้ว ไม่ต้องดำเนินการเพิ่ม',rows:cfRows,empty:!cfRows.length,done:cfDone,total:cfTotal,canBulk:canAct&&winOpen&&bulkRows.length>0,bulkN:bulkRows.length,bulk:()=>this.askConfirm(bulkRows.map(r=>r._x),Object.fromEntries(bulkRows.map(r=>[r._x.it.id,r._val]))),
-      winBorder:winOpen?'#A9DFBF':'#F5B7B1',winBg:winOpen?'#EAF7EF':'#FDEDEC',winIcon:winOpen?IC('unlock'):IC('lock'),winTitle:winOpen?'เปิดให้ยืนยันแผน '+QN[cqi]+' ถึง '+dT(winEnd):'ช่วงยืนยันแผน '+QN[cqi]+' ปิดแล้ว',
+      winBorder:winOpen?'#E8DFD5':'#E8DFD5',winBg:winOpen?'#E6EFE9':'#FDECEA',winIcon:winOpen?IC('unlock'):IC('lock'),winTitle:winOpen?'เปิดให้ยืนยันแผน '+QN[cqi]+' ถึง '+dT(winEnd):'ช่วงยืนยันแผน '+QN[cqi]+' ปิดแล้ว',
       winSub:winOpen?'งานแผนเป็นผู้กำหนดช่วงเวลา · แก้ไขได้เฉพาะ '+QN[cqi]+' · หลังยืนยันจะถูกล็อก':'รายการที่ไม่ได้ยืนยันใช้แผนเดิม · หากต้องการแก้ไขให้ติดต่องานแผนเพื่อขอปลดล็อก'};
-    const qSteps=[0,1,2,3].map(q=>{if(q<cqi)return{name:QN[q],range:QR[q],lblIco:IC('lock'),label:'รายงานแล้ว · แก้ไขไม่ได้',c:'#666',icon:'',ico:IC('check'),iconBg:'#E5E5E5',iconC:'#666',border:'#E1E1E1',bg:'#F7F7F7'};
-      if(q===cqi)return winOpen?{name:QN[q],range:QR[q],label:'เปิดให้ยืนยัน ถึง '+dS(winEnd),c:C.ok,icon:'',ico:IC('pencil'),iconBg:'#C2410C',iconC:'#fff',border:'#C2410C',bg:'#EAF7EF'}:{name:QN[q],range:QR[q],label:'ปิดช่วงยืนยันแล้ว',c:C.bad,icon:'',ico:IC('lock'),iconBg:C.badBg,iconC:C.bad,border:'#F5B7B1',bg:'#fff'};
-      return{name:QN[q],range:QR[q],lblIco:IC('lock'),label:'ล็อก · ยังไม่ถึงไตรมาส',c:'#888',icon:String(q+1),iconBg:'#F2F2F2',iconC:'#999',border:'#E1E1E1',bg:'#fff'}});
+    const qSteps=[0,1,2,3].map(q=>{if(q<cqi)return{name:QN[q],range:QR[q],lblIco:IC('lock'),label:'รายงานแล้ว · แก้ไขไม่ได้',c:'#5C636A',icon:'',ico:IC('check'),iconBg:'#1A4D2E',iconC:'#fff',border:'#E8DFD5',bg:'#F7F3EC'};
+      if(q===cqi)return winOpen?{name:QN[q],range:QR[q],label:'เปิดให้ยืนยัน ถึง '+dS(winEnd),c:C.ok,icon:'',ico:IC('pencil'),iconBg:'#E87722',iconC:'#fff',border:'#E87722',bg:'#FFF1E6'}:{name:QN[q],range:QR[q],label:'ปิดช่วงยืนยันแล้ว',c:C.bad,icon:'',ico:IC('lock'),iconBg:C.badBg,iconC:C.bad,border:'#E8DFD5',bg:'#fff'};
+      return{name:QN[q],range:QR[q],lblIco:IC('lock'),label:'ล็อก · ยังไม่ถึงไตรมาส',c:'#8A8F94',icon:String(q+1),iconBg:'#F7F3EC',iconC:'#8A8F94',border:'#E8DFD5',bg:'#fff'}});
 
     // window
     const needAll=XS.filter(x=>x.needs);
     const wnUnits=UNITS.map(u=>{const xs=needAll.filter(x=>x.it.unit.c===u.c),dn=xs.filter(x=>x.confirmed),ch=dn.filter(x=>curOf(x.it).amt!==x.it.plan[cqi]),last=dn.map(x=>curOf(x.it).at).sort((a,b)=>b-a)[0],pn=xs.length-dn.length;
-      return{name:u.n,total:xs.length,done:dn.length,pending:pn,barW:prog(dn.length,xs.length),barC:pn?'#F58220':C.ok,chg:ch.length||'–',chgC:ch.length?C.warn:'#999',last:last?dT(last):'—',canRemind:pn>0,allDone:pn===0&&xs.length>0,remind:()=>this.openMsg(u,null,'กรุณายืนยันแผน '+QN[cqi]+' ('+pn+' โครงการ) ภายใน '+dS(winEnd))}}).filter(u=>u.total>0);
+      return{name:u.n,total:xs.length,done:dn.length,pending:pn,barW:prog(dn.length,xs.length),barC:pn?'#E87722':C.ok,chg:ch.length||'–',chgC:ch.length?C.warn:'#8A8F94',last:last?dT(last):'—',canRemind:pn>0,allDone:pn===0&&xs.length>0,remind:()=>this.openMsg(u,null,'กรุณายืนยันแผน '+QN[cqi]+' ('+pn+' โครงการ) ภายใน '+dS(winEnd))}}).filter(u=>u.total>0);
     const nDone=needAll.filter(x=>x.confirmed),nChg=nDone.filter(x=>curOf(x.it).amt!==x.it.plan[cqi]);
-    const wn={label:winOpen?'เปิดอยู่':'ปิดแล้ว',c:winOpen?C.ok:C.bad,bg:winOpen?C.okBg:C.badBg,accent:winOpen?'#C2410C':'#E74C3C',
+    const wn={label:winOpen?'เปิดอยู่':'ปิดแล้ว',c:winOpen?C.ok:C.bad,bg:winOpen?C.okBg:C.badBg,accent:winOpen?'#B8530A':'#B42318',
       period:winOpen?'เปิด '+dS(qDate(fy,cqi,1))+' – ปิดอัตโนมัติ '+dT(winEnd||now):'ปิดช่วงยืนยันแล้ว · รายการที่ไม่ยืนยันใช้แผนเดิม',
-      btn:winOpen?'ปิดช่วงยืนยัน':'เปิดช่วงยืนยันอีกครั้ง',btnBg:winOpen?'#E74C3C':'#C2410C',btnC:'#fff',
+      btn:winOpen?'ปิดช่วงยืนยัน':'เปิดช่วงยืนยันอีกครั้ง',btnBg:winOpen?'#B42318':'#E87722',btnC:'#fff',
       toggle:()=>this.setState({msgText:'',modal:{title:winOpen?'ปิดช่วงยืนยันแผน '+QN[cqi]+'?':'เปิดช่วงยืนยันแผน '+QN[cqi]+'?',lead:winOpen?'หน่วยงานจะยืนยันหรือแก้ไขยอด '+QN[cqi]+' ไม่ได้อีก จนกว่าจะเปิดอีกครั้ง':'หน่วยงานจะยืนยันหรือแก้ไขยอด '+QN[cqi]+' ได้ถึง '+dS(winEnd),
         lines:winOpen?[(needAll.length-nDone.length)+' โครงการที่ยังไม่ยืนยันจะใช้แผนเดิม และบันทึกว่า “ไม่ได้ยืนยัน”','รายการที่ยืนยันแล้วไม่เปลี่ยนแปลง','ยังปลดล็อกรายการเฉพาะได้ตามคำขอ']:['รายการที่ยืนยันแล้วยังคงล็อกอยู่','ระบบจะแจ้งเตือนหน่วยงานในหน้าแรก'],
         text:true,textLabel:'เหตุผลที่ต้องเปิดหรือปิดช่วงนี้ (จำเป็น)',confirm:winOpen?'ปิดช่วงยืนยัน':'เปิดช่วงยืนยัน',danger:winOpen,onConfirm:()=>{if(!this.state.msgText.trim()){this.showToast('กรุณาระบุเหตุผลก่อนดำเนินการ');return}this.setState(s=>({modal:null,winOpen:{...s.winOpen,[cq]:!winOpen}}));this.showToast(winOpen?'ปิดช่วงยืนยันแผน '+QN[cqi]+' แล้ว':'เปิดช่วงยืนยันแผน '+QN[cqi]+' แล้ว')}}}),
       remindAll:()=>this.setState({modal:{title:'แจ้งเตือนหน่วยงานที่ยังไม่ยืนยัน',lead:'ส่งข้อความในระบบถึง '+wnUnits.filter(u=>u.pending).length+' หน่วยงาน',lines:['ข้อความแสดงในหน้าแรกและหน้าการแจ้งเตือนของหน่วยงาน','ไม่ส่งทางอีเมล'],confirm:'ส่งข้อความ',onConfirm:()=>{const at=new Date(now);this.setState(s=>({modal:null,notices:[...s.notices,...UNITS.filter(u=>needAll.some(x=>x.it.unit.c===u.c&&!x.confirmed)).map((u,i)=>({id:'nb'+Date.now()+i,unit:u.c,itemId:null,at,from:R.name,msg:'กรุณายืนยันแผน '+QN[cqi]+' ภายใน '+dS(winEnd)}))]}));this.showToast('ส่งข้อความแจ้งเตือนแล้ว')}}}),
-      stats:[{label:'ต้องยืนยัน',v:needAll.length,c:'#333'},{label:'ยืนยันแล้ว',v:nDone.length,c:C.ok},{label:'ยังไม่ยืนยัน',v:needAll.length-nDone.length,c:C.warn},{label:'เปลี่ยนยอดจากแผนเดิม',v:nChg.length,c:C.info}],units:wnUnits};
-    const reqs=S.requests.filter(q=>q.status==='pending').map(q=>{const it=items[q.itemId],c=curOf(it);return{name:it.name,unit:it.unit.n,at:dT(q.at),amt:c?fmt(c.amt)+' บาท':'—',reason:q.reason,open:open(it),approve:()=>this.askUnlockApprove(it,q.id),reject:()=>{this.setState(s=>({requests:s.requests.map(r=>r.id===q.id?{...r,status:'rejected'}:r)}));this.addLog(it.id,{at:new Date(now),who:R.name,txt:'ไม่อนุมัติคำขอปลดล็อก '+QN[cqi],c:'#E74C3C'});this.showToast('ไม่อนุมัติคำขอแล้ว')}}});
-    const unls=Object.keys(S.unlocks).map(Number).filter(id=>S.unlocks[id]>now.getTime()).map(id=>{const it=items[id];return{name:it.name,unit:it.unit.n,exp:dT(new Date(S.unlocks[id])),left:leftS(S.unlocks[id]-now.getTime()),cancel:()=>{this.setState(s=>{const u={...s.unlocks};delete u[id];return{unlocks:u}});this.addLog(id,{at:new Date(now),who:R.name,txt:'ล็อกรายการทันที (ยกเลิกการปลดล็อก)',c:'#E74C3C'});this.showToast('ล็อกรายการแล้ว')}}});
+      stats:[{label:'ต้องยืนยัน',v:needAll.length,c:'#212529'},{label:'ยืนยันแล้ว',v:nDone.length,c:C.ok},{label:'ยังไม่ยืนยัน',v:needAll.length-nDone.length,c:C.warn},{label:'เปลี่ยนยอดจากแผนเดิม',v:nChg.length,c:C.info}],units:wnUnits};
+    const reqs=S.requests.filter(q=>q.status==='pending').map(q=>{const it=items[q.itemId],c=curOf(it);return{name:it.name,unit:it.unit.n,at:dT(q.at),amt:c?fmt(c.amt)+' บาท':'—',reason:q.reason,open:open(it),approve:()=>this.askUnlockApprove(it,q.id),reject:()=>{this.setState(s=>({requests:s.requests.map(r=>r.id===q.id?{...r,status:'rejected'}:r)}));this.addLog(it.id,{at:new Date(now),who:R.name,txt:'ไม่อนุมัติคำขอปลดล็อก '+QN[cqi],c:'#B42318'});this.showToast('ไม่อนุมัติคำขอแล้ว')}}});
+    const unls=Object.keys(S.unlocks).map(Number).filter(id=>S.unlocks[id]>now.getTime()).map(id=>{const it=items[id];return{name:it.name,unit:it.unit.n,exp:dT(new Date(S.unlocks[id])),left:leftS(S.unlocks[id]-now.getTime()),cancel:()=>{this.setState(s=>{const u={...s.unlocks};delete u[id];return{unlocks:u}});this.addLog(id,{at:new Date(now),who:R.name,txt:'ล็อกรายการทันที (ยกเลิกการปลดล็อก)',c:'#B42318'});this.showToast('ล็อกรายการแล้ว')}}});
 
     // returns
     const rtPool=SX.filter(x=>x.it.closed&&(x.it.unusedBase>0||x.ret));
     const rtRows=rtPool.map(x=>{const it=x.it,ret=x.ret,unused=it.unusedBase;return{name:it.name,unit:it.unit.n,endQ:QN[it.endQ],approved:fmt(it.approved),act:fmt(x.actTD),unused:fmt(ret?ret.amt:unused),open:open(it),
-      stIco:ret?IC('check'):'',st:ret?'คืนเข้างบกลางแล้ว':'รอคืนงบ',stC:ret?C.ok:C.warn,stSub:ret?dT(ret.at):'โครงการเสร็จสิ้นแล้ว',canReturn:!ret&&S.role==='unit',doReturn:()=>this.askReturn(it,unused),bg:ret?'#fff':'#FFF8F2'}}).sort((a,b)=>(a.canReturn?0:1)-(b.canReturn?0:1));
+      stIco:ret?IC('check'):'',st:ret?'คืนเข้างบกลางแล้ว':'รอคืนงบ',stC:ret?C.ok:C.warn,stSub:ret?dT(ret.at):'โครงการเสร็จสิ้นแล้ว',canReturn:!ret&&S.role==='unit',doReturn:()=>this.askReturn(it,unused),bg:ret?'#fff':'#FFF1E6'}}).sort((a,b)=>(a.canReturn?0:1)-(b.canReturn?0:1));
     const pendRet=rtPool.filter(x=>!x.ret),doneRet=rtPool.filter(x=>x.ret);
     const rt=isUnitRole?{title:'คืนงบที่ไม่ได้ใช้',sub:scopeU.n+' · ตรวจสอบโครงการที่เสร็จสิ้นและคืนยอดที่เหลือ',listTitle:'โครงการที่เสร็จสิ้น',
-        kpis:[{label:'รอคืนงบ',value:fmt(sum(pendRet,x=>x.it.unusedBase)),sub:pendRet.length+' โครงการ',accent:'#F58220'},{label:'คืนแล้วปีนี้',value:fmt(sum(doneRet,x=>x.ret.amt)),sub:doneRet.length+' โครงการ',accent:C.teal},{label:'ปลายทางของเงินคืน',value:fmt(central),sub:'งบกลางของวิทยาลัย (ไม่กลับไปที่หน่วยงาน)',accent:'#52525B'}]}
+        kpis:[{label:'รอคืนงบ',value:fmt(sum(pendRet,x=>x.it.unusedBase)),sub:pendRet.length+' โครงการ',accent:'#E87722'},{label:'คืนแล้วปีนี้',value:fmt(sum(doneRet,x=>x.ret.amt)),sub:doneRet.length+' โครงการ',accent:C.teal},{label:'ปลายทางของเงินคืน',value:fmt(central),sub:'งบกลางของวิทยาลัย (ไม่กลับไปที่หน่วยงาน)',accent:'#3E2723'}]}
       :{title:'งบกลางและเงินคืน',sub:'เงินคืนจากโครงการที่เสร็จสิ้นเข้างบกลาง ใช้ช่วยโครงการที่ถูกปรับลดหรือชะลอ',listTitle:'โครงการที่เสร็จสิ้นทั้งหมด',
-        kpis:[{label:'งบกลางคงเหลือ',value:fmt(central),sub:'งบรวม '+fmt(TOTAL)+' − จัดสรรแล้ว '+fmt(allocAll)+' + เงินคืน',accent:'#52525B'},{label:'เงินคืนเข้างบกลางแล้ว',value:fmt(sum(doneRet,x=>x.ret.amt)),sub:doneRet.length+' โครงการ',accent:C.teal},{label:'รอหน่วยงานคืน',value:fmt(sum(pendRet,x=>x.it.unusedBase)),sub:pendRet.length+' โครงการ',accent:'#F58220'}]};
+        kpis:[{label:'งบกลางคงเหลือ',value:fmt(central),sub:'งบรวม '+fmt(TOTAL)+' − จัดสรรแล้ว '+fmt(allocAll)+' + เงินคืน',accent:'#3E2723'},{label:'เงินคืนเข้างบกลางแล้ว',value:fmt(sum(doneRet,x=>x.ret.amt)),sub:doneRet.length+' โครงการ',accent:C.teal},{label:'รอหน่วยงานคืน',value:fmt(sum(pendRet,x=>x.it.unusedBase)),sub:pendRet.length+' โครงการ',accent:'#E87722'}]};
     rt.rows=rtRows;rt.empty=!rtRows.length;
 
     // alerts
@@ -798,45 +798,45 @@ class Component extends DCLogic {
 
     // report
     const rq=S.reportQ??(cqi>0?Math.min(cqi,4)-1:0);
-    const rpTabs=[0,1,2,3].map(q=>({key:q,label:QN[q]+' '+QR[q],subIco:q<cqi?IC('lock'):'',sub:q<cqi?'รายงานแล้ว '+dS(qDate(fy,q+1,8)):q===cqi?'ระหว่างไตรมาส (ร่าง)':'ยังไม่ถึง',disabled:q>cqi})).concat([{key:'year',label:'สิ้นปีงบประมาณ',sub:isCur?'ร่าง · ข้อมูลถึง '+toQ:'ปิดปีแล้ว',disabled:false}]).map(t=>({...t,bg:rq===t.key?'#52525B':t.disabled?'#F4F4F4':'#fff',color:rq===t.key?'#fff':t.disabled?'#AAA':'#333',border:rq===t.key?'#52525B':'#D9D9D9',onClick:()=>this.setState({reportQ:t.key})}));
+    const rpTabs=[0,1,2,3].map(q=>({key:q,label:QN[q]+' '+QR[q],subIco:q<cqi?IC('lock'):'',sub:q<cqi?'รายงานแล้ว '+dS(qDate(fy,q+1,8)):q===cqi?'ระหว่างไตรมาส (ร่าง)':'ยังไม่ถึง',disabled:q>cqi})).concat([{key:'year',label:'สิ้นปีงบประมาณ',sub:isCur?'ร่าง · ข้อมูลถึง '+toQ:'ปิดปีแล้ว',disabled:false}]).map(t=>({...t,bg:rq===t.key?'#3E2723':t.disabled?'#F7F3EC':'#fff',color:rq===t.key?'#fff':t.disabled?'#8A8F94':'#212529',border:rq===t.key?'#3E2723':'#E8DFD5',onClick:()=>this.setState({reportQ:t.key})}));
     const rpM=x=>{const it=x.it;if(rq==='year')return{plan:sum(it.plan),conf:sum(x.effs),act:x.actTD,nc:it.conf.filter((c,q)=>q<cqi&&it.plan[q]&&c==null).length};return{plan:it.plan[rq],conf:x.effs[rq],act:rq<cqi?it.act[rq]:0,nc:(rq<cqi?it.plan[rq]&&it.conf[rq]==null:rq===cqi&&!winOpen&&x.needs&&!x.confirmed)?1:0}};
     const rpRow=(name,xs)=>{const m=xs.map(rpM),pl=sum(m,v=>v.plan),co=sum(m,v=>v.conf),ac=sum(m,v=>v.act),nc=sum(m,v=>v.nc),ch=pl?(co-pl)/pl*100:0,p=co?ac/co*100:null,live=rq==='year'||rq<cqi;
-      return{name,plan:fmt(pl),conf:fmt(co),chg:Math.abs(ch)<0.05?'—':(ch>0?'+':'')+ch.toFixed(1)+'%',chgC:Math.abs(ch)<0.05?'#888':C.warn,chgBg:Math.abs(ch)<0.05?'transparent':C.warnBg,act:live?fmt(ac):'—',pct:live?pctS(p):'—',pctC:live?pctC(p):'#999',barW:live?prog(ac,co):'0%',diff:live?fmt(co-ac):'—',diffC:live&&co-ac<0?C.bad:'#333',nc:nc||'–',ncC:nc?C.bad:'#999',_t:{pl,co,ac,nc}}};
+      return{name,plan:fmt(pl),conf:fmt(co),chg:Math.abs(ch)<0.05?'—':(ch>0?'+':'')+ch.toFixed(1)+'%',chgC:Math.abs(ch)<0.05?'#8A8F94':C.warn,chgBg:Math.abs(ch)<0.05?'transparent':C.warnBg,act:live?fmt(ac):'—',pct:live?pctS(p):'—',pctC:live?pctC(p):'#8A8F94',barW:live?prog(ac,co):'0%',diff:live?fmt(co-ac):'—',diffC:live&&co-ac<0?C.bad:'#212529',nc:nc||'–',ncC:nc?C.bad:'#8A8F94',_t:{pl,co,ac,nc}}};
     const rpRows=scopeCode?SX.map(x=>rpRow(x.it.name,[x])):UNITS.map(u=>rpRow(u.n,XS.filter(x=>x.it.unit.c===u.c)));
     const tot=rpRow('',SX);const live=rq==='year'||rq<cqi;
     const rp={tabs:rpTabs,rows:rpRows,firstCol:scopeCode?'โครงการ':'หน่วยงาน',t:{plan:tot.plan,conf:tot.conf,chg:tot.chg,act:tot.act,pct:tot.pct,diff:tot.diff,nc:tot.nc},
       note:rq==='year'?(isCur?'ร่างรายงานสิ้นปี · ตัวเลขจะเปลี่ยนจนกว่าจะปิดปีงบประมาณ 30 ก.ย. '+(fy%100):'รายงานสิ้นปีงบประมาณ '+fy+' · ปิดแล้ว'):rq<cqi?'รายงาน '+QN[rq]+' ส่งให้หน่วยงานระดับสูงแล้วเมื่อ '+dS(qDate(fy,rq+1,8))+' ตัวเลขถูกล็อกและไม่เปลี่ยนแปลง':'ไตรมาสปัจจุบัน · แสดงแผนที่ยืนยัน ยังไม่มีข้อมูลเบิกจ่าย',
-      noteIcon:rq!=='year'&&rq<cqi?IC('lock'):IC('info'),noteBg:rq!=='year'&&rq<cqi?'#F4F4F4':'#E3F0FB',noteBorder:rq!=='year'&&rq<cqi?'#DDD':'#BBD8F2',noteC:'#333',
+      noteIcon:rq!=='year'&&rq<cqi?IC('lock'):IC('info'),noteBg:rq!=='year'&&rq<cqi?'#F7F3EC':'#F7F3EC',noteBorder:rq!=='year'&&rq<cqi?'#E8DFD5':'#E8DFD5',noteC:'#212529',
       exportPdf:()=>this.setState({modal:{title:'ส่งออกรายงานเป็น PDF?',lead:'รายงาน '+(rq==='year'?'สิ้นปีงบประมาณ':QN[rq])+' · '+(scopeU?scopeU.n:'ทุกหน่วยงาน')+' · '+rpRows.length+' แถว',lines:['ไฟล์จะดาวน์โหลดลงเครื่องของคุณ','รูปแบบตารางเรียบง่าย สำหรับผู้ที่ไม่ถนัดอ่านกราฟ'],confirm:'ส่งออก PDF',onConfirm:()=>{this.setState({modal:null});this.showToast('กำลังดาวน์โหลด PDF')}}}),
       exportXls:()=>{this.showToast('กำลังดาวน์โหลด Excel ('+rpRows.length+' แถว)')}};
 
     // detail
     let d={qrows:[],pays:[],log:[],actions:[],st:{}};
     if(S.screen==='detail'&&S.detailId!=null){const it=items[S.detailId]||items[0],x=XS[it.id],u=unl(it),c=curOf(it);
-      const log=[{at:qDate(fy,0,1,8,0),who:'ระบบ',txt:'รับรายการที่อนุมัติจาก Module 2 · งบจัดสรร '+fmt(it.approved-sum((SPECIAL[it.unit.c]||[]).find(s=>s.name===it.name)?.transfers||[],t=>t.amt))+' บาท',c:'#2196F3'}];
-      for(let q=0;q<Math.min(cqi,4);q++){if(!it.plan[q])continue;if(it.conf[q]==null)log.push({at:qDate(fy,q,15,16,30),who:'ระบบ',txt:QN[q]+' ไม่ได้ยืนยัน — ใช้แผนเดิม '+fmt(it.plan[q])+' บาท',c:'#E74C3C'});else log.push({at:it.confAt[q],who:userName(it.unit),txt:'ยืนยันแผน '+QN[q]+' '+fmt(it.conf[q])+' บาท'+(it.conf[q]!==it.plan[q]?' (แผนเดิม '+fmt(it.plan[q])+')':''),c:C.ok})}
-      it.pays.filter(p=>p.kind==='in').forEach(p=>log.push({at:p.at,who:'Smart Office',txt:'โอนงบเข้า '+fmt(p.amt)+' บาท · '+p.txt,c:'#52525B'}));
+      const log=[{at:qDate(fy,0,1,8,0),who:'ระบบ',txt:'รับรายการที่อนุมัติจาก Module 2 · งบจัดสรร '+fmt(it.approved-sum((SPECIAL[it.unit.c]||[]).find(s=>s.name===it.name)?.transfers||[],t=>t.amt))+' บาท',c:'#5C636A'}];
+      for(let q=0;q<Math.min(cqi,4);q++){if(!it.plan[q])continue;if(it.conf[q]==null)log.push({at:qDate(fy,q,15,16,30),who:'ระบบ',txt:QN[q]+' ไม่ได้ยืนยัน — ใช้แผนเดิม '+fmt(it.plan[q])+' บาท',c:'#B42318'});else log.push({at:it.confAt[q],who:userName(it.unit),txt:'ยืนยันแผน '+QN[q]+' '+fmt(it.conf[q])+' บาท'+(it.conf[q]!==it.plan[q]?' (แผนเดิม '+fmt(it.plan[q])+')':''),c:C.ok})}
+      it.pays.filter(p=>p.kind==='in').forEach(p=>log.push({at:p.at,who:'Smart Office',txt:'โอนงบเข้า '+fmt(p.amt)+' บาท · '+p.txt,c:'#3E2723'}));
       if(it.cur)log.push({at:it.cur.at,who:userName(it.unit),txt:'ยืนยันแผน '+QN[cqi]+' '+fmt(it.cur.amt)+' บาท'+(it.cur.amt!==it.plan[cqi]?' (แผนเดิม '+fmt(it.plan[cqi])+')':''),c:C.ok});
       if(it.retBase)log.push({at:it.retBase.at,who:userName(it.unit),txt:'คืนงบที่ไม่ได้ใช้ '+fmt(it.retBase.amt)+' บาท เข้างบกลาง',c:C.teal});
-      S.requests.filter(q=>q.itemId===it.id).forEach(q=>log.push({at:q.at,who:userName(it.unit),txt:'ขอปลดล็อก '+QN[cqi]+': “'+q.reason+'”',c:'#F58220'}));
+      S.requests.filter(q=>q.itemId===it.id).forEach(q=>log.push({at:q.at,who:userName(it.unit),txt:'ขอปลดล็อก '+QN[cqi]+': “'+q.reason+'”',c:'#E87722'}));
       (S.logs[it.id]||[]).forEach(l=>log.push(l));
       log.sort((a,b)=>b.at-a.at);
       const acts=[];
-      if(isAdmin&&!it.closed){acts.push({label:'ส่งข้อความติดตาม',onClick:()=>this.openMsg(it.unit,it,'กรุณาตรวจสอบการเบิกจ่ายของโครงการนี้'),bg:'#fff',color:'#333',border:'#CFCFCF'});if(isCur&&c&&!u)acts.push({ico:IC('unlock'),label:'ปลดล็อกชั่วคราว',onClick:()=>this.askUnlockApprove(it,null),bg:'#F58220',color:'#3D2A0B',border:'#F58220'})}
-      if(S.role==='unit'&&!it.closed&&isCur&&it.plan[cqi]>0&&(!c||u)&&(winOpen||u))acts.push({label:'ยืนยันแผน '+QN[cqi],onClick:()=>this.go('confirm'),bg:'#C2410C',color:'#fff',border:'#C2410C'});
-      if(S.role==='unit'&&!it.closed&&isCur&&c&&!u)acts.push({label:'ขอปลดล็อก',onClick:()=>this.askUnlock(it),bg:'#fff',color:'#333',border:'#CFCFCF'});
-      if(S.role==='unit'&&it.closed&&!x.ret&&it.unusedBase>0)acts.push({label:'คืนงบ '+fmt(it.unusedBase),onClick:()=>this.askReturn(it,it.unusedBase),bg:'#C2410C',color:'#fff',border:'#C2410C'});
+      if(isAdmin&&!it.closed){acts.push({label:'ส่งข้อความติดตาม',onClick:()=>this.openMsg(it.unit,it,'กรุณาตรวจสอบการเบิกจ่ายของโครงการนี้'),bg:'#fff',color:'#212529',border:'#D1C4B6'});if(isCur&&c&&!u)acts.push({ico:IC('unlock'),label:'ปลดล็อกชั่วคราว',onClick:()=>this.askUnlockApprove(it,null),bg:'#E87722',color:'#fff',border:'#E87722'})}
+      if(S.role==='unit'&&!it.closed&&isCur&&it.plan[cqi]>0&&(!c||u)&&(winOpen||u))acts.push({label:'ยืนยันแผน '+QN[cqi],onClick:()=>this.go('confirm'),bg:'#E87722',color:'#fff',border:'#E87722'});
+      if(S.role==='unit'&&!it.closed&&isCur&&c&&!u)acts.push({label:'ขอปลดล็อก',onClick:()=>this.askUnlock(it),bg:'#fff',color:'#212529',border:'#D1C4B6'});
+      if(S.role==='unit'&&it.closed&&!x.ret&&it.unusedBase>0)acts.push({label:'คืนงบ '+fmt(it.unusedBase),onClick:()=>this.askReturn(it,it.unusedBase),bg:'#E87722',color:'#fff',border:'#E87722'});
       d={name:it.name,unit:it.unit.n,type:TYPES[it.unit.t],period:it.period,code:it.code,budgetCode:it.budgetCode,fromM2:dS(qDate(fy,0,1)),codeBtn:S.showCode?'ซ่อนรหัส':'แสดงรหัส',st:x.st,unlocked:!!u,unlockLeft:u?'เหลือ '+leftS(u-now.getTime()):'',
-        approved:fmt(it.approved),act:fmt(x.actTD),remLabel:it.closed?(x.ret?'คืนเข้างบกลางแล้ว':'ไม่ได้ใช้ (รอคืนงบ)'):'คงเหลือ',rem:fmt(it.closed?(x.ret?x.ret.amt:it.unusedBase):x.rem),remC:it.closed?(x.ret?C.ok:C.warn):x.rem<0?C.bad:'#333',
+        approved:fmt(it.approved),act:fmt(x.actTD),remLabel:it.closed?(x.ret?'คืนเข้างบกลางแล้ว':'ไม่ได้ใช้ (รอคืนงบ)'):'คงเหลือ',rem:fmt(it.closed?(x.ret?x.ret.amt:it.unusedBase):x.rem),remC:it.closed?(x.ret?C.ok:C.warn):x.rem<0?C.bad:'#212529',
         toQ,pct:pctS(x.pct),pctC:pctC(x.pct),barW:prog(x.actTD,x.confTD),tPlan:fmt(sum(it.plan)),tConf:fmt(sum(x.effs)),
         qrows:[0,1,2,3].map(q=>{const e=x.effs[q],doneQ=q<cqi,p=doneQ&&e?it.act[q]/e*100:null,chg=it.plan[q]?(e-it.plan[q])/it.plan[q]*100:0,isC=q===cqi;
           const confirmedQ=doneQ?it.conf[q]!=null:isC?!!c:false;
           return{name:QN[q],range:QR[q],plan:fmt(it.plan[q]),conf:it.plan[q]||e?fmt(e):'—',changed:Math.abs(chg)>=0.05,chg:(chg>0?'+':'')+chg.toFixed(1)+'%',act:doneQ?fmt(it.act[q]):'—',
-            diff:doneQ&&e?(it.act[q]>e?'เกิน '+fmt(it.act[q]-e):'เหลือ '+fmt(e-it.act[q])):'—',diffC:doneQ&&it.act[q]>e?C.bad:'#555',pct:pctS(p),pctC:pctC(p),barW:p==null?'0%':Math.min(p,100)+'%',bg:isC?'#FFF3E8':'#fff',
+            diff:doneQ&&e?(it.act[q]>e?'เกิน '+fmt(it.act[q]-e):'เหลือ '+fmt(e-it.act[q])):'—',diffC:doneQ&&it.act[q]>e?C.bad:'#5C636A',pct:pctS(p),pctC:pctC(p),barW:p==null?'0%':Math.min(p,100)+'%',bg:isC?'#FFF1E6':'#fff',
             stIco:doneQ?IC('lock'):isC?(u?IC('unlock'):confirmedQ?IC('check'):''):IC('lock'),st:doneQ?'รายงานแล้ว':isC?(u?'ปลดล็อกชั่วคราว':confirmedQ?'ยืนยันแล้ว':winOpen?'รอยืนยัน':'ไม่ได้ยืนยัน'):'ล็อก',
-            stC:doneQ?'#666':isC?(u?C.warn:confirmedQ?C.ok:winOpen?C.warn:C.bad):'#888',
+            stC:doneQ?'#5C636A':isC?(u?C.warn:confirmedQ?C.ok:winOpen?C.warn:C.bad):'#8A8F94',
             stSub:doneQ?(it.plan[q]?(it.conf[q]!=null?'ยืนยัน '+dS(it.confAt[q]):'ไม่ยืนยัน · ใช้แผนเดิม'):''):isC?(confirmedQ&&!u?dT(c.at):u?'หมดเวลา '+dT(new Date(u)):''):'ยังไม่ถึงไตรมาส'}}),
-        pays:it.pays.map(p=>({date:dS(p.at),txt:p.txt,doc:p.doc,amt:(p.kind==='in'?'+':'')+fmt(p.amt),amtC:p.kind==='in'?'#52525B':'#333',tag:p.kind==='in'?'โอนเข้า':'ขอจ่าย',tagC:p.kind==='in'?'#3F3F46':C.info,tagBg:p.kind==='in'?'#F4F4F5':C.infoBg})),
+        pays:it.pays.map(p=>({date:dS(p.at),txt:p.txt,doc:p.doc,amt:(p.kind==='in'?'+':'')+fmt(p.amt),amtC:p.kind==='in'?'#5C636A':'#212529',tag:p.kind==='in'?'โอนเข้า':'ขอจ่าย',tagC:p.kind==='in'?'#5C636A':C.info,tagBg:p.kind==='in'?'#F7F3EC':C.infoBg})),
         payN:it.pays.length,noPays:!it.pays.length,
         log:log.map(l=>({at:dT(l.at),who:l.who,txt:l.txt,c:l.c,doc:!!l.doc,onDoc:()=>this.showToast('กำลังดาวน์โหลดเอกสารประกอบ')})),actions:acts}}
 
@@ -844,8 +844,8 @@ class Component extends DCLogic {
       unit:[['dash','ภาพรวมหน่วยงาน','layout-grid'],['confirm','ยืนยันแผนไตรมาส','pencil',isCur?SX.filter(x=>x.needs&&!x.confirmed).length:0],['return','คืนงบที่ไม่ได้ใช้','corner-up-left',pendRet.length],['alerts','ข้อความและการแจ้งเตือน','bell',myNotices.length],['report','รายงานรายไตรมาส','menu']],
       head:[['dash','ภาพรวมหน่วยงาน','layout-grid'],['report','รายงานรายไตรมาส','menu']],fin:[['dash','ภาพรวมทุกรายการ','layout-grid'],['report','รายงานรายไตรมาส','menu']],exec:[['dash','ภาพรวมผู้บริหาร','layout-grid'],['report','รายงานรายไตรมาส','menu']]}[S.role];
     const activeNav=S.screen==='detail'?S.prev:S.screen;
-    const nav=navDef.map(([k,l,ic,b])=>{const on=activeNav===k;return{label:l,ico:IC(ic),bar:on?'#F58220':'transparent',bg:on?'#FFF3E8':'transparent',color:on?'#C2410C':'#555',iconColor:on?'#C2410C':'#777',hasBadge:!!b,badge:b,onClick:()=>this.go(k,k==='dash'?{unitView:null}:{})}});
-    const roleOpts=Object.keys(ROLES).map(k=>({label:ROLES[k].label,sub:ROLES[k].sub,border:S.role===k?'#F58220':'#E4E4E7',bg:S.role===k?'#FFE6D1':'#fff',onClick:()=>this.setState({role:k,screen:'dash',unitView:null,dashMode:null,reportQ:undefined})}));
+    const nav=navDef.map(([k,l,ic,b])=>{const on=activeNav===k;return{label:l,ico:IC(ic),bar:on?'#E87722':'transparent',bg:on?'#FFF1E6':'transparent',color:on?'#B8530A':'#5C636A',iconColor:on?'#B8530A':'#5C636A',hasBadge:!!b,badge:b,onClick:()=>this.go(k,k==='dash'?{unitView:null}:{})}});
+    const roleOpts=Object.keys(ROLES).map(k=>({label:ROLES[k].label,sub:ROLES[k].sub,border:S.role===k?'#E87722':'#E8DFD5',bg:S.role===k?'#FFF1E6':'#fff',onClick:()=>this.setState({role:k,screen:'dash',unitView:null,dashMode:null,reportQ:undefined})}));
     const mo=S.modal;
     return{
       nav,roleOpts,user:R,nowLabel:dT(now),fyLabel:String(fy),cqLabel:isCur?QN[cqi]+' '+QR[cqi]:'ปิดปีแล้ว',cqName:isCur?QN[cqi]:'—',cqRange:isCur?QR[cqi]:'',prevQName:cqi>0&&cqi<4?QN[cqi-1]:'ไตรมาสก่อน',
@@ -861,26 +861,26 @@ class Component extends DCLogic {
       goWindowOrConfirm:()=>this.go(isAdmin?'window':S.role==='unit'?'confirm':'dash'),tableTitle:dashMode==='unit'?'โครงการตามแผน / ไม่ตามแผน รายหน่วยงาน':'ภาพรวมตามประเภทหน่วยงาน',firstCol:dashMode==='unit'?'หน่วยงาน':'ประเภทหน่วยงาน',modeOpts,groupRows,projRows,projRowsN:projRows.length,
       d,showCode:S.showCode,toggleCode:()=>this.setState(s=>({showCode:!s.showCode})),goBack:()=>this.go(S.prev||'dash'),
       cf,qSteps,wn,reqs,reqN:reqs.length,reqEmpty:!reqs.length,unls,unlN:unls.length,unlEmpty:!unls.length,rt,al,rp,
-      hasModal:!!mo,modal:mo?{...mo,lines:mo.lines||[],hasOpts:!!mo.opts,hasText:!!mo.text,btnBg:mo.danger?'#E74C3C':'#C2410C',btnC:'#fff'}:{lines:[]},
-      modalOpts:(mo&&mo.opts||[]).map(o=>({label:o.label,border:S.modalOpt===o.v?'#52525B':'#D9D9D9',bg:S.modalOpt===o.v?'#F4F4F5':'#fff',color:'#333',onClick:()=>this.setState({modalOpt:o.v})})),
+      hasModal:!!mo,modal:mo?{...mo,lines:mo.lines||[],hasOpts:!!mo.opts,hasText:!!mo.text,btnBg:mo.danger?'#B42318':'#E87722',btnC:'#fff'}:{lines:[]},
+      modalOpts:(mo&&mo.opts||[]).map(o=>({label:o.label,border:S.modalOpt===o.v?'#3E2723':'#E8DFD5',bg:S.modalOpt===o.v?'#F7F3EC':'#fff',color:'#212529',onClick:()=>this.setState({modalOpt:o.v})})),
       msgText:S.msgText,onMsg:e=>this.setState({msgText:e.target.value}),closeModal:()=>this.setState({modal:null}),modalConfirm:()=>mo&&mo.onConfirm&&mo.onConfirm(),
       hasToast:!!S.toast,toast:S.toast};
   }
   nowD(){const cqP=Math.min(4,Math.max(2,+(this.props.currentQuarter??3)));return new Date(qDate(2569,cqP-1,2,9,0).getTime()+(Date.now()-this.t0))}
   openMsg(unit,it,text,alertId){this.setState({msgText:text,modal:{title:'ส่งข้อความติดตาม',lead:'ถึง '+unit.n+(it?' · '+it.name:''),text:true,textLabel:'ข้อความ (แสดงในระบบ Navigator ของหน่วยงาน)',lines:['ไม่ส่งทางอีเมล หน่วยงานจะเห็นในหน้าข้อความและการแจ้งเตือน'],confirm:'ส่งข้อความ',
-    onConfirm:()=>{const at=this.nowD(),msg=this.state.msgText;this.setState(s=>({modal:null,notices:[...s.notices,{id:'n'+Date.now(),unit:unit.c,itemId:it?it.id:null,at,from:ROLES[s.role].name,msg}],followed:alertId?{...s.followed,[alertId]:at}:s.followed}));if(it)this.addLog(it.id,{at,who:ROLES[this.state.role].name,txt:'ส่งข้อความติดตาม: “'+msg+'”',c:'#F58220'});this.showToast('ส่งข้อความถึง '+unit.n+' แล้ว')}}})}
+    onConfirm:()=>{const at=this.nowD(),msg=this.state.msgText;this.setState(s=>({modal:null,notices:[...s.notices,{id:'n'+Date.now(),unit:unit.c,itemId:it?it.id:null,at,from:ROLES[s.role].name,msg}],followed:alertId?{...s.followed,[alertId]:at}:s.followed}));if(it)this.addLog(it.id,{at,who:ROLES[this.state.role].name,txt:'ส่งข้อความติดตาม: “'+msg+'”',c:'#E87722'});this.showToast('ส่งข้อความถึง '+unit.n+' แล้ว')}}})}
   askConfirm(xs,vals){const cqi=gen(this.state.year,this.state.year===2569?Math.min(4,Math.max(2,+(this.props.currentQuarter??3))):5).cqi;
     const ch=xs.filter(x=>vals[x.it.id]!==x.it.plan[cqi]);
     this.setState({modal:{title:'ยืนยันแผน '+QN[cqi]+' ('+xs.length+' โครงการ)?',lead:xs.length===1?xs[0].it.name+' · ยอด '+fmt(vals[xs[0].it.id])+' บาท':'ยอดรวม '+fmt(sum(xs,x=>vals[x.it.id]))+' บาท',
       lines:[ch.length?'เปลี่ยนจากแผนเดิม '+ch.length+' โครงการ ระบบจะเก็บทั้งแผนเดิม (ชุด 1) และแผนที่ยืนยัน (ชุด 2)':'ใช้ยอดตามแผนเดิมทั้งหมด','หลังยืนยันจะถูกล็อก หากต้องแก้ไขต้องขอปลดล็อกจากงานแผน','บันทึกวันและเวลาที่ยืนยัน'],confirm:'ยืนยันแผน',
       onConfirm:()=>{const at=this.nowD();this.setState(s=>{const cc={...s.curConf},ed={...s.edits},un={...s.unlocks};xs.forEach(x=>{cc[x.it.id]={amt:vals[x.it.id],at};delete ed[x.it.id];delete un[x.it.id]});return{modal:null,curConf:cc,edits:ed,unlocks:un}});
-        xs.forEach(x=>this.addLog(x.it.id,{at,who:'เฮง',txt:'ยืนยันแผน '+QN[cqi]+' '+fmt(vals[x.it.id])+' บาท'+(vals[x.it.id]!==x.it.plan[cqi]?' (แผนเดิม '+fmt(x.it.plan[cqi])+')':''),c:'#1E8E5A',doc:!!this.state.unlocks[x.it.id]}));this.showToast('ยืนยันแผนแล้ว '+xs.length+' โครงการ · '+dT(at))}}})}
+        xs.forEach(x=>this.addLog(x.it.id,{at,who:'เฮง',txt:'ยืนยันแผน '+QN[cqi]+' '+fmt(vals[x.it.id])+' บาท'+(vals[x.it.id]!==x.it.plan[cqi]?' (แผนเดิม '+fmt(x.it.plan[cqi])+')':''),c:'#1A4D2E',doc:!!this.state.unlocks[x.it.id]}));this.showToast('ยืนยันแผนแล้ว '+xs.length+' โครงการ · '+dT(at))}}})}
   askUnlock(it){this.setState({msgText:'',modal:{title:'ขอปลดล็อกเพื่อแก้ไข',lead:it.name,text:true,textLabel:'เหตุผลที่ต้องการแก้ไข',lines:['หน่วยงานส่งคำขอถึงงานแผน (น้ำมนต์ ผกามาศ) จากนั้นงานแผนอนุมัติ (ตัวอย่าง: ภายใน 1 วันทำการ) แล้วจึงปลดล็อกชั่วคราว (ตัวอย่าง: 1–3 วัน)','งานแผนจะเห็นคำขอในเมนู ช่วงยืนยันแผน พร้อมตัวเลขแจ้งเตือนสีแดง'],confirm:'ส่งคำขอ',
     onConfirm:()=>{const at=this.nowD();this.setState(s=>({modal:null,requests:[...s.requests,{id:'rq'+Date.now(),itemId:it.id,at,reason:s.msgText||'ขอแก้ไขยอด',status:'pending'}]}));this.showToast('ส่งคำขอปลดล็อกแล้ว')}}})}
   askUnlockApprove(it,reqId){this.setState({modalOpt:2,modal:{title:'ปลดล็อกชั่วคราว',lead:it.name+' · '+it.unit.n,opts:[{label:'1 วัน',v:1},{label:'2 วัน',v:2},{label:'3 วัน',v:3}],lines:['หน่วยงานแก้ไขยอดไตรมาสปัจจุบันได้ภายในเวลาที่กำหนด','ล็อกอัตโนมัติเมื่อหมดเวลาหรือเมื่อยืนยันใหม่','การเปลี่ยนแปลงถูกบันทึกในประวัติ'],confirm:'ปลดล็อก',
-    onConfirm:()=>{const at=this.nowD(),days=this.state.modalOpt,exp=at.getTime()+days*864e5;this.setState(s=>({modal:null,unlocks:{...s.unlocks,[it.id]:exp},requests:s.requests.map(r=>r.id===reqId?{...r,status:'approved'}:r)}));this.addLog(it.id,{at,who:ROLES[this.state.role].name,txt:'ปลดล็อกชั่วคราว '+days+' วัน (ถึง '+dT(new Date(exp))+')',c:'#F58220'});this.showToast('ปลดล็อก '+days+' วันแล้ว')}}})}
+    onConfirm:()=>{const at=this.nowD(),days=this.state.modalOpt,exp=at.getTime()+days*864e5;this.setState(s=>({modal:null,unlocks:{...s.unlocks,[it.id]:exp},requests:s.requests.map(r=>r.id===reqId?{...r,status:'approved'}:r)}));this.addLog(it.id,{at,who:ROLES[this.state.role].name,txt:'ปลดล็อกชั่วคราว '+days+' วัน (ถึง '+dT(new Date(exp))+')',c:'#E87722'});this.showToast('ปลดล็อก '+days+' วันแล้ว')}}})}
   askReturn(it,amt){this.setState({modal:{title:'คืนงบที่ไม่ได้ใช้?',lead:'คืน '+fmt(amt)+' บาท จาก “'+it.name+'”',lines:['เงินจะเข้างบกลางของวิทยาลัย ไม่ได้กลับมาที่หน่วยงาน','งานแผนจะเห็นรายการนี้ในหน้างบกลางและเงินคืน','ทำรายการแล้วยกเลิกไม่ได้'],confirm:'คืนงบ '+fmt(amt)+' บาท',
-    onConfirm:()=>{const at=this.nowD();this.setState(s=>({modal:null,returns:{...s.returns,[it.id]:{amt,at}}}));this.addLog(it.id,{at,who:'เฮง',txt:'คืนงบที่ไม่ได้ใช้ '+fmt(amt)+' บาท เข้างบกลาง',c:'#C2410C'});this.showToast('คืนงบเข้างบกลางแล้ว '+fmt(amt)+' บาท')}}})}
+    onConfirm:()=>{const at=this.nowD();this.setState(s=>({modal:null,returns:{...s.returns,[it.id]:{amt,at}}}));this.addLog(it.id,{at,who:'เฮง',txt:'คืนงบที่ไม่ได้ใช้ '+fmt(amt)+' บาท เข้างบกลาง',c:'#B8530A'});this.showToast('คืนงบเข้างบกลางแล้ว '+fmt(amt)+' บาท')}}})}
 }
 </script>
 </body>
