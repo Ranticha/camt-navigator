@@ -127,7 +127,7 @@ button,input,select,textarea{font-family:inherit}
               <sc-for list="{{ risk }}" as="r" hint-placeholder-count="5">
                 <button onClick="{{ r.open }}" style="display:grid;grid-template-columns:minmax(0,1fr) 170px 150px;gap:14px;align-items:center;width:100%;min-height:62px;padding:8px 18px;border:none;border-bottom:1px solid #E8DFD5;background:#fff;cursor:pointer;text-align:left;color:#212529" style-hover="background:#FFF1E6">
                   <span style="display:flex;flex-direction:column;min-width:0;line-height:1.4"><span style="font-weight:600;text-wrap:pretty">{{ r.name }}</span><span style="font-size:12px;color:#5C636A">{{ r.unit }}</span></span>
-                  <span style="display:flex;flex-direction:column;font-size:12px;line-height:1.4;font-variant-numeric:tabular-nums"><span style="color:#5C636A">แผนยืนยันถึง {{ r.toQ }}</span><span>{{ r.conf }}</span><span style="color:#5C636A">จ่ายจริง {{ r.act }}</span></span>
+                  <span style="display:flex;flex-direction:column;font-size:12px;line-height:1.4;font-variant-numeric:tabular-nums"><span style="color:#5C636A">แผนยืนยันถึง {{ r.toQ }}</span><span>{{ r.conf }}<span class="baht">บาท</span></span><span style="color:#5C636A">จ่ายจริง {{ r.act }}<span class="baht">บาท</span></span></span>
                   <span style="display:flex;flex-direction:column;gap:4px"><span style="font-size:15px;font-weight:700;color:{{ r.c }}">{{ r.pct }}</span><span style="height:8px;border-radius:4px;background:#E8DFD5;overflow:hidden"><span style="display:block;height:100%;width:{{ r.barW }};background:{{ r.c }}"></span></span></span>
                 </button>
               </sc-for>
@@ -166,10 +166,10 @@ button,input,select,textarea{font-family:inherit}
               <sc-if value="{{ g.hdr }}" hint-placeholder-val="{{ false }}"><div style="padding:9px 18px;background:#F7F3EC;border-bottom:1px solid #E8DFD5;font-size:12px;font-weight:700;color:#5C636A">{{ g.hdrText }}</div></sc-if>
               <button onClick="{{ g.onClick }}" style="display:grid;grid-template-columns:minmax(180px,1.4fr) 130px 130px 130px minmax(150px,1fr) 96px;gap:12px;align-items:center;width:100%;min-height:60px;padding:8px 18px;border:none;border-bottom:1px solid #E8DFD5;background:#fff;cursor:pointer;text-align:left;color:#212529;font-size:13px" style-hover="background:#FFF1E6">
                 <span style="display:flex;flex-direction:column;line-height:1.4;min-width:0"><span style="font-weight:600;font-size:14px">{{ g.name }}</span><span style="font-size:12px;color:#5C636A">{{ g.sub }}</span></span>
-                <span style="text-align:right;font-variant-numeric:tabular-nums">{{ g.alloc }}</span>
+                <span style="text-align:right;font-variant-numeric:tabular-nums">{{ g.alloc }}<span class="baht">บาท</span></span>
                 <span style="display:flex;flex-direction:column;line-height:1.35"><span style="color:#1A4D2E;font-weight:600"><span class="ico" style="--ico:url(./assets/icons/check.svg)"></span> {{ g.onN }} โครงการ</span><span style="font-size:12px;color:#5C636A;font-variant-numeric:tabular-nums">{{ g.onAmt }}</span></span>
                 <span style="display:flex;flex-direction:column;line-height:1.35"><span style="color:{{ g.offC }};font-weight:600"><sc-if value="{{ g.offIco }}"><span class="ico t" style="--ico:{{ g.offIco }}"></span></sc-if>{{ g.offIcon }} {{ g.offN }} โครงการ</span><span style="font-size:12px;color:#5C636A;font-variant-numeric:tabular-nums">{{ g.offAmt }}</span></span>
-                <span style="display:flex;flex-direction:column;gap:4px"><span style="display:flex;justify-content:space-between;font-size:12px;font-variant-numeric:tabular-nums"><span>{{ g.act }} / {{ g.conf }}</span><b style="color:{{ g.pctC }}">{{ g.pct }}</b></span><span style="height:8px;border-radius:4px;background:#E8DFD5;overflow:hidden"><span style="display:block;height:100%;width:{{ g.barW }};background:{{ g.pctC }}"></span></span></span>
+                <span style="display:flex;flex-direction:column;gap:4px"><span style="display:flex;justify-content:space-between;font-size:12px;font-variant-numeric:tabular-nums"><span>{{ g.act }} / {{ g.conf }}<span class="baht">บาท</span></span><b style="color:{{ g.pctC }}">{{ g.pct }}</b></span><span style="height:8px;border-radius:4px;background:#E8DFD5;overflow:hidden"><span style="display:block;height:100%;width:{{ g.barW }};background:{{ g.pctC }}"></span></span></span>
                 <span style="justify-self:center;min-width:34px;height:26px;padding:0 8px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-weight:700;background:{{ g.pendBg }};color:{{ g.pendC }}">{{ g.pend }}</span>
               </button>
             </sc-for>
@@ -193,7 +193,7 @@ button,input,select,textarea{font-family:inherit}
                       <span style="font-weight:600;font-size:14px;line-height:1.4;text-wrap:pretty">{{ p.name }}</span>
                       <span style="display:flex;gap:6px;flex-wrap:wrap">
                         <span style="font-size:11px;font-weight:600;border-radius:3px;padding:0 6px;color:{{ p.st.c }};background:{{ p.st.bg }}">{{ p.st.label }}</span>
-                        <span style="font-size:11px;color:#5C636A">งบจัดสรร {{ p.approved }}</span>
+                        <span style="font-size:11px;color:#5C636A">งบจัดสรร {{ p.approved }}<span class="baht">บาท</span></span>
                       </span>
                     </span>
                     <sc-for list="{{ p.qs }}" as="q" hint-placeholder-count="4">
@@ -202,9 +202,9 @@ button,input,select,textarea{font-family:inherit}
                         <span style="font-size:11px;color:{{ q.subC }}"><sc-if value="{{ q.subIco }}"><span class="ico t" style="--ico:{{ q.subIco }}"></span></sc-if>{{ q.sub }}</span>
                       </span>
                     </sc-for>
-                    <span style="text-align:right;font-variant-numeric:tabular-nums;font-weight:600">{{ p.act }}</span>
+                    <span style="text-align:right;font-variant-numeric:tabular-nums;font-weight:600">{{ p.act }}<span class="baht">บาท</span></span>
                     <span style="display:flex;align-items:center;gap:8px"><span style="flex:1;height:8px;border-radius:4px;background:#E8DFD5;overflow:hidden"><span style="display:block;height:100%;width:{{ p.barW }};background:{{ p.pctC }}"></span></span><b style="width:54px;text-align:right;color:{{ p.pctC }};font-variant-numeric:tabular-nums">{{ p.pct }}</b></span>
-                    <span style="text-align:right;font-variant-numeric:tabular-nums;color:{{ p.remC }}">{{ p.rem }}</span>
+                    <span style="text-align:right;font-variant-numeric:tabular-nums;color:{{ p.remC }}">{{ p.rem }}<span class="baht">บาท</span></span>
                   </button>
                 </sc-for>
               </div>
@@ -240,9 +240,9 @@ button,input,select,textarea{font-family:inherit}
             </div>
           </sc-if>
           <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;border-top:1px solid #E8DFD5;padding-top:14px">
-            <div style="display:flex;flex-direction:column"><span style="font-size:12px;color:#5C636A">งบที่ได้รับจัดสรร</span><span style="font-size:20px;font-weight:700;font-variant-numeric:tabular-nums">{{ d.approved }}</span></div>
-            <div style="display:flex;flex-direction:column"><span style="font-size:12px;color:#5C636A">เบิกจ่ายจริงสะสม</span><span style="font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;color:#B8530A">{{ d.act }}</span></div>
-            <div style="display:flex;flex-direction:column"><span style="font-size:12px;color:#5C636A">{{ d.remLabel }}</span><span style="font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;color:{{ d.remC }}">{{ d.rem }}</span></div>
+            <div style="display:flex;flex-direction:column"><span style="font-size:12px;color:#5C636A">งบที่ได้รับจัดสรร</span><span style="font-size:20px;font-weight:700;font-variant-numeric:tabular-nums">{{ d.approved }}<span class="baht">บาท</span></span></div>
+            <div style="display:flex;flex-direction:column"><span style="font-size:12px;color:#5C636A">เบิกจ่ายจริงสะสม</span><span style="font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;color:#B8530A">{{ d.act }}<span class="baht">บาท</span></span></div>
+            <div style="display:flex;flex-direction:column"><span style="font-size:12px;color:#5C636A">{{ d.remLabel }}</span><span style="font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;color:{{ d.remC }}">{{ d.rem }}<span class="baht">บาท</span></span></div>
             <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:12px;color:#5C636A">เบิกจ่ายต่อแผนที่ยืนยัน (ถึง {{ d.toQ }})</span><span style="display:flex;align-items:center;gap:10px"><span style="flex:1;height:10px;border-radius:5px;background:#E8DFD5;overflow:hidden"><span style="display:block;height:100%;width:{{ d.barW }};background:{{ d.pctC }}"></span></span><b style="font-size:18px;color:{{ d.pctC }}">{{ d.pct }}</b></span></div>
           </div>
         </section>
@@ -264,7 +264,7 @@ button,input,select,textarea{font-family:inherit}
             </div>
           </sc-for>
           <div style="display:grid;grid-template-columns:150px repeat(3,minmax(0,1fr)) minmax(0,1fr) 170px 190px;gap:10px;padding:0 18px;min-height:48px;align-items:center;background:#F7F3EC;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums">
-            <span>รวมทั้งปี</span><span style="text-align:right">{{ d.tPlan }}</span><span style="text-align:right">{{ d.tConf }}</span><span style="text-align:right">{{ d.act }}</span><span></span><span></span><span></span>
+            <span>รวมทั้งปี</span><span style="text-align:right">{{ d.tPlan }}<span class="baht">บาท</span></span><span style="text-align:right">{{ d.tConf }}<span class="baht">บาท</span></span><span style="text-align:right">{{ d.act }}<span class="baht">บาท</span></span><span></span><span></span><span></span>
           </div>
         </section>
 
@@ -277,7 +277,7 @@ button,input,select,textarea{font-family:inherit}
                 <div style="display:grid;grid-template-columns:96px minmax(0,1fr) 120px;gap:10px;padding:8px 18px;border-bottom:1px solid #E8DFD5;font-size:13px;align-items:center">
                   <span style="color:#5C636A">{{ p.date }}</span>
                   <span style="display:flex;flex-direction:column;line-height:1.35;min-width:0"><span style="text-wrap:pretty"><span style="font-size:11px;font-weight:700;border-radius:3px;padding:0 5px;margin-right:4px;color:{{ p.tagC }};background:{{ p.tagBg }}">{{ p.tag }}</span>{{ p.txt }}</span><span style="font-size:11px;color:#8A8F94;font-family:monospace">{{ p.doc }}</span></span>
-                  <span style="text-align:right;font-variant-numeric:tabular-nums;font-weight:600;color:{{ p.amtC }}">{{ p.amt }}</span>
+                  <span style="text-align:right;font-variant-numeric:tabular-nums;font-weight:600;color:{{ p.amtC }}">{{ p.amt }}<span class="baht">บาท</span></span>
                 </div>
               </sc-for>
               <sc-if value="{{ d.noPays }}" hint-placeholder-val="{{ false }}"><div style="padding:18px;color:#B42318;font-size:13px">ยังไม่มีการเบิกจ่ายสำหรับโครงการนี้</div></sc-if>
@@ -426,7 +426,7 @@ button,input,select,textarea{font-family:inherit}
           <sc-for list="{{ rt.rows }}" as="r" hint-placeholder-count="5">
             <div style="display:grid;grid-template-columns:minmax(0,1fr) 140px 140px 140px 230px;gap:12px;padding:8px 18px;min-height:60px;align-items:center;border-bottom:1px solid #E8DFD5;font-size:13px;font-variant-numeric:tabular-nums;background:{{ r.bg }}">
               <span style="display:flex;flex-direction:column;line-height:1.4;min-width:0"><button onClick="{{ r.open }}" style="border:none;background:none;padding:0;text-align:left;cursor:pointer;font-weight:600;font-size:14px;color:#212529;text-wrap:pretty">{{ r.name }}</button><span style="font-size:12px;color:#5C636A">{{ r.unit }} · ปิดโครงการ {{ r.endQ }}</span></span>
-              <span style="text-align:right">{{ r.approved }}</span><span style="text-align:right">{{ r.act }}</span><span style="text-align:right;font-weight:700">{{ r.unused }}</span>
+              <span style="text-align:right">{{ r.approved }}<span class="baht">บาท</span></span><span style="text-align:right">{{ r.act }}<span class="baht">บาท</span></span><span style="text-align:right;font-weight:700">{{ r.unused }}<span class="baht">บาท</span></span>
               <span style="display:flex;align-items:center;gap:8px;justify-content:space-between">
                 <span style="display:flex;flex-direction:column;line-height:1.3"><span style="font-size:12px;font-weight:700;color:{{ r.stC }}"><sc-if value="{{ r.stIco }}"><span class="ico t" style="--ico:{{ r.stIco }}"></span></sc-if>{{ r.st }}</span><span style="font-size:11px;color:#5C636A">{{ r.stSub }}</span></span>
                 <sc-if value="{{ r.canReturn }}" hint-placeholder-val="{{ false }}"><button onClick="{{ r.doReturn }}" style="flex:none;min-height:36px;padding:0 12px;border-radius:4px;border:none;background:#E87722;color:#fff;font-weight:600;cursor:pointer;font-size:13px" style-hover="background:#B8530A">คืนงบ</button></sc-if>
@@ -541,6 +541,7 @@ button,input,select,textarea{font-family:inherit}
 <script type="text/x-dc" data-dc-script data-props="{&quot;currentQuarter&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;2&quot;,&quot;3&quot;,&quot;4&quot;],&quot;default&quot;:&quot;3&quot;,&quot;tsType&quot;:&quot;'2'|'3'|'4'&quot;,&quot;section&quot;:&quot;Prototype&quot;}}">
 const TH_M=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
 const fmt=n=>(n<0?'-':'')+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtB=n=>fmt(n)+' บาท';
 const dS=d=>d.getDate()+' '+TH_M[d.getMonth()]+' '+String((d.getFullYear()+543)%100);
 const dT=d=>dS(d)+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+' น.';
 const QN=['Q1','Q2','Q3','Q4'],QR=['ต.ค.–ธ.ค.','ม.ค.–มี.ค.','เม.ย.–มิ.ย.','ก.ค.–ก.ย.'];
@@ -697,26 +698,26 @@ class Component extends DCLogic {
     const mPct=mConf?mAct/mConf*100:null;
     const kpis=[
       {label:'งบที่ได้รับจัดสรร',value:fmt(alloc),sub:SX.length+' โครงการ',subC:'#5C636A',accent:'#E87722'},
-      {label:'เบิกจ่ายจริง ('+qLabel+')',value:fmt(mAct),hasBar:true,barW:prog(mAct,mConf),barC:pctC(mPct),sub:qf!=='all'&&qf>=cqi?'ยังไม่มีข้อมูลเบิกจ่ายของ '+QN[qf]:pctS(mPct)+' ของแผนที่ยืนยัน ('+fmt(mConf)+')',subC:pctC(mPct),accent:C.teal},
+      {label:'เบิกจ่ายจริง ('+qLabel+')',value:fmt(mAct),hasBar:true,barW:prog(mAct,mConf),barC:pctC(mPct),sub:qf!=='all'&&qf>=cqi?'ยังไม่มีข้อมูลเบิกจ่ายของ '+QN[qf]:pctS(mPct)+' ของแผนที่ยืนยัน ('+fmtB(mConf)+')',subC:pctC(mPct),accent:C.teal},
       {label:'คงเหลือ (งบจัดสรร − ใช้จริง − คืนแล้ว)',value:fmt(sum(SX,x=>x.rem)),sub:'ใช้ไปแล้ว '+pctS(alloc?sum(SX,x=>x.actTD)/alloc*100:0)+' ของงบจัดสรร',subC:'#5C636A',accent:'#1A4D2E'},
       scopeCode?{label:'คงเหลือจาก '+(cqi>0&&cqi<4?QN[cqi-1]:'ไตรมาสก่อน')+' ยกไปไตรมาสถัดไปได้',value:fmt(sum(SX,x=>x.leftover)),sub:'ยกไปรวมได้ตอนยืนยันแผน '+(isCur?QN[cqi]:''),subC:'#5C636A',accent:'#3E2723'}
-        :{label:'งบกลางคงเหลือ',value:fmt(central),sub:'จากงบรวม '+fmt(TOTAL)+' · รวมเงินคืน '+fmt(retSum),subC:'#5C636A',accent:'#3E2723'}];
+        :{label:'งบกลางคงเหลือ',value:fmt(central),sub:'จากงบรวม '+fmtB(TOTAL)+' · รวมเงินคืน '+fmtB(retSum),subC:'#5C636A',accent:'#3E2723'}];
     const disb=SX.filter(x=>!x.it.closed).length,closed=SX.length-disb,pend=SX.filter(x=>x.needs&&!x.confirmed).length;
     const st={disb,closed,disbW:SX.length?disb/SX.length*100+'%':'0%',closedW:SX.length?closed/SX.length*100+'%':'0%',pending:pend,pendingSub:winOpen?'ช่วงยืนยันเปิดถึง '+dS(winEnd):'ช่วงยืนยันปิดแล้ว · ใช้แผนเดิม',total:SX.length,units:new Set(SX.map(x=>x.it.unit.c)).size};
     const riskPool=SX.filter(x=>!x.it.closed&&met(x).conf>0).map(x=>({x,p:met(x).act/met(x).conf*100})).sort((a,b)=>a.p-b.p);
     const lowN=riskPool.filter(r=>r.p<50).length;
     const risk=riskPool.slice(0,5).filter(r=>r.p<80).map(({x,p})=>({name:x.it.name,unit:x.it.unit.n,toQ:qLabel,conf:fmt(met(x).conf),act:fmt(met(x).act),pct:pctS(p),barW:Math.min(p,100)+'%',c:pctC(p),open:open(x.it)}));
     const grp=(xs)=>{const on=xs.filter(x=>{const m=met(x);const p=m.conf?m.act/m.conf*100:null;return p==null||(p>=80&&p<=105)}),off=xs.filter(x=>!on.includes(x));const a=sum(xs,x=>met(x).act),c=sum(xs,x=>met(x).conf),p=c?a/c*100:null,pn=xs.filter(x=>x.needs&&!x.confirmed).length;
-      return{alloc:fmt(sum(xs,x=>x.it.approved)),onN:on.length,onAmt:fmt(sum(on,x=>met(x).conf)),offN:off.length,offAmt:fmt(sum(off,x=>met(x).conf)),offC:off.length?C.bad:'#8A8F94',offIco:off.length?IC('alert-triangle'):'',offIcon:off.length?'':'–',act:fmt(a),conf:fmt(c),pct:pctS(p),pctC:pctC(p),barW:prog(a,c),pend:isCur?pn:'–',pendBg:pn?C.warnBg:'#F7F3EC',pendC:pn?C.warn:'#8A8F94'}};
+      return{alloc:fmt(sum(xs,x=>x.it.approved)),onN:on.length,onAmt:fmtB(sum(on,x=>met(x).conf)),offN:off.length,offAmt:fmtB(sum(off,x=>met(x).conf)),offC:off.length?C.bad:'#8A8F94',offIco:off.length?IC('alert-triangle'):'',offIcon:off.length?'':'–',act:fmt(a),conf:fmt(c),pct:pctS(p),pctC:pctC(p),barW:prog(a,c),pend:isCur?pn:'–',pendBg:pn?C.warnBg:'#F7F3EC',pendC:pn?C.warn:'#8A8F94'}};
     const dashMode=S.dashMode||(S.role==='exec'?'type':'unit');
     const groupRows=dashMode==='unit'?UNITS.map((u,ui)=>{const xs=XS.filter(x=>x.it.unit.c===u.c);return{hdr:ui===0||UNITS[ui-1].t!==u.t,hdrText:TYPES[u.t]+' · '+UNITS.filter(v=>v.t===u.t).length+' หน่วยงาน',name:u.n,sub:xs.length+' โครงการ',...grp(xs),onClick:()=>this.go('dash',{unitView:u.c})}})
       :Object.keys(TYPES).map(t=>{const xs=XS.filter(x=>x.it.unit.t===t);return{name:TYPES[t],sub:UNITS.filter(u=>u.t===t).length+' หน่วยงาน · '+xs.length+' โครงการ',...grp(xs),onClick:()=>this.setState({dashMode:'unit'})}});
     const modeOpts=[['unit','ตามหน่วยงาน'],['type','ตามประเภทหน่วยงาน']].map(([m,l])=>({label:l,bg:dashMode===m?'#3E2723':'#fff',color:dashMode===m?'#fff':'#212529',onClick:()=>this.setState({dashMode:m})}));
     const projRows=SX.map(x=>{const it=x.it;return{name:it.name,st:x.st,approved:fmt(it.approved),open:open(it),
       qs:[0,1,2,3].map(q=>{const doneQ=q<cqi,curQ=q===cqi;if(!it.plan[q]&&!(doneQ&&it.act[q]))return{amt:'—',sub:'',ac:'#8A8F94',subC:'#8A8F94',bg:'transparent'};
-        const e=x.effs[q];if(doneQ){const p=e?it.act[q]/e*100:0;return{amt:fmt(e),sub:'จ่าย '+fmt(it.act[q]),ac:'#212529',subC:pctC(p),bg:'transparent'}}
-        if(curQ)return{amt:fmt(e),subIco:x.confirmed?IC('check'):'',sub:x.confirmed?'ยืนยันแล้ว':winOpen?'รอยืนยัน':'ไม่ยืนยัน · แผนเดิม',ac:'#212529',subC:x.confirmed?C.ok:C.warn,bg:'#FFF1E6'};
-        return{amt:fmt(e),subIco:IC('lock'),sub:'ล็อก',ac:'#8A8F94',subC:'#8A8F94',bg:'transparent'}}),
+        const e=x.effs[q];if(doneQ){const p=e?it.act[q]/e*100:0;return{amt:fmtB(e),sub:'จ่าย '+fmtB(it.act[q]),ac:'#212529',subC:pctC(p),bg:'transparent'}}
+        if(curQ)return{amt:fmtB(e),subIco:x.confirmed?IC('check'):'',sub:x.confirmed?'ยืนยันแล้ว':winOpen?'รอยืนยัน':'ไม่ยืนยัน · แผนเดิม',ac:'#212529',subC:x.confirmed?C.ok:C.warn,bg:'#FFF1E6'};
+        return{amt:fmtB(e),subIco:IC('lock'),sub:'ล็อก',ac:'#8A8F94',subC:'#8A8F94',bg:'transparent'}}),
       act:fmt(x.actTD),pct:pctS(x.pct),pctC:pctC(x.pct),barW:prog(x.actTD,x.confTD),rem:fmt(x.rem),remC:x.rem<0?C.bad:'#212529'}});
     let banner={show:false};
     if(isCur&&scopeCode){const pn=SX.filter(x=>x.needs&&!x.confirmed).length;
@@ -727,7 +728,7 @@ class Component extends DCLogic {
     const cfRows=isCur&&scopeCode?SX.filter(x=>x.needs||(x.leftover>0&&!x.it.closed)).map(x=>{const it=x.it,c=curOf(it),u=unl(it),ed=S.edits[it.id];
       const editable=(winOpen&&!c)||!!u,locked=!editable;const raw=ed!==undefined?ed:fmt(c?c.amt:it.plan[cqi]);const val=parseFloat(String(raw).replace(/[^0-9.]/g,''))||0;
       const futurePlan=sum(it.plan.slice(cqi+1)),after=it.approved-x.actTD-x.retAmt-val-futurePlan;const chg=it.plan[cqi]?(val-it.plan[cqi])/it.plan[cqi]*100:(val?100:0);
-      const err=editable&&after<0?'ยอดเกินงบคงเหลือ: งบจัดสรร '+fmt(it.approved)+' − ใช้แล้ว '+fmt(x.actTD)+' − แผน Q ถัดไป '+fmt(futurePlan)+' เหลือให้ยืนยันได้สูงสุด '+fmt(it.approved-x.actTD-x.retAmt-futurePlan):'';
+      const err=editable&&after<0?'ยอดเกินงบคงเหลือ: งบจัดสรร '+fmtB(it.approved)+' − ใช้แล้ว '+fmtB(x.actTD)+' − แผน Q ถัดไป '+fmtB(futurePlan)+' เหลือให้ยืนยันได้สูงสุด '+fmtB(it.approved-x.actTD-x.retAmt-futurePlan):'';
       let stIco='',stx,stC,stSub,btn='',btnClick=null,btnBg='#E87722',btnC='#fff',btnBorder='#E87722',hasBtn=false,btnDisabled=false;
       if(u){stIco=IC('unlock');stx='ปลดล็อกชั่วคราว';stC=C.warn;stSub='เหลือ '+leftS(u-now.getTime());hasBtn=true;btn='ยืนยันใหม่';btnClick=()=>this.askConfirm([x],{[it.id]:val})}
       else if(c){stIco=IC('check');stx='ยืนยันแล้ว';stC=C.ok;stSub=dT(c.at);if(canAct){hasBtn=true;btn='ขอปลดล็อก';btnBg='#fff';btnC='#212529';btnBorder='#D1C4B6';btnClick=()=>this.askUnlock(it)}}
@@ -735,7 +736,7 @@ class Component extends DCLogic {
       else{stx='ไม่ได้ยืนยัน';stC=C.bad;stSub='ระบบใช้แผนเดิม';}
       if(err){btnDisabled=true;btnBg='#E8DFD5';btnBorder='#E8DFD5';btnC='#8A8F94'}
       if(!canAct){hasBtn=false}
-      return{name:it.name,open:open(it),note:(it.plan[cqi]?'งบจัดสรร '+fmt(it.approved)+' · ใช้แล้ว '+fmt(x.actTD):'ไม่มีแผนใน '+QN[cqi]+' · มียอดคงเหลือจาก '+QN[cqi-1])+(it.plan[cqi]&&val!==it.plan[cqi]?' · ส่วนต่าง '+(val>it.plan[cqi]?'+':'')+fmt(val-it.plan[cqi])+' ปรับกับงบคงเหลือของปี (แผนไตรมาสถัดไปไม่เปลี่ยน)':''),noteC:'#5C636A',
+      return{name:it.name,open:open(it),note:(it.plan[cqi]?'งบจัดสรร '+fmtB(it.approved)+' · ใช้แล้ว '+fmtB(x.actTD):'ไม่มีแผนใน '+QN[cqi]+' · มียอดคงเหลือจาก '+QN[cqi-1])+(it.plan[cqi]&&val!==it.plan[cqi]?' · ส่วนต่าง '+(val>it.plan[cqi]?'+':'')+fmtB(val-it.plan[cqi])+' ปรับกับงบคงเหลือของปี (แผนไตรมาสถัดไปไม่เปลี่ยน)':''),noteC:'#5C636A',
         plan:fmt(it.plan[cqi]),left:cqi>0?fmt(x.leftover):'—',canCarry:editable&&canAct&&x.leftover>0,carry:()=>this.setState(s=>({edits:{...s.edits,[it.id]:fmt(it.plan[cqi]+x.leftover)}})),
         editable:editable&&canAct,locked:locked||!canAct,val:editable&&canAct?raw:fmt(c?c.amt:it.plan[cqi]),onEdit:e=>{const v=e.target.value;this.setState(s=>({edits:{...s.edits,[it.id]:v}}))},inputBorder:err?C.bad:Math.abs(chg)>=0.05?'#E87722':'#D1C4B6',
         chg:Math.abs(chg)<0.05?'ไม่เปลี่ยน':(chg>0?'+':'')+chg.toFixed(1)+'%',chgC:Math.abs(chg)<0.05?'#5C636A':C.warn,chgBg:Math.abs(chg)<0.05?'#F7F3EC':C.warnBg,
@@ -773,18 +774,18 @@ class Component extends DCLogic {
     const rt=isUnitRole?{title:'คืนงบที่ไม่ได้ใช้',sub:scopeU.n+' · ตรวจสอบโครงการที่เสร็จสิ้นและคืนยอดที่เหลือ',listTitle:'โครงการที่เสร็จสิ้น',
         kpis:[{label:'รอคืนงบ',value:fmt(sum(pendRet,x=>x.it.unusedBase)),sub:pendRet.length+' โครงการ',accent:'#E87722'},{label:'คืนแล้วปีนี้',value:fmt(sum(doneRet,x=>x.ret.amt)),sub:doneRet.length+' โครงการ',accent:C.teal},{label:'ปลายทางของเงินคืน',value:fmt(central),sub:'งบกลางของวิทยาลัย (ไม่กลับไปที่หน่วยงาน)',accent:'#3E2723'}]}
       :{title:'งบกลางและเงินคืน',sub:'เงินคืนจากโครงการที่เสร็จสิ้นเข้างบกลาง ใช้ช่วยโครงการที่ถูกปรับลดหรือชะลอ',listTitle:'โครงการที่เสร็จสิ้นทั้งหมด',
-        kpis:[{label:'งบกลางคงเหลือ',value:fmt(central),sub:'งบรวม '+fmt(TOTAL)+' − จัดสรรแล้ว '+fmt(allocAll)+' + เงินคืน',accent:'#3E2723'},{label:'เงินคืนเข้างบกลางแล้ว',value:fmt(sum(doneRet,x=>x.ret.amt)),sub:doneRet.length+' โครงการ',accent:C.teal},{label:'รอหน่วยงานคืน',value:fmt(sum(pendRet,x=>x.it.unusedBase)),sub:pendRet.length+' โครงการ',accent:'#E87722'}]};
+        kpis:[{label:'งบกลางคงเหลือ',value:fmt(central),sub:'งบรวม '+fmtB(TOTAL)+' − จัดสรรแล้ว '+fmtB(allocAll)+' + เงินคืน',accent:'#3E2723'},{label:'เงินคืนเข้างบกลางแล้ว',value:fmt(sum(doneRet,x=>x.ret.amt)),sub:doneRet.length+' โครงการ',accent:C.teal},{label:'รอหน่วยงานคืน',value:fmt(sum(pendRet,x=>x.it.unusedBase)),sub:pendRet.length+' โครงการ',accent:'#E87722'}]};
     rt.rows=rtRows;rt.empty=!rtRows.length;
 
     // alerts
     const aList=[];
     SX.forEach(x=>{const it=x.it,e=x.effs,done=Math.min(cqi,4);
-      if(x.actTD>it.approved)aList.push({g:'over',x,desc:'เบิกจ่าย '+fmt(x.actTD)+' เกินงบจัดสรร '+fmt(it.approved)});
-      else if(done>0&&e[done-1]&&it.act[done-1]>e[done-1]*1.05)aList.push({g:'over',x,desc:QN[done-1]+': ยืนยัน '+fmt(e[done-1])+' · เบิกจ่ายจริง '+fmt(it.act[done-1])+' (เกิน '+fmt(it.act[done-1]-e[done-1])+')'});
-      if(!it.closed&&x.actTD<=it.approved&&x.actTD/it.approved>=0.9)aList.push({g:'near',x,desc:'ใช้ไปแล้ว '+pctS(x.actTD/it.approved*100)+' · คงเหลือ '+fmt(x.rem)});
-      if(done>0&&e[done-1]>0&&it.act[done-1]>0&&it.act[done-1]<e[done-1]*0.5)aList.push({g:'under',x,desc:QN[done-1]+': ยืนยัน '+fmt(e[done-1])+' · เบิกจ่ายจริง '+fmt(it.act[done-1])+' (ขาดอีก '+fmt(e[done-1]-it.act[done-1])+')'});
-      let timing=false;for(let q=0;q<done-1;q++){if(e[q]>0&&it.act[q]===0&&it.act[q+1]>e[q+1]*1.3){timing=true;aList.push({g:'timing',x,desc:'วางแผน '+QN[q]+' '+fmt(e[q])+' แต่เบิกจ่ายจริงใน '+QN[q+1]+' '+fmt(it.act[q+1])});break}}
-      if(!timing){const zq=[];for(let q=0;q<done;q++)if(e[q]>0&&it.act[q]===0)zq.push(QN[q]);if(zq.length)aList.push({g:'zero',x,desc:'งบ '+fmt(it.approved)+' · ไม่มีการเบิกจ่ายใน '+zq.join(' และ ')})}});
+      if(x.actTD>it.approved)aList.push({g:'over',x,desc:'เบิกจ่าย '+fmtB(x.actTD)+' เกินงบจัดสรร '+fmtB(it.approved)});
+      else if(done>0&&e[done-1]&&it.act[done-1]>e[done-1]*1.05)aList.push({g:'over',x,desc:QN[done-1]+': ยืนยัน '+fmtB(e[done-1])+' · เบิกจ่ายจริง '+fmtB(it.act[done-1])+' (เกิน '+fmtB(it.act[done-1]-e[done-1])+')'});
+      if(!it.closed&&x.actTD<=it.approved&&x.actTD/it.approved>=0.9)aList.push({g:'near',x,desc:'ใช้ไปแล้ว '+pctS(x.actTD/it.approved*100)+' · คงเหลือ '+fmtB(x.rem)});
+      if(done>0&&e[done-1]>0&&it.act[done-1]>0&&it.act[done-1]<e[done-1]*0.5)aList.push({g:'under',x,desc:QN[done-1]+': ยืนยัน '+fmtB(e[done-1])+' · เบิกจ่ายจริง '+fmtB(it.act[done-1])+' (ขาดอีก '+fmtB(e[done-1]-it.act[done-1])+')'});
+      let timing=false;for(let q=0;q<done-1;q++){if(e[q]>0&&it.act[q]===0&&it.act[q+1]>e[q+1]*1.3){timing=true;aList.push({g:'timing',x,desc:'วางแผน '+QN[q]+' '+fmtB(e[q])+' แต่เบิกจ่ายจริงใน '+QN[q+1]+' '+fmtB(it.act[q+1])});break}}
+      if(!timing){const zq=[];for(let q=0;q<done;q++)if(e[q]>0&&it.act[q]===0)zq.push(QN[q]);if(zq.length)aList.push({g:'zero',x,desc:'งบ '+fmtB(it.approved)+' · ไม่มีการเบิกจ่ายใน '+zq.join(' และ ')})}});
     const GDEF={zero:{title:'ไม่มีการเบิกจ่ายในไตรมาสที่วางแผนไว้',sub:'มีแผนใช้เงินแต่ยังไม่เบิกจ่าย ควรติดตามกับผู้ขอ',icon:'0',c:C.bad,bg:C.badBg},timing:{title:'เบิกจ่ายไม่ตรงช่วงเวลาที่วางแผน',sub:'วางแผนไว้ไตรมาสหนึ่ง แต่ใช้จริงในไตรมาสถัดไป',icon:'≠',c:C.warn,bg:C.warnBg},over:{title:'เบิกจ่ายเกินแผนหรือเกินงบ',sub:'ยอดใช้จริงสูงกว่าแผนที่ยืนยัน · วิธีจัดการยังรอสรุป',icon:'',ico:IC('arrow-up'),c:C.bad,bg:C.badBg},near:{title:'งบใกล้หมด',sub:'ใช้ไปแล้วตั้งแต่ 90% ของงบจัดสรร',icon:'',ico:IC('alert-triangle'),c:C.warn,bg:C.warnBg},under:{title:'เบิกจ่ายต่ำกว่าแผนมาก',sub:'เบิกจ่ายไปบ้างแล้ว แต่ต่ำกว่าครึ่งหนึ่งของแผนที่ยืนยัน',icon:'↓',c:C.info,bg:C.infoBg}};
     const RULE={zero:'เกณฑ์: ไตรมาสที่ผ่านมาแล้วมีแผนเบิกจ่าย แต่ยอดเบิกจ่ายจริงเป็น 0 บาท · ข้อมูลจาก Smart Office',timing:'เกณฑ์: ไตรมาสที่วางแผนเบิกจ่ายเป็น 0 บาท และไตรมาสถัดไปเบิกจ่ายเกิน 130% ของแผนที่ยืนยัน',over:'เกณฑ์: ใช้จริงเกินงบจัดสรร หรือเบิกจ่ายในไตรมาสที่ผ่านมาเกินแผนที่ยืนยันมากกว่า 5%',near:'เกณฑ์: ใช้ไปแล้ว 90% ขึ้นไปของงบจัดสรร และโครงการยังไม่ปิด',under:'เกณฑ์: ไตรมาสที่ผ่านมาเบิกจ่ายต่ำกว่า 50% ของแผนที่ยืนยัน (แต่ไม่ใช่ 0 บาท)'};
     const alertKey=a=>a.g+a.x.it.id;
@@ -801,7 +802,7 @@ class Component extends DCLogic {
     const rpTabs=[0,1,2,3].map(q=>({key:q,label:QN[q]+' '+QR[q],subIco:q<cqi?IC('lock'):'',sub:q<cqi?'รายงานแล้ว '+dS(qDate(fy,q+1,8)):q===cqi?'ระหว่างไตรมาส (ร่าง)':'ยังไม่ถึง',disabled:q>cqi})).concat([{key:'year',label:'สิ้นปีงบประมาณ',sub:isCur?'ร่าง · ข้อมูลถึง '+toQ:'ปิดปีแล้ว',disabled:false}]).map(t=>({...t,bg:rq===t.key?'#3E2723':t.disabled?'#F7F3EC':'#fff',color:rq===t.key?'#fff':t.disabled?'#8A8F94':'#212529',border:rq===t.key?'#3E2723':'#E8DFD5',onClick:()=>this.setState({reportQ:t.key})}));
     const rpM=x=>{const it=x.it;if(rq==='year')return{plan:sum(it.plan),conf:sum(x.effs),act:x.actTD,nc:it.conf.filter((c,q)=>q<cqi&&it.plan[q]&&c==null).length};return{plan:it.plan[rq],conf:x.effs[rq],act:rq<cqi?it.act[rq]:0,nc:(rq<cqi?it.plan[rq]&&it.conf[rq]==null:rq===cqi&&!winOpen&&x.needs&&!x.confirmed)?1:0}};
     const rpRow=(name,xs)=>{const m=xs.map(rpM),pl=sum(m,v=>v.plan),co=sum(m,v=>v.conf),ac=sum(m,v=>v.act),nc=sum(m,v=>v.nc),ch=pl?(co-pl)/pl*100:0,p=co?ac/co*100:null,live=rq==='year'||rq<cqi;
-      return{name,plan:fmt(pl),conf:fmt(co),chg:Math.abs(ch)<0.05?'—':(ch>0?'+':'')+ch.toFixed(1)+'%',chgC:Math.abs(ch)<0.05?'#8A8F94':C.warn,chgBg:Math.abs(ch)<0.05?'transparent':C.warnBg,act:live?fmt(ac):'—',pct:live?pctS(p):'—',pctC:live?pctC(p):'#8A8F94',barW:live?prog(ac,co):'0%',diff:live?fmt(co-ac):'—',diffC:live&&co-ac<0?C.bad:'#212529',nc:nc||'–',ncC:nc?C.bad:'#8A8F94',_t:{pl,co,ac,nc}}};
+      return{name,plan:fmtB(pl),conf:fmtB(co),chg:Math.abs(ch)<0.05?'—':(ch>0?'+':'')+ch.toFixed(1)+'%',chgC:Math.abs(ch)<0.05?'#8A8F94':C.warn,chgBg:Math.abs(ch)<0.05?'transparent':C.warnBg,act:live?fmtB(ac):'—',pct:live?pctS(p):'—',pctC:live?pctC(p):'#8A8F94',barW:live?prog(ac,co):'0%',diff:live?fmtB(co-ac):'—',diffC:live&&co-ac<0?C.bad:'#212529',nc:nc||'–',ncC:nc?C.bad:'#8A8F94',_t:{pl,co,ac,nc}}};
     const rpRows=scopeCode?SX.map(x=>rpRow(x.it.name,[x])):UNITS.map(u=>rpRow(u.n,XS.filter(x=>x.it.unit.c===u.c)));
     const tot=rpRow('',SX);const live=rq==='year'||rq<cqi;
     const rp={tabs:rpTabs,rows:rpRows,firstCol:scopeCode?'โครงการ':'หน่วยงาน',t:{plan:tot.plan,conf:tot.conf,chg:tot.chg,act:tot.act,pct:tot.pct,diff:tot.diff,nc:tot.nc},
@@ -825,14 +826,14 @@ class Component extends DCLogic {
       if(isAdmin&&!it.closed){acts.push({label:'ส่งข้อความติดตาม',onClick:()=>this.openMsg(it.unit,it,'กรุณาตรวจสอบการเบิกจ่ายของโครงการนี้'),bg:'#fff',color:'#212529',border:'#D1C4B6'});if(isCur&&c&&!u)acts.push({ico:IC('unlock'),label:'ปลดล็อกชั่วคราว',onClick:()=>this.askUnlockApprove(it,null),bg:'#E87722',color:'#fff',border:'#E87722'})}
       if(S.role==='unit'&&!it.closed&&isCur&&it.plan[cqi]>0&&(!c||u)&&(winOpen||u))acts.push({label:'ยืนยันแผน '+QN[cqi],onClick:()=>this.go('confirm'),bg:'#E87722',color:'#fff',border:'#E87722'});
       if(S.role==='unit'&&!it.closed&&isCur&&c&&!u)acts.push({label:'ขอปลดล็อก',onClick:()=>this.askUnlock(it),bg:'#fff',color:'#212529',border:'#D1C4B6'});
-      if(S.role==='unit'&&it.closed&&!x.ret&&it.unusedBase>0)acts.push({label:'คืนงบ '+fmt(it.unusedBase),onClick:()=>this.askReturn(it,it.unusedBase),bg:'#E87722',color:'#fff',border:'#E87722'});
+      if(S.role==='unit'&&it.closed&&!x.ret&&it.unusedBase>0)acts.push({label:'คืนงบ '+fmtB(it.unusedBase),onClick:()=>this.askReturn(it,it.unusedBase),bg:'#E87722',color:'#fff',border:'#E87722'});
       d={name:it.name,unit:it.unit.n,type:TYPES[it.unit.t],period:it.period,code:it.code,budgetCode:it.budgetCode,fromM2:dS(qDate(fy,0,1)),codeBtn:S.showCode?'ซ่อนรหัส':'แสดงรหัส',st:x.st,unlocked:!!u,unlockLeft:u?'เหลือ '+leftS(u-now.getTime()):'',
         approved:fmt(it.approved),act:fmt(x.actTD),remLabel:it.closed?(x.ret?'คืนเข้างบกลางแล้ว':'ไม่ได้ใช้ (รอคืนงบ)'):'คงเหลือ',rem:fmt(it.closed?(x.ret?x.ret.amt:it.unusedBase):x.rem),remC:it.closed?(x.ret?C.ok:C.warn):x.rem<0?C.bad:'#212529',
         toQ,pct:pctS(x.pct),pctC:pctC(x.pct),barW:prog(x.actTD,x.confTD),tPlan:fmt(sum(it.plan)),tConf:fmt(sum(x.effs)),
         qrows:[0,1,2,3].map(q=>{const e=x.effs[q],doneQ=q<cqi,p=doneQ&&e?it.act[q]/e*100:null,chg=it.plan[q]?(e-it.plan[q])/it.plan[q]*100:0,isC=q===cqi;
           const confirmedQ=doneQ?it.conf[q]!=null:isC?!!c:false;
-          return{name:QN[q],range:QR[q],plan:fmt(it.plan[q]),conf:it.plan[q]||e?fmt(e):'—',changed:Math.abs(chg)>=0.05,chg:(chg>0?'+':'')+chg.toFixed(1)+'%',act:doneQ?fmt(it.act[q]):'—',
-            diff:doneQ&&e?(it.act[q]>e?'เกิน '+fmt(it.act[q]-e):'เหลือ '+fmt(e-it.act[q])):'—',diffC:doneQ&&it.act[q]>e?C.bad:'#5C636A',pct:pctS(p),pctC:pctC(p),barW:p==null?'0%':Math.min(p,100)+'%',bg:isC?'#FFF1E6':'#fff',
+          return{name:QN[q],range:QR[q],plan:fmtB(it.plan[q]),conf:it.plan[q]||e?fmtB(e):'—',changed:Math.abs(chg)>=0.05,chg:(chg>0?'+':'')+chg.toFixed(1)+'%',act:doneQ?fmtB(it.act[q]):'—',
+            diff:doneQ&&e?(it.act[q]>e?'เกิน '+fmtB(it.act[q]-e):'เหลือ '+fmtB(e-it.act[q])):'—',diffC:doneQ&&it.act[q]>e?C.bad:'#5C636A',pct:pctS(p),pctC:pctC(p),barW:p==null?'0%':Math.min(p,100)+'%',bg:isC?'#FFF1E6':'#fff',
             stIco:doneQ?IC('lock'):isC?(u?IC('unlock'):confirmedQ?IC('check'):''):IC('lock'),st:doneQ?'รายงานแล้ว':isC?(u?'ปลดล็อกชั่วคราว':confirmedQ?'ยืนยันแล้ว':winOpen?'รอยืนยัน':'ไม่ได้ยืนยัน'):'ล็อก',
             stC:doneQ?'#5C636A':isC?(u?C.warn:confirmedQ?C.ok:winOpen?C.warn:C.bad):'#8A8F94',
             stSub:doneQ?(it.plan[q]?(it.conf[q]!=null?'ยืนยัน '+dS(it.confAt[q]):'ไม่ยืนยัน · ใช้แผนเดิม'):''):isC?(confirmedQ&&!u?dT(c.at):u?'หมดเวลา '+dT(new Date(u)):''):'ยังไม่ถึงไตรมาส'}}),
