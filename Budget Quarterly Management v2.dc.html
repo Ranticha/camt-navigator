@@ -9,10 +9,10 @@
 <x-dc>
 <helmet>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-body{margin:0;background:#FDFCF8;color:#212529;font-family:'IBM Plex Sans Thai',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-h1{font-family:'IBM Plex Sans Thai',sans-serif;font-weight:600;color:#3E2723}
+body{margin:0;background:#FDFCF8;color:#212529;font-family:'Sarabun',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1{font-family:'Sarabun',sans-serif;font-weight:600;color:#3E2723}
 .num,[style*="tabular-nums"]{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
 .baht{font-size:.85em;font-weight:400;color:#5C636A;margin-left:.25em}
 *{box-sizing:border-box}
@@ -33,7 +33,7 @@ button:active{transform:scale(.98)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </helmet>
-<div style="display:grid;transition:grid-template-columns .3s cubic-bezier(.25,.1,.25,1);grid-template-columns:{{ sbGrid }};min-height:100vh;min-width:1280px;background:#FDFCF8;font-family:'IBM Plex Sans Thai',system-ui,sans-serif;color:#212529;font-size:14px;line-height:1.55">
+<div style="display:grid;transition:grid-template-columns .3s cubic-bezier(.25,.1,.25,1);grid-template-columns:{{ sbGrid }};min-height:100vh;min-width:1280px;background:#FDFCF8;font-family:'Sarabun',system-ui,sans-serif;color:#212529;font-size:14px;line-height:1.55">
 
   <aside style="position:sticky;top:0;height:100vh;background:#fff;border-right:1px solid #E8DFD5;display:flex;flex-direction:column;overflow:auto;z-index:20">
     <div style="height:56px;flex:none;display:flex;align-items:center;justify-content:{{ sbJustify }};gap:10px;padding:0 12px;box-shadow:0 1px 3px rgba(0,0,0,.08)">
@@ -42,10 +42,10 @@ button:active{transform:scale(.98)}
     </div>
     <nav style="display:flex;flex-direction:column;padding:8px 0">
       <sc-for list="{{ nav }}" as="n" hint-placeholder-count="5">
-        <button onClick="{{ n.onClick }}" title="{{ n.label }}" style="display:flex;align-items:center;gap:14px;min-height:48px;padding:0 18px 0 16px;border:none;border-left:4px solid {{ n.bar }};background:{{ n.bg }};cursor:pointer;text-align:left;color:{{ n.color }};font-size:15px" style-hover="background:#FFF1E6">
+        <button onClick="{{ n.onClick }}" title="{{ n.label }}" style="display:flex;align-items:center;gap:14px;min-height:48px;padding:0 12px 0 16px;border:none;border-left:4px solid {{ n.bar }};background:{{ n.bg }};cursor:pointer;text-align:left;color:{{ n.color }};font-size:14px" style-hover="background:#FFF1E6">
           <span style="width:20px;text-align:center;color:{{ n.iconColor }};font-size:15px"><span class="ico" style="--ico:{{ n.ico }}"></span></span>
-          <span style="flex:1;display:{{ sbShow }};white-space:nowrap">{{ n.label }}</span>
-          <sc-if value="{{ n.hasBadge }}" hint-placeholder-val="{{ false }}"><span style="min-width:22px;height:20px;padding:0 6px;border-radius:10px;background:#B42318;color:#fff;font-size:12px;font-weight:700;display:{{ sbShow }};align-items:center;justify-content:center">{{ n.badge }}</span></sc-if>
+          <span style="flex:1;min-width:0;display:{{ sbShow }};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ n.label }}</span>
+          <sc-if value="{{ n.hasBadge }}" hint-placeholder-val="{{ false }}"><span style="flex:none;min-width:22px;height:20px;padding:0 6px;border-radius:10px;background:#B42318;color:#fff;font-size:12px;font-weight:700;display:{{ sbShow }};align-items:center;justify-content:center">{{ n.badge }}</span></sc-if>
         </button>
       </sc-for>
     </nav>
@@ -53,12 +53,12 @@ button:active{transform:scale(.98)}
   </aside>
 
   <div style="display:flex;flex-direction:column;min-width:0">
-    <header style="height:56px;background:#E87722;display:flex;align-items:center;gap:18px;padding:0 24px 0 20px;position:sticky;top:0;z-index:15">
-      <span style="font-weight:700;font-size:14px;color:#212529;letter-spacing:.02em">CAMT NAVIGATOR</span>
-      <span style="font-size:13px;color:#3E2723">Module 3 · ติดตามงบประมาณรายไตรมาส</span>
+    <header style="height:56px;background:#FFFFFF;border-bottom:1px solid #E8DFD5;display:flex;align-items:center;gap:18px;padding:0 24px 0 20px;position:sticky;top:0;z-index:15">
+      <span style="font-weight:700;font-size:14px;color:#3E2723;letter-spacing:.02em">CAMT NAVIGATOR</span>
+      <span style="font-size:13px;color:#5C636A">Module 3 · ติดตามงบประมาณรายไตรมาส</span>
       <div style="flex:1"></div>
-      <span style="display:flex;align-items:center;gap:8px;font-size:12px;color:#212529;background:rgba(255,255,255,.55);border-radius:4px;padding:4px 10px">วันที่จำลอง <b>{{ nowLabel }}</b> · ปีงบ {{ fyLabel }} · <b>{{ cqLabel }}</b></span>
-      <button onClick="{{ goAlerts }}" aria-label="การแจ้งเตือน" style="position:relative;width:40px;height:40px;border-radius:50%;border:none;background:rgba(255,255,255,.55);cursor:pointer;font-size:17px;color:#212529"><span class="ico" style="--ico:url(./assets/icons/bell.svg)"></span><sc-if value="{{ hasBell }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:2px;right:0;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#B42318;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center">{{ bellCount }}</span></sc-if></button>
+      <span style="display:flex;align-items:center;gap:8px;font-size:12px;color:#212529;background:#F7F3EC;border-radius:4px;padding:4px 10px">วันที่จำลอง <b>{{ nowLabel }}</b> · ปีงบ {{ fyLabel }} · <b>{{ cqLabel }}</b></span>
+      <button onClick="{{ goAlerts }}" aria-label="การแจ้งเตือน" style="position:relative;width:40px;height:40px;border-radius:50%;border:none;background:#F7F3EC;cursor:pointer;font-size:17px;color:#212529"><span class="ico" style="--ico:url(./assets/icons/bell.svg)"></span><sc-if value="{{ hasBell }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:2px;right:0;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#B42318;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center">{{ bellCount }}</span></sc-if></button>
       <div style="position:relative">
         <button onClick="{{ toggleProfile }}" aria-label="สลับบทบาท" style="display:flex;align-items:center;gap:10px;border:none;background:none;cursor:pointer;padding:4px 6px;border-radius:6px;font-family:inherit;color:#212529">
           <span style="display:flex;flex-direction:column;align-items:flex-end;line-height:1.25"><span style="font-size:15px;color:#212529">{{ user.name }}</span><span style="font-size:11px;color:#5C636A">{{ user.title }}</span></span>
@@ -98,19 +98,16 @@ button:active{transform:scale(.98)}
         </div>
 
         <div style="background:#fff;border:1px solid #E8DFD5;border-radius:4px;padding:12px 16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap">
-          <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:#5C636A">ปีงบประมาณ
-            <select value="{{ yearVal }}" onChange="{{ onYear }}" style="height:38px;border:1px solid #D1C4B6;border-radius:4px;padding:0 8px;font-size:14px;background:#fff;color:#212529"><option value="2569">2569 (ปีปัจจุบัน)</option><option value="2568">2568 (ปิดปีแล้ว)</option></select>
-          </label>
-          <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:#5C636A">ไตรมาส
-            <select value="{{ qfVal }}" onChange="{{ onQf }}" style="height:38px;border:1px solid #D1C4B6;border-radius:4px;padding:0 8px;font-size:14px;background:#fff;color:#212529"><option value="all">สะสมทั้งปี (ถึงปัจจุบัน)</option><option value="0">Q1 ต.ค.–ธ.ค.</option><option value="1">Q2 ม.ค.–มี.ค.</option><option value="2">Q3 เม.ย.–มิ.ย.</option><option value="3">Q4 ก.ค.–ก.ย.</option></select>
-          </label>
+          <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:#5C636A">ปีงบประมาณ
+            <div style="position:relative;display:inline-block"><button onClick="{{ ddYear.toggle }}" style="height:38px;min-width:{{ ddYear.minW }};display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 10px 0 12px;border:1px solid #D1C4B6;border-radius:4px;background:#fff;color:#212529;font-size:14px;cursor:pointer;font-family:inherit;white-space:nowrap"><span>{{ ddYear.label }}</span><span aria-hidden="true" style="display:inline-block;width:6px;height:6px;flex:none;margin-top:-3px;border-right:1.5px solid #5C636A;border-bottom:1.5px solid #5C636A;transform:rotate(45deg)"></span></button><sc-if value="{{ ddYear.open }}" hint-placeholder-val="{{ false }}"><div onClick="{{ ddYear.shut }}" style="position:fixed;inset:0;z-index:40"></div><div class="cam-pop" style="position:absolute;left:0;top:calc(100% + 6px);min-width:100%;background:#fff;border:1px solid #E8DFD5;border-radius:6px;box-shadow:0 8px 24px rgba(62,39,35,.14);padding:4px;z-index:41;display:flex;flex-direction:column;white-space:nowrap"><sc-for list="{{ ddYear.opts }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" style="display:flex;justify-content:space-between;gap:18px;padding:8px 10px;border:none;border-radius:4px;background:{{ o.bg }};color:#212529;font-size:14px;cursor:pointer;text-align:left;font-family:inherit"><span>{{ o.label }}</span><span style="color:#B8530A;font-weight:700">{{ o.tick }}</span></button></sc-for></div></sc-if></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:#5C636A">ไตรมาส
+            <div style="position:relative;display:inline-block"><button onClick="{{ ddQf.toggle }}" style="height:38px;min-width:{{ ddQf.minW }};display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 10px 0 12px;border:1px solid #D1C4B6;border-radius:4px;background:#fff;color:#212529;font-size:14px;cursor:pointer;font-family:inherit;white-space:nowrap"><span>{{ ddQf.label }}</span><span aria-hidden="true" style="display:inline-block;width:6px;height:6px;flex:none;margin-top:-3px;border-right:1.5px solid #5C636A;border-bottom:1.5px solid #5C636A;transform:rotate(45deg)"></span></button><sc-if value="{{ ddQf.open }}" hint-placeholder-val="{{ false }}"><div onClick="{{ ddQf.shut }}" style="position:fixed;inset:0;z-index:40"></div><div class="cam-pop" style="position:absolute;left:0;top:calc(100% + 6px);min-width:100%;background:#fff;border:1px solid #E8DFD5;border-radius:6px;box-shadow:0 8px 24px rgba(62,39,35,.14);padding:4px;z-index:41;display:flex;flex-direction:column;white-space:nowrap"><sc-for list="{{ ddQf.opts }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" style="display:flex;justify-content:space-between;gap:18px;padding:8px 10px;border:none;border-radius:4px;background:{{ o.bg }};color:#212529;font-size:14px;cursor:pointer;text-align:left;font-family:inherit"><span>{{ o.label }}</span><span style="color:#B8530A;font-weight:700">{{ o.tick }}</span></button></sc-for></div></sc-if></div>
+          </div>
           <sc-if value="{{ canPickUnit }}" hint-placeholder-val="{{ true }}">
-            <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:#5C636A">หน่วยงาน
-              <select value="{{ unitVal }}" onChange="{{ onUnit }}" style="height:38px;min-width:260px;border:1px solid #D1C4B6;border-radius:4px;padding:0 8px;font-size:14px;background:#fff;color:#212529">
-                <option value="">ทุกหน่วยงาน</option>
-                <sc-for list="{{ unitList }}" as="u" hint-placeholder-count="6"><option value="{{ u.c }}">{{ u.n }}</option></sc-for>
-              </select>
-            </label>
+            <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:#5C636A">หน่วยงาน
+              <div style="position:relative;display:inline-block"><button onClick="{{ ddUnit.toggle }}" style="height:38px;min-width:{{ ddUnit.minW }};display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 10px 0 12px;border:1px solid #D1C4B6;border-radius:4px;background:#fff;color:#212529;font-size:14px;cursor:pointer;font-family:inherit;white-space:nowrap"><span>{{ ddUnit.label }}</span><span aria-hidden="true" style="display:inline-block;width:6px;height:6px;flex:none;margin-top:-3px;border-right:1.5px solid #5C636A;border-bottom:1.5px solid #5C636A;transform:rotate(45deg)"></span></button><sc-if value="{{ ddUnit.open }}" hint-placeholder-val="{{ false }}"><div onClick="{{ ddUnit.shut }}" style="position:fixed;inset:0;z-index:40"></div><div class="cam-pop" style="position:absolute;left:0;top:calc(100% + 6px);min-width:100%;background:#fff;border:1px solid #E8DFD5;border-radius:6px;box-shadow:0 8px 24px rgba(62,39,35,.14);padding:4px;z-index:41;display:flex;flex-direction:column;white-space:nowrap"><sc-for list="{{ ddUnit.opts }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" style="display:flex;justify-content:space-between;gap:18px;padding:8px 10px;border:none;border-radius:4px;background:{{ o.bg }};color:#212529;font-size:14px;cursor:pointer;text-align:left;font-family:inherit"><span>{{ o.label }}</span><span style="color:#B8530A;font-weight:700">{{ o.tick }}</span></button></sc-for></div></sc-if></div>
+            </div>
           </sc-if>
           <div style="flex:1"></div>
           <span style="font-size:12px;color:#5C636A">{{ importNote }}</span>
@@ -666,9 +663,9 @@ button:active{transform:scale(.98)}
                   <span style="font-size:12px;color:#5C636A">ยังไม่พร้อมใช้งาน · รอยืนยันกับผู้พัฒนา Smart Office</span>
                 </div>
               </div>
-              <label style="display:flex;align-items:center;gap:10px;font-size:13px;color:#5C636A">ช่วงข้อมูล
-                <select value="{{ iv.range }}" onChange="{{ iv.onRange }}" style="height:38px;min-width:240px;border:1px solid #D1C4B6;border-radius:4px;padding:0 8px;font-size:14px;background:#fff;color:#212529"><option value="cur">{{ iv.curLabel }}</option><option value="year">สะสมทั้งปี</option></select>
-              </label>
+              <div style="display:flex;align-items:center;gap:10px;font-size:13px;color:#5C636A">ช่วงข้อมูล
+                <div style="position:relative;display:inline-block"><button onClick="{{ iv.ddRange.toggle }}" style="height:38px;min-width:{{ iv.ddRange.minW }};display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 10px 0 12px;border:1px solid #D1C4B6;border-radius:4px;background:#fff;color:#212529;font-size:14px;cursor:pointer;font-family:inherit;white-space:nowrap"><span>{{ iv.ddRange.label }}</span><span aria-hidden="true" style="display:inline-block;width:6px;height:6px;flex:none;margin-top:-3px;border-right:1.5px solid #5C636A;border-bottom:1.5px solid #5C636A;transform:rotate(45deg)"></span></button><sc-if value="{{ iv.ddRange.open }}" hint-placeholder-val="{{ false }}"><div onClick="{{ iv.ddRange.shut }}" style="position:fixed;inset:0;z-index:40"></div><div class="cam-pop" style="position:absolute;left:0;top:calc(100% + 6px);min-width:100%;background:#fff;border:1px solid #E8DFD5;border-radius:6px;box-shadow:0 8px 24px rgba(62,39,35,.14);padding:4px;z-index:41;display:flex;flex-direction:column;white-space:nowrap"><sc-for list="{{ iv.ddRange.opts }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" style="display:flex;justify-content:space-between;gap:18px;padding:8px 10px;border:none;border-radius:4px;background:{{ o.bg }};color:#212529;font-size:14px;cursor:pointer;text-align:left;font-family:inherit"><span>{{ o.label }}</span><span style="color:#B8530A;font-weight:700">{{ o.tick }}</span></button></sc-for></div></sc-if></div>
+              </div>
               <div onDragOver="{{ iv.onDragOver }}" onDrop="{{ iv.onDrop }}" style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px 16px;border:2px dashed #D1C4B6;border-radius:6px;background:#FDFCF8;text-align:center">
                 <sc-if value="{{ iv.noFile }}" hint-placeholder-val="{{ true }}">
                   <span style="font-size:14px;color:#212529">ลากไฟล์มาวางที่นี่ หรือ</span>
@@ -757,7 +754,7 @@ button:active{transform:scale(.98)}
                     <div style="display:grid;grid-template-columns:56px 128px 100px minmax(110px,1fr) 104px 128px;gap:8px;padding:6px 12px;min-height:44px;align-items:center;border-bottom:1px solid #E8DFD5;font-size:12px;background:{{ r.bg }}">
                       <span>{{ r.date }}</span><span style="font-family:monospace;font-size:11px;word-break:break-all">{{ r.doc }}</span><span style="font-family:monospace;font-size:11px;color:{{ r.codeC }}">{{ r.code }}</span>
                       <span style="min-width:0">
-                        <sc-if value="{{ r.isUn }}" hint-placeholder-val="{{ false }}"><select value="{{ r.fixVal }}" onChange="{{ r.onFix }}" aria-label="เลือกโครงการสำหรับ {{ r.code }}" style="height:32px;width:100%;border:1px solid #D1C4B6;border-radius:4px;padding:0 6px;font-size:12px;background:#fff;color:#212529"><sc-for list="{{ r.opts }}" as="o" hint-placeholder-count="3"><option value="{{ o.v }}">{{ o.l }}</option></sc-for></select></sc-if>
+                        <sc-if value="{{ r.isUn }}" hint-placeholder-val="{{ false }}"><div style="position:relative;display:inline-block"><button onClick="{{ r.fixDd.toggle }}" style="height:32px;min-width:{{ r.fixDd.minW }};display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 10px 0 12px;border:1px solid #D1C4B6;border-radius:4px;background:#fff;color:#212529;font-size:12px;cursor:pointer;font-family:inherit;white-space:nowrap"><span>{{ r.fixDd.label }}</span><span aria-hidden="true" style="display:inline-block;width:6px;height:6px;flex:none;margin-top:-3px;border-right:1.5px solid #5C636A;border-bottom:1.5px solid #5C636A;transform:rotate(45deg)"></span></button><sc-if value="{{ r.fixDd.open }}" hint-placeholder-val="{{ false }}"><div onClick="{{ r.fixDd.shut }}" style="position:fixed;inset:0;z-index:40"></div><div class="cam-pop" style="position:absolute;left:0;top:calc(100% + 6px);min-width:100%;background:#fff;border:1px solid #E8DFD5;border-radius:6px;box-shadow:0 8px 24px rgba(62,39,35,.14);padding:4px;z-index:41;display:flex;flex-direction:column;white-space:nowrap"><sc-for list="{{ r.fixDd.opts }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" style="display:flex;justify-content:space-between;gap:18px;padding:8px 10px;border:none;border-radius:4px;background:{{ o.bg }};color:#212529;font-size:12px;cursor:pointer;text-align:left;font-family:inherit"><span>{{ o.label }}</span><span style="color:#B8530A;font-weight:700">{{ o.tick }}</span></button></sc-for></div></sc-if></div></sc-if>
                         <sc-if value="{{ r.notUn }}" hint-placeholder-val="{{ true }}">{{ r.proj }}</sc-if>
                       </span>
                       <span style="text-align:right;font-variant-numeric:tabular-nums">{{ r.amt }}</span>
@@ -999,6 +996,15 @@ class Component extends DCLogic {
     const qrows=[0,1,2,3].map(q=>({q,conf:sum(SX,x=>x.effs[q]),plan:sum(SX,x=>x.it.plan[q]),act:q<cqi?sum(SX,x=>x.it.act[q]):null}));
     const qMax=Math.max(1,...qrows.map(r=>Math.max(r.conf,r.act||0)));
     const barH=v=>v>0?Math.max(1.5,v/qMax*100)+'%':'0%';
+    const ddBox=(id,label,opts,minW)=>({minW:minW||'160px',label,open:S.dd===id,toggle:()=>this.setState(s=>({dd:s.dd===id?'':id})),shut:()=>this.setState(s=>({dd:''})),opts:opts.map(o=>({label:o.label,bg:o.sel?'#FFF1E6':'transparent',tick:o.sel?'✓':'',pick:()=>{this.setState(s=>({dd:''}));o.run()}}))});
+    const yrOpts=[{v:2569,label:'2569 (ปีปัจจุบัน)'},{v:2568,label:'2568 (ปิดปีแล้ว)'}];
+    const qfOpts=[{v:'all',label:'สะสมทั้งปี (ถึงปัจจุบัน)'},{v:'0',label:'Q1 ต.ค.–ธ.ค.'},{v:'1',label:'Q2 ม.ค.–มี.ค.'},{v:'2',label:'Q3 เม.ย.–มิ.ย.'},{v:'3',label:'Q4 ก.ค.–ก.ย.'}];
+    const qfCur=qfOpts.find(o=>o.v===String(S.qf))||qfOpts[0];
+    const unitOpts=[{v:'',label:'ทุกหน่วยงาน'},...UNITS.map(u=>({v:u.c,label:u.n}))];
+    const unitCur=unitOpts.find(o=>o.v===(S.unitView||''))||unitOpts[0];
+    const ddYear=ddBox('year',(yrOpts.find(o=>o.v===fy)||yrOpts[0]).label,yrOpts.map(o=>({label:o.label,sel:o.v===fy,run:()=>this.setState({year:o.v,reportQ:undefined})})),'200px');
+    const ddQf=ddBox('qf',qfCur.label,qfOpts.map(o=>({label:o.label,sel:o===qfCur,run:()=>this.setState({qf:o.v})})),'250px');
+    const ddUnit=ddBox('unit',unitCur.label,unitOpts.map(o=>({label:o.label,sel:o===unitCur,run:()=>this.go('dash',{unitView:o.v||null})})),'280px');
     const ganttCell=(x,q)=>{
       const it=x.it,e=x.effs[q],plan=it.plan[q],isCurQ=q===cqi&&isCur;
       if(!e&&!plan)return{bg:'transparent',bd:'transparent',bs:'solid',txt:'',tc:'#8A8F94',tip:QN[q]+': ไม่มีแผน'};
@@ -1195,7 +1201,7 @@ class Component extends DCLogic {
         const un=r.kind==='unmatched',cf=r.kind==='conflict',fv=fx[r.id]||'';
         const base_={date:dS(r.at),doc:r.doc,code:r.code,amt:fmtB(r.kind==='conflict'?r.fileAmt:r.amt),isUn:un,notUn:!un,codeC:un?C.bad:'#212529',hasSub:false,sub:'',bg:'#fff'};
         if(un){const fixedItem=fv&&fv!=='skip'?items.find(x=>x.id===fv):null;
-          return{...base_,bg:fv?'#fff':C.badBg,fixVal:fv,opts:[{v:'',l:'เลือกโครงการ…'},...unitItems(r.unitC).map(x=>({v:x.id,l:x.name})),{v:'skip',l:'ข้ามแถวนี้'}],onFix:e=>this.impPatch({fixes:{...im.fixes,[r.id]:e.target.value}}),
+          return{...base_,bg:fv?'#fff':C.badBg,fixVal:fv,opts:[{v:'',l:'เลือกโครงการ…'},...unitItems(r.unitC).map(x=>({v:x.id,l:x.name})),{v:'skip',l:'ข้ามแถวนี้'}],fixDd:ddBox('fix:'+r.id,fv==='skip'?'ข้ามแถวนี้':((unitItems(r.unitC).find(x=>x.id===fv)||{}).name||'เลือกโครงการ…'),[{label:'เลือกโครงการ…',sel:!fv,run:()=>this.impPatch({fixes:{...im.fixes,[r.id]:''}})},...unitItems(r.unitC).map(x=>({label:x.name,sel:fv===x.id,run:()=>this.impPatch({fixes:{...im.fixes,[r.id]:x.id}})})),{label:'ข้ามแถวนี้',sel:fv==='skip',run:()=>this.impPatch({fixes:{...im.fixes,[r.id]:'skip'}})}],'220px'),onFix:e=>this.impPatch({fixes:{...im.fixes,[r.id]:e.target.value}}),
             st:!fv?'ไม่พบรหัสโครงการ':fv==='skip'?'ข้าม':'จับคู่ด้วยตนเอง',stC:!fv?C.bad:fv==='skip'?'#5C636A':C.ok,proj:fixedItem?fixedItem.name:''}}
         if(cf)return{...base_,bg:C.warnBg,proj:r.name,st:'ไม่เขียนทับ',stC:C.warn,hasSub:true,sub:QN[r.q]+' รายงานแล้ว · ในระบบ '+fmtB(r.amt)+' · ในไฟล์ '+fmtB(r.fileAmt)};
         return{...base_,proj:r.name,st:'จับคู่แล้ว',stC:C.ok};
@@ -1216,7 +1222,7 @@ class Component extends DCLogic {
       iv={steps,phases,rows:vrows,tiles,tabs,
         isSource:im.step==='source',isReading:im.step==='reading',isError:im.step==='error',isPreview:im.step==='preview',isDone:im.step==='done',
         lastText:'นำเข้าล่าสุด '+dT(LI.at)+' โดย '+LI.by+' · จับคู่ได้ '+LI.projects+' โครงการ',
-        range:im.range,curLabel:'ไตรมาสปัจจุบัน ('+QN[Math.min(cqi,3)]+' '+QR[Math.min(cqi,3)]+')',onRange:e=>this.impPatch({range:e.target.value}),
+        range:im.range,curLabel:'ไตรมาสปัจจุบัน ('+QN[Math.min(cqi,3)]+' '+QR[Math.min(cqi,3)]+')',ddRange:ddBox('range',im.range==='year'?'สะสมทั้งปี':'ไตรมาสปัจจุบัน ('+QN[Math.min(cqi,3)]+' '+QR[Math.min(cqi,3)]+')',[{label:'ไตรมาสปัจจุบัน ('+QN[Math.min(cqi,3)]+' '+QR[Math.min(cqi,3)]+')',sel:im.range!=='year',run:()=>this.impPatch({range:'cur'})},{label:'สะสมทั้งปี',sel:im.range==='year',run:()=>this.impPatch({range:'year'})}],'240px'),
         noFile:!im.file,hasFile:!!im.file,fileName:im.file?im.file.name:'',fileText:im.file?im.file.name+' · '+im.file.size:'',
         onPick:()=>this.impPatch({file:{name:'SmartOffice_เบิกจ่าย_2569.xlsx',size:'48 KB'}}),
         onDragOver:e=>e.preventDefault(),onDrop:e=>{e.preventDefault();this.impPatch({file:{name:'SmartOffice_เบิกจ่าย_2569.xlsx',size:'48 KB'}})},
@@ -1236,7 +1242,7 @@ class Component extends DCLogic {
     const mo=S.modal;
     return{
       nav,roleOpts,user:R,nowLabel:dT(now),fyLabel:String(fy),cqLabel:isCur?QN[cqi]+' '+QR[cqi]:'ปิดปีแล้ว',cqName:isCur?QN[cqi]:'-',cqRange:isCur?QR[cqi]:'',prevQName:cqi>0&&cqi<4?QN[cqi-1]:'ไตรมาสก่อน',
-      goAlerts:()=>this.go('alerts'),sbGrid:(S.sbCollapsed?'64px':'240px')+' minmax(0,1fr)',sbShow:S.sbCollapsed?'none':'flex',sbJustify:S.sbCollapsed?'center':'flex-start',toggleSb:()=>this.setState(s=>({sbCollapsed:!s.sbCollapsed})),profileOpen:!!S.profileOpen,toggleProfile:()=>this.setState(s=>({profileOpen:!s.profileOpen})),closeProfile:()=>this.setState({profileOpen:false}),hasBell:bellCount>0,bellCount,
+      goAlerts:()=>this.go('alerts'),sbGrid:(S.sbCollapsed?'64px':'240px')+' minmax(0,1fr)',sbShow:S.sbCollapsed?'none':'flex',sbJustify:'space-between',toggleSb:()=>this.setState(s=>({sbCollapsed:!s.sbCollapsed})),profileOpen:!!S.profileOpen,toggleProfile:()=>this.setState(s=>({profileOpen:!s.profileOpen})),ddYear,ddQf,ddUnit,closeProfile:()=>this.setState({profileOpen:false}),hasBell:bellCount>0,bellCount,
       isDash:S.screen==='dash',isDetail:S.screen==='detail',isConfirm:S.screen==='confirm',isWindow:S.screen==='window',isReturn:S.screen==='return',isAlerts:S.screen==='alerts',isReport:S.screen==='report',
       isAdmin,isCurYear:isCur,notCurYear:!isCur,showBack:R.all&&!!S.unitView,backAll:()=>this.go('dash',{unitView:null}),scopeName:scopeU?scopeU.n:'ทุกหน่วยงาน',
       dashTitle:scopeU?scopeU.n:S.role==='exec'?'ภาพรวมงบประมาณวิทยาลัย':'ภาพรวมงบประมาณ ปีงบประมาณ '+fy,
