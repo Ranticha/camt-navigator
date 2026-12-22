@@ -1,0 +1,8 @@
+{
+  "name": "Budget-Verification",
+  "private": true,
+  "scripts": {
+    "dev": "node scripts/dev.js",
+    "test": "node tests/smoke.js"
+  }
+}
