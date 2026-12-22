@@ -16,50 +16,50 @@ h1{font-family:'IBM Plex Sans Thai',sans-serif;font-weight:600;color:#3E2723}
 .num,[style*="tabular-nums"]{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1}
 .baht{font-size:.85em;font-weight:400;color:#5C636A;margin-left:.25em}
 *{box-sizing:border-box}
-a{color:#1F6FB2;text-decoration:none}a:hover{color:#C2410C;text-decoration:underline}
+a{color:#B8530A;text-decoration:none}a:hover{color:#B8530A;text-decoration:underline}
 button,input,select,textarea{font-family:inherit}
 .ico{display:inline-block;width:1em;height:1em;vertical-align:-.125em;flex:none;background:currentColor;-webkit-mask:var(--ico) center/contain no-repeat;mask:var(--ico) center/contain no-repeat}
 .ico.t{margin-right:.3em}
 </style>
 </helmet>
-<div style="display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh;min-width:1280px;background:#EEEEEE;font-family:'IBM Plex Sans Thai',system-ui,sans-serif;color:#333;font-size:14px;line-height:1.55">
+<div style="display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh;min-width:1280px;background:#FDFCF8;font-family:'IBM Plex Sans Thai',system-ui,sans-serif;color:#212529;font-size:14px;line-height:1.55">
 
-  <aside style="position:sticky;top:0;height:100vh;background:#fff;border-right:1px solid #E3E3E3;display:flex;flex-direction:column;overflow:auto;z-index:20">
+  <aside style="position:sticky;top:0;height:100vh;background:#fff;border-right:1px solid #E8DFD5;display:flex;flex-direction:column;overflow:auto;z-index:20">
     <div style="height:56px;flex:none;display:flex;align-items:center;justify-content:center;gap:10px;box-shadow:0 1px 3px rgba(0,0,0,.08)">
       <img src="./assets/camt-logo.svg" alt="CAMT" style="width:36px;height:36px;border-radius:6px;flex:none">
     </div>
     <nav style="display:flex;flex-direction:column;padding:8px 0">
       <sc-for list="{{ nav }}" as="n" hint-placeholder-count="5">
-        <button onClick="{{ n.onClick }}" style="display:flex;align-items:center;gap:14px;min-height:48px;padding:0 18px 0 16px;border:none;border-left:4px solid {{ n.bar }};background:{{ n.bg }};cursor:pointer;text-align:left;color:{{ n.color }};font-size:15px" style-hover="background:#FFF3E8">
+        <button onClick="{{ n.onClick }}" style="display:flex;align-items:center;gap:14px;min-height:48px;padding:0 18px 0 16px;border:none;border-left:4px solid {{ n.bar }};background:{{ n.bg }};cursor:pointer;text-align:left;color:{{ n.color }};font-size:15px" style-hover="background:#FFF1E6">
           <span style="width:20px;text-align:center;color:{{ n.iconColor }};font-size:15px"><span class="ico" style="--ico:{{ n.ico }}"></span></span>
           <span style="flex:1">{{ n.label }}</span>
-          <sc-if value="{{ n.hasBadge }}" hint-placeholder-val="{{ false }}"><span style="min-width:22px;height:20px;padding:0 6px;border-radius:10px;background:#E74C3C;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">{{ n.badge }}</span></sc-if>
+          <sc-if value="{{ n.hasBadge }}" hint-placeholder-val="{{ false }}"><span style="min-width:22px;height:20px;padding:0 6px;border-radius:10px;background:#B42318;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">{{ n.badge }}</span></sc-if>
         </button>
       </sc-for>
     </nav>
     <div style="flex:1;min-height:20px"></div>
-    <div style="margin:12px;border:1px dashed #D5C2B0;border-radius:6px;padding:12px;display:flex;flex-direction:column;gap:6px;background:#FFFCF6">
-      <span style="font-size:11px;font-weight:700;color:#C2410C;letter-spacing:.04em">ต้นแบบ · สลับบทบาทผู้ใช้</span>
+    <div style="margin:12px;border:1px dashed #D1C4B6;border-radius:6px;padding:12px;display:flex;flex-direction:column;gap:6px;background:#F7F3EC">
+      <span style="font-size:11px;font-weight:700;color:#B8530A;letter-spacing:.04em">ต้นแบบ · สลับบทบาทผู้ใช้</span>
       <sc-for list="{{ roleOpts }}" as="o" hint-placeholder-count="5">
-        <button onClick="{{ o.onClick }}" style="display:flex;flex-direction:column;align-items:flex-start;min-height:44px;padding:5px 10px;border-radius:4px;cursor:pointer;text-align:left;border:1px solid {{ o.border }};background:{{ o.bg }};color:#333">
+        <button onClick="{{ o.onClick }}" style="display:flex;flex-direction:column;align-items:flex-start;min-height:44px;padding:5px 10px;border-radius:4px;cursor:pointer;text-align:left;border:1px solid {{ o.border }};background:{{ o.bg }};color:#212529">
           <span style="font-size:13px;font-weight:600">{{ o.label }}</span>
-          <span style="font-size:11px;color:#666">{{ o.sub }}</span>
+          <span style="font-size:11px;color:#5C636A">{{ o.sub }}</span>
         </button>
       </sc-for>
-      <span style="font-size:11px;color:#666;border-top:1px solid #E4E4E7;padding-top:6px;margin-top:2px">ป้าย <b style="color:#6C3FB5">[P]</b> = ข้อเสนอของทีม ยังไม่ได้รับการยืนยันจากลูกค้า</span>
+      <span style="font-size:11px;color:#5C636A;border-top:1px solid #E8DFD5;padding-top:6px;margin-top:2px">ป้าย <b style="color:#6C3FB5">[P]</b> = ข้อเสนอของทีม ยังไม่ได้รับการยืนยันจากลูกค้า</span>
     </div>
   </aside>
 
   <div style="display:flex;flex-direction:column;min-width:0">
-    <header style="height:56px;background:#F58220;display:flex;align-items:center;gap:18px;padding:0 24px 0 20px;position:sticky;top:0;z-index:15">
-      <span style="font-size:22px;color:#444"><span class="ico" style="--ico:url(./assets/icons/menu.svg)"></span></span>
-      <span style="font-weight:700;font-size:14px;color:#3A3A3A;letter-spacing:.02em">CAMT NAVIGATOR</span>
-      <span style="font-size:13px;color:#5A4A22">Module 3 · ติดตามงบประมาณรายไตรมาส</span>
+    <header style="height:56px;background:#E87722;display:flex;align-items:center;gap:18px;padding:0 24px 0 20px;position:sticky;top:0;z-index:15">
+      <span style="font-size:22px;color:#212529"><span class="ico" style="--ico:url(./assets/icons/menu.svg)"></span></span>
+      <span style="font-weight:700;font-size:14px;color:#212529;letter-spacing:.02em">CAMT NAVIGATOR</span>
+      <span style="font-size:13px;color:#5C636A">Module 3 · ติดตามงบประมาณรายไตรมาส</span>
       <div style="flex:1"></div>
-      <span style="display:flex;align-items:center;gap:8px;font-size:12px;color:#3A3A3A;background:rgba(255,255,255,.55);border-radius:4px;padding:4px 10px">วันที่จำลอง <b>{{ nowLabel }}</b> · ปีงบ {{ fyLabel }} · <b>{{ cqLabel }}</b></span>
-      <button onClick="{{ goAlerts }}" aria-label="การแจ้งเตือน" style="position:relative;width:40px;height:40px;border-radius:50%;border:none;background:rgba(255,255,255,.55);cursor:pointer;font-size:17px;color:#444"><span class="ico" style="--ico:url(./assets/icons/bell.svg)"></span><sc-if value="{{ hasBell }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:2px;right:0;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#E74C3C;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center">{{ bellCount }}</span></sc-if></button>
-      <span style="display:flex;flex-direction:column;align-items:flex-end;line-height:1.25"><span style="font-size:15px;color:#333">{{ user.name }}</span><span style="font-size:11px;color:#5A4A22">{{ user.title }}</span></span>
-      <span style="width:36px;height:36px;border-radius:50%;background:#fff;border:2px solid #F58220;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#C2410C">{{ user.init }}</span>
+      <span style="display:flex;align-items:center;gap:8px;font-size:12px;color:#212529;background:rgba(255,255,255,.55);border-radius:4px;padding:4px 10px">วันที่จำลอง <b>{{ nowLabel }}</b> · ปีงบ {{ fyLabel }} · <b>{{ cqLabel }}</b></span>
+      <button onClick="{{ goAlerts }}" aria-label="การแจ้งเตือน" style="position:relative;width:40px;height:40px;border-radius:50%;border:none;background:rgba(255,255,255,.55);cursor:pointer;font-size:17px;color:#212529"><span class="ico" style="--ico:url(./assets/icons/bell.svg)"></span><sc-if value="{{ hasBell }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:2px;right:0;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#B42318;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center">{{ bellCount }}</span></sc-if></button>
+      <span style="display:flex;flex-direction:column;align-items:flex-end;line-height:1.25"><span style="font-size:15px;color:#212529">{{ user.name }}</span><span style="font-size:11px;color:#5C636A">{{ user.title }}</span></span>
+      <span style="width:36px;height:36px;border-radius:50%;background:#fff;border:2px solid #E87722;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#B8530A">{{ user.init }}</span>
     </header>
 
     <main style="padding:22px 28px 64px;display:flex;flex-direction:column;gap:18px">
@@ -67,51 +67,51 @@ button,input,select,textarea{font-family:inherit}
       <!-- ===== DASHBOARD ===== -->
       <sc-if value="{{ isDash }}" hint-placeholder-val="{{ true }}">
         <sc-if value="{{ showBack }}" hint-placeholder-val="{{ false }}">
-          <div style="display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:-8px"><button onClick="{{ backAll }}" style="min-height:32px;padding:0 8px 0 2px;border:none;background:none;color:#C2410C;font-weight:600;cursor:pointer;font-size:13px">← ทุกหน่วยงาน</button><span style="color:#999">/</span><span>{{ scopeName }}</span></div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:-8px"><button onClick="{{ backAll }}" style="min-height:32px;padding:0 8px 0 2px;border:none;background:none;color:#B8530A;font-weight:600;cursor:pointer;font-size:13px">← ทุกหน่วยงาน</button><span style="color:#8A8F94">/</span><span>{{ scopeName }}</span></div>
         </sc-if>
         <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:16px">
           <div style="display:flex;flex-direction:column;gap:2px">
-            <h1 style="margin:0;font-size:28px;color:#333;line-height:1.3">{{ dashTitle }}</h1>
-            <span style="font-size:13px;color:#666">{{ dashSub }}</span>
+            <h1 style="margin:0;font-size:28px;color:#3E2723;line-height:1.3">{{ dashTitle }}</h1>
+            <span style="font-size:13px;color:#5C636A">{{ dashSub }}</span>
           </div>
           <sc-if value="{{ isAdmin }}" hint-placeholder-val="{{ true }}">
-            <button onClick="{{ askImport }}" style="min-height:40px;padding:0 14px;border-radius:4px;border:1px solid #CFCFCF;background:#fff;color:#333;cursor:pointer;font-size:14px;display:flex;align-items:center;gap:8px" style-hover="background:#F7F7F7">⤒ นำเข้าข้อมูลเบิกจ่าย (Excel จาก Smart Office)</button>
+            <button onClick="{{ askImport }}" style="min-height:40px;padding:0 14px;border-radius:4px;border:1px solid #D1C4B6;background:#fff;color:#212529;cursor:pointer;font-size:14px;display:flex;align-items:center;gap:8px" style-hover="background:#F7F3EC">⤒ นำเข้าข้อมูลเบิกจ่าย (Excel จาก Smart Office)</button>
           </sc-if>
         </div>
 
-        <div style="background:#fff;border:1px solid #E1E1E1;border-radius:4px;padding:12px 16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap">
-          <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:#555">ปีงบประมาณ
-            <select value="{{ yearVal }}" onChange="{{ onYear }}" style="height:38px;border:1px solid #CFCFCF;border-radius:4px;padding:0 8px;font-size:14px;background:#fff;color:#333"><option value="2569">2569 (ปีปัจจุบัน)</option><option value="2568">2568 (ปิดปีแล้ว)</option></select>
+        <div style="background:#fff;border:1px solid #E8DFD5;border-radius:4px;padding:12px 16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+          <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:#5C636A">ปีงบประมาณ
+            <select value="{{ yearVal }}" onChange="{{ onYear }}" style="height:38px;border:1px solid #D1C4B6;border-radius:4px;padding:0 8px;font-size:14px;background:#fff;color:#212529"><option value="2569">2569 (ปีปัจจุบัน)</option><option value="2568">2568 (ปิดปีแล้ว)</option></select>
           </label>
-          <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:#555">ไตรมาส
-            <select value="{{ qfVal }}" onChange="{{ onQf }}" style="height:38px;border:1px solid #CFCFCF;border-radius:4px;padding:0 8px;font-size:14px;background:#fff;color:#333"><option value="all">สะสมทั้งปี (ถึงปัจจุบัน)</option><option value="0">Q1 ต.ค.–ธ.ค.</option><option value="1">Q2 ม.ค.–มี.ค.</option><option value="2">Q3 เม.ย.–มิ.ย.</option><option value="3">Q4 ก.ค.–ก.ย.</option></select>
+          <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:#5C636A">ไตรมาส
+            <select value="{{ qfVal }}" onChange="{{ onQf }}" style="height:38px;border:1px solid #D1C4B6;border-radius:4px;padding:0 8px;font-size:14px;background:#fff;color:#212529"><option value="all">สะสมทั้งปี (ถึงปัจจุบัน)</option><option value="0">Q1 ต.ค.–ธ.ค.</option><option value="1">Q2 ม.ค.–มี.ค.</option><option value="2">Q3 เม.ย.–มิ.ย.</option><option value="3">Q4 ก.ค.–ก.ย.</option></select>
           </label>
           <sc-if value="{{ canPickUnit }}" hint-placeholder-val="{{ true }}">
-            <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:#555">หน่วยงาน
-              <select value="{{ unitVal }}" onChange="{{ onUnit }}" style="height:38px;min-width:260px;border:1px solid #CFCFCF;border-radius:4px;padding:0 8px;font-size:14px;background:#fff;color:#333">
+            <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:#5C636A">หน่วยงาน
+              <select value="{{ unitVal }}" onChange="{{ onUnit }}" style="height:38px;min-width:260px;border:1px solid #D1C4B6;border-radius:4px;padding:0 8px;font-size:14px;background:#fff;color:#212529">
                 <option value="">ทุกหน่วยงาน</option>
                 <sc-for list="{{ unitList }}" as="u" hint-placeholder-count="6"><option value="{{ u.c }}">{{ u.n }}</option></sc-for>
               </select>
             </label>
           </sc-if>
           <div style="flex:1"></div>
-          <span style="font-size:12px;color:#666">{{ importNote }}</span>
+          <span style="font-size:12px;color:#5C636A">{{ importNote }}</span>
         </div>
 
         <sc-if value="{{ banner.show }}" hint-placeholder-val="{{ false }}">
-          <div style="display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:4px;background:#FEF5E7;border:1px solid #F5CBA7">
-            <span style="width:30px;height:30px;border-radius:50%;background:#F58220;color:#3D2A0B;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none">!</span>
-            <span style="flex:1;font-size:14px;color:#5A3A0A">{{ banner.text }}</span>
-            <button onClick="{{ banner.onClick }}" style="min-height:40px;padding:0 16px;border-radius:4px;border:none;background:#C2410C;color:#fff;font-weight:600;cursor:pointer" style-hover="background:#0E7A66">{{ banner.cta }}</button>
+          <div style="display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:4px;background:#FFF1E6;border:1px solid #E8DFD5">
+            <span style="width:30px;height:30px;border-radius:50%;background:#E87722;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none">!</span>
+            <span style="flex:1;font-size:14px;color:#3E2723">{{ banner.text }}</span>
+            <button onClick="{{ banner.onClick }}" style="min-height:40px;padding:0 16px;border-radius:4px;border:none;background:#E87722;color:#fff;font-weight:600;cursor:pointer" style-hover="background:#B8530A">{{ banner.cta }}</button>
           </div>
         </sc-if>
 
         <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px">
           <sc-for list="{{ kpis }}" as="k" hint-placeholder-count="4">
-            <div style="background:#fff;border:1px solid #E1E1E1;border-radius:4px;padding:16px 18px;display:flex;flex-direction:column;gap:6px;border-top:3px solid {{ k.accent }}">
-              <span style="font-size:13px;color:#666">{{ k.label }}</span>
-              <span style="font-size:23px;font-weight:700;color:#333;font-variant-numeric:tabular-nums;line-height:1.2">{{ k.value }} <span style="font-size:13px;font-weight:400;color:#777">บาท</span></span>
-              <sc-if value="{{ k.hasBar }}" hint-placeholder-val="{{ false }}"><div style="height:8px;border-radius:4px;background:#ECECEC;overflow:hidden"><div style="height:100%;width:{{ k.barW }};background:{{ k.barC }}"></div></div></sc-if>
+            <div style="background:#fff;border:1px solid #E8DFD5;border-radius:4px;padding:16px 18px;display:flex;flex-direction:column;gap:6px;border-top:3px solid {{ k.accent }}">
+              <span style="font-size:13px;color:#5C636A">{{ k.label }}</span>
+              <span style="font-size:23px;font-weight:700;color:#3E2723;font-variant-numeric:tabular-nums;line-height:1.2">{{ k.value }} <span style="font-size:13px;font-weight:400;color:#5C636A">บาท</span></span>
+              <sc-if value="{{ k.hasBar }}" hint-placeholder-val="{{ false }}"><div style="height:8px;border-radius:4px;background:#E8DFD5;overflow:hidden"><div style="height:100%;width:{{ k.barW }};background:{{ k.barC }}"></div></div></sc-if>
               <span style="font-size:12px;color:{{ k.subC }}">{{ k.sub }}</span>
             </div>
           </sc-for>
@@ -119,57 +119,57 @@ button,input,select,textarea{font-family:inherit}
 
         <sc-if value="{{ scopeAll }}" hint-placeholder-val="{{ true }}">
           <div style="display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:14px;align-items:start">
-            <section style="background:#fff;border:1px solid #E1E1E1;border-radius:4px;overflow:hidden">
-              <div style="padding:14px 18px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:1px solid #EEE">
-                <div style="display:flex;flex-direction:column"><span style="font-size:17px;font-weight:600">โครงการที่ต้องติดตาม</span><span style="font-size:12px;color:#666">{{ riskSub }}</span></div>
-                <sc-if value="{{ isAdmin }}" hint-placeholder-val="{{ true }}"><button onClick="{{ goAlerts }}" style="min-height:36px;padding:0 12px;border-radius:4px;border:1px solid #CFCFCF;background:#fff;cursor:pointer;font-size:13px;color:#333">ดูการแจ้งเตือนทั้งหมด →</button></sc-if>
+            <section style="background:#fff;border:1px solid #E8DFD5;border-radius:4px;overflow:hidden">
+              <div style="padding:14px 18px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:1px solid #E8DFD5">
+                <div style="display:flex;flex-direction:column"><span style="font-size:17px;font-weight:600">โครงการที่ต้องติดตาม</span><span style="font-size:12px;color:#5C636A">{{ riskSub }}</span></div>
+                <sc-if value="{{ isAdmin }}" hint-placeholder-val="{{ true }}"><button onClick="{{ goAlerts }}" style="min-height:36px;padding:0 12px;border-radius:4px;border:1px solid #D1C4B6;background:#fff;cursor:pointer;font-size:13px;color:#212529">ดูการแจ้งเตือนทั้งหมด →</button></sc-if>
               </div>
               <sc-for list="{{ risk }}" as="r" hint-placeholder-count="5">
-                <button onClick="{{ r.open }}" style="display:grid;grid-template-columns:minmax(0,1fr) 170px 150px;gap:14px;align-items:center;width:100%;min-height:62px;padding:8px 18px;border:none;border-bottom:1px solid #F1F1F1;background:#fff;cursor:pointer;text-align:left;color:#333" style-hover="background:#FFFBF2">
-                  <span style="display:flex;flex-direction:column;min-width:0;line-height:1.4"><span style="font-weight:600;text-wrap:pretty">{{ r.name }}</span><span style="font-size:12px;color:#666">{{ r.unit }}</span></span>
-                  <span style="display:flex;flex-direction:column;font-size:12px;line-height:1.4;font-variant-numeric:tabular-nums"><span style="color:#666">แผนยืนยันถึง {{ r.toQ }}</span><span>{{ r.conf }}</span><span style="color:#666">จ่ายจริง {{ r.act }}</span></span>
-                  <span style="display:flex;flex-direction:column;gap:4px"><span style="font-size:15px;font-weight:700;color:{{ r.c }}">{{ r.pct }}</span><span style="height:8px;border-radius:4px;background:#ECECEC;overflow:hidden"><span style="display:block;height:100%;width:{{ r.barW }};background:{{ r.c }}"></span></span></span>
+                <button onClick="{{ r.open }}" style="display:grid;grid-template-columns:minmax(0,1fr) 170px 150px;gap:14px;align-items:center;width:100%;min-height:62px;padding:8px 18px;border:none;border-bottom:1px solid #E8DFD5;background:#fff;cursor:pointer;text-align:left;color:#212529" style-hover="background:#FFF1E6">
+                  <span style="display:flex;flex-direction:column;min-width:0;line-height:1.4"><span style="font-weight:600;text-wrap:pretty">{{ r.name }}</span><span style="font-size:12px;color:#5C636A">{{ r.unit }}</span></span>
+                  <span style="display:flex;flex-direction:column;font-size:12px;line-height:1.4;font-variant-numeric:tabular-nums"><span style="color:#5C636A">แผนยืนยันถึง {{ r.toQ }}</span><span>{{ r.conf }}</span><span style="color:#5C636A">จ่ายจริง {{ r.act }}</span></span>
+                  <span style="display:flex;flex-direction:column;gap:4px"><span style="font-size:15px;font-weight:700;color:{{ r.c }}">{{ r.pct }}</span><span style="height:8px;border-radius:4px;background:#E8DFD5;overflow:hidden"><span style="display:block;height:100%;width:{{ r.barW }};background:{{ r.c }}"></span></span></span>
                 </button>
               </sc-for>
-              <sc-if value="{{ riskEmpty }}" hint-placeholder-val="{{ false }}"><div style="padding:24px 18px;color:#1E8E5A"><span class="ico" style="--ico:url(./assets/icons/check.svg)"></span> ทุกโครงการเบิกจ่ายตามแผน</div></sc-if>
+              <sc-if value="{{ riskEmpty }}" hint-placeholder-val="{{ false }}"><div style="padding:24px 18px;color:#1A4D2E"><span class="ico" style="--ico:url(./assets/icons/check.svg)"></span> ทุกโครงการเบิกจ่ายตามแผน</div></sc-if>
             </section>
-            <section style="background:#fff;border:1px solid #E1E1E1;border-radius:4px;padding:16px 18px;display:flex;flex-direction:column;gap:14px">
+            <section style="background:#fff;border:1px solid #E8DFD5;border-radius:4px;padding:16px 18px;display:flex;flex-direction:column;gap:14px">
               <span style="font-size:17px;font-weight:600">สถานะรายการ</span>
-              <div style="display:flex;height:14px;border-radius:7px;overflow:hidden;background:#ECECEC">
-                <div style="width:{{ st.disbW }};background:#2196F3"></div><div style="width:{{ st.closedW }};background:#95A5A6"></div>
+              <div style="display:flex;height:14px;border-radius:7px;overflow:hidden;background:#E8DFD5">
+                <div style="width:{{ st.disbW }};background:#E87722;border-right:2px solid #fff"></div><div style="width:{{ st.closedW }};background:#D1C4B6"></div>
               </div>
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-                <div style="display:flex;flex-direction:column;padding:10px 12px;border:1px solid #EEE;border-radius:4px"><span style="display:flex;align-items:center;gap:6px;font-size:12px;color:#555"><span style="width:10px;height:10px;border-radius:2px;background:#2196F3"></span>กำลังเบิกจ่าย</span><span style="font-size:22px;font-weight:700">{{ st.disb }}</span></div>
-                <div style="display:flex;flex-direction:column;padding:10px 12px;border:1px solid #EEE;border-radius:4px"><span style="display:flex;align-items:center;gap:6px;font-size:12px;color:#555"><span style="width:10px;height:10px;border-radius:2px;background:#95A5A6"></span>ปิดโครงการ</span><span style="font-size:22px;font-weight:700">{{ st.closed }}</span></div>
+                <div style="display:flex;flex-direction:column;padding:10px 12px;border:1px solid #E8DFD5;border-radius:4px"><span style="display:flex;align-items:center;gap:6px;font-size:12px;color:#5C636A"><span style="width:10px;height:10px;border-radius:2px;background:#E87722"></span>กำลังเบิกจ่าย</span><span style="font-size:22px;font-weight:700">{{ st.disb }}</span></div>
+                <div style="display:flex;flex-direction:column;padding:10px 12px;border:1px solid #E8DFD5;border-radius:4px"><span style="display:flex;align-items:center;gap:6px;font-size:12px;color:#5C636A"><span style="width:10px;height:10px;border-radius:2px;background:#D1C4B6"></span>ปิดโครงการ</span><span style="font-size:22px;font-weight:700">{{ st.closed }}</span></div>
               </div>
               <sc-if value="{{ isCurYear }}" hint-placeholder-val="{{ true }}">
-                <button onClick="{{ goWindowOrConfirm }}" style="display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:52px;padding:8px 12px;border-radius:4px;border:1px solid #F5CBA7;background:#FEF5E7;cursor:pointer;text-align:left;color:#5A3A0A">
+                <button onClick="{{ goWindowOrConfirm }}" style="display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:52px;padding:8px 12px;border-radius:4px;border:1px solid #E8DFD5;background:#FFF1E6;cursor:pointer;text-align:left;color:#3E2723">
                   <span style="display:flex;flex-direction:column;line-height:1.35"><span style="font-size:13px;font-weight:600">ยังไม่ยืนยันแผน {{ cqName }}</span><span style="font-size:12px">{{ st.pendingSub }}</span></span>
                   <span style="font-size:22px;font-weight:700">{{ st.pending }}</span>
                 </button>
               </sc-if>
-              <div style="display:flex;justify-content:space-between;font-size:13px;border-top:1px solid #EEE;padding-top:10px"><span style="color:#666">รายการทั้งหมด</span><span style="font-weight:600">{{ st.total }} รายการ · {{ st.units }} หน่วยงาน</span></div>
+              <div style="display:flex;justify-content:space-between;font-size:13px;border-top:1px solid #E8DFD5;padding-top:10px"><span style="color:#5C636A">รายการทั้งหมด</span><span style="font-weight:600">{{ st.total }} รายการ · {{ st.units }} หน่วยงาน</span></div>
             </section>
           </div>
 
-          <section style="background:#fff;border:1px solid #E1E1E1;border-radius:4px;overflow:hidden">
+          <section style="background:#fff;border:1px solid #E8DFD5;border-radius:4px;overflow:hidden">
             <div style="padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px">
-              <div style="display:flex;flex-direction:column"><span style="font-size:17px;font-weight:600">{{ tableTitle }}</span><span style="font-size:12px;color:#666">ตามแผน = เบิกจ่าย 80–105% ของแผนที่ยืนยัน · คลิกเพื่อดูรายละเอียด</span></div>
-              <div style="display:flex;border:1px solid #CFCFCF;border-radius:4px;overflow:hidden">
+              <div style="display:flex;flex-direction:column"><span style="font-size:17px;font-weight:600">{{ tableTitle }}</span><span style="font-size:12px;color:#5C636A">ตามแผน = เบิกจ่าย 80–105% ของแผนที่ยืนยัน · คลิกเพื่อดูรายละเอียด</span></div>
+              <div style="display:flex;border:1px solid #D1C4B6;border-radius:4px;overflow:hidden">
                 <sc-for list="{{ modeOpts }}" as="m" hint-placeholder-count="2"><button onClick="{{ m.onClick }}" style="min-height:36px;padding:0 14px;border:none;cursor:pointer;font-size:13px;font-weight:600;background:{{ m.bg }};color:{{ m.color }}">{{ m.label }}</button></sc-for>
               </div>
             </div>
-            <div style="display:grid;grid-template-columns:minmax(180px,1.4fr) 130px 130px 130px minmax(150px,1fr) 96px;gap:12px;padding:0 18px;min-height:44px;align-items:center;background:#52525B;color:#fff;font-size:13px;font-weight:600">
+            <div style="display:grid;grid-template-columns:minmax(180px,1.4fr) 130px 130px 130px minmax(150px,1fr) 96px;gap:12px;padding:0 18px;min-height:44px;align-items:center;background:#F7F3EC;color:#3E2723;border-bottom:1px solid #E8DFD5;font-size:13px;font-weight:600">
               <span>{{ firstCol }}</span><span style="text-align:right">งบที่ได้รับจัดสรร</span><span>ตามแผน</span><span>ไม่ตามแผน</span><span>เบิกจ่าย / แผนยืนยัน</span><span style="text-align:center">ยังไม่ยืนยัน {{ cqName }}</span>
             </div>
             <sc-for list="{{ groupRows }}" as="g" hint-placeholder-count="8">
-              <sc-if value="{{ g.hdr }}" hint-placeholder-val="{{ false }}"><div style="padding:9px 18px;background:#F7F7F7;border-bottom:1px solid #EEE;font-size:12px;font-weight:700;color:#555">{{ g.hdrText }}</div></sc-if>
-              <button onClick="{{ g.onClick }}" style="display:grid;grid-template-columns:minmax(180px,1.4fr) 130px 130px 130px minmax(150px,1fr) 96px;gap:12px;align-items:center;width:100%;min-height:60px;padding:8px 18px;border:none;border-bottom:1px solid #F1F1F1;background:#fff;cursor:pointer;text-align:left;color:#333;font-size:13px" style-hover="background:#FFFBF2">
-                <span style="display:flex;flex-direction:column;line-height:1.4;min-width:0"><span style="font-weight:600;font-size:14px">{{ g.name }}</span><span style="font-size:12px;color:#666">{{ g.sub }}</span></span>
+              <sc-if value="{{ g.hdr }}" hint-placeholder-val="{{ false }}"><div style="padding:9px 18px;background:#F7F3EC;border-bottom:1px solid #E8DFD5;font-size:12px;font-weight:700;color:#5C636A">{{ g.hdrText }}</div></sc-if>
+              <button onClick="{{ g.onClick }}" style="display:grid;grid-template-columns:minmax(180px,1.4fr) 130px 130px 130px minmax(150px,1fr) 96px;gap:12px;align-items:center;width:100%;min-height:60px;padding:8px 18px;border:none;border-bottom:1px solid #E8DFD5;background:#fff;cursor:pointer;text-align:left;color:#212529;font-size:13px" style-hover="background:#FFF1E6">
+                <span style="display:flex;flex-direction:column;line-height:1.4;min-width:0"><span style="font-weight:600;font-size:14px">{{ g.name }}</span><span style="font-size:12px;color:#5C636A">{{ g.sub }}</span></span>
                 <span style="text-align:right;font-variant-numeric:tabular-nums">{{ g.alloc }}</span>
-                <span style="display:flex;flex-direction:column;line-height:1.35"><span style="color:#1E8E5A;font-weight:600"><span class="ico" style="--ico:url(./assets/icons/check.svg)"></span> {{ g.onN }} โครงการ</span><span style="font-size:12px;color:#666;font-variant-numeric:tabular-nums">{{ g.onAmt }}</span></span>
-                <span style="display:flex;flex-direction:column;line-height:1.35"><span style="color:{{ g.offC }};font-weight:600"><sc-if value="{{ g.offIco }}"><span class="ico t" style="--ico:{{ g.offIco }}"></span></sc-if>{{ g.offIcon }} {{ g.offN }} โครงการ</span><span style="font-size:12px;color:#666;font-variant-numeric:tabular-nums">{{ g.offAmt }}</span></span>
-                <span style="display:flex;flex-direction:column;gap:4px"><span style="display:flex;justify-content:space-between;font-size:12px;font-variant-numeric:tabular-nums"><span>{{ g.act }} / {{ g.conf }}</span><b style="color:{{ g.pctC }}">{{ g.pct }}</b></span><span style="height:8px;border-radius:4px;background:#ECECEC;overflow:hidden"><span style="display:block;height:100%;width:{{ g.barW }};background:{{ g.pctC }}"></span></span></span>
+                <span style="display:flex;flex-direction:column;line-height:1.35"><span style="color:#1A4D2E;font-weight:600"><span class="ico" style="--ico:url(./assets/icons/check.svg)"></span> {{ g.onN }} โครงการ</span><span style="font-size:12px;color:#5C636A;font-variant-numeric:tabular-nums">{{ g.onAmt }}</span></span>
+                <span style="display:flex;flex-direction:column;line-height:1.35"><span style="color:{{ g.offC }};font-weight:600"><sc-if value="{{ g.offIco }}"><span class="ico t" style="--ico:{{ g.offIco }}"></span></sc-if>{{ g.offIcon }} {{ g.offN }} โครงการ</span><span style="font-size:12px;color:#5C636A;font-variant-numeric:tabular-nums">{{ g.offAmt }}</span></span>
+                <span style="display:flex;flex-direction:column;gap:4px"><span style="display:flex;justify-content:space-between;font-size:12px;font-variant-numeric:tabular-nums"><span>{{ g.act }} / {{ g.conf }}</span><b style="color:{{ g.pctC }}">{{ g.pct }}</b></span><span style="height:8px;border-radius:4px;background:#E8DFD5;overflow:hidden"><span style="display:block;height:100%;width:{{ g.barW }};background:{{ g.pctC }}"></span></span></span>
                 <span style="justify-self:center;min-width:34px;height:26px;padding:0 8px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-weight:700;background:{{ g.pendBg }};color:{{ g.pendC }}">{{ g.pend }}</span>
               </button>
             </sc-for>
@@ -177,23 +177,23 @@ button,input,select,textarea{font-family:inherit}
         </sc-if>
 
         <sc-if value="{{ scopeOne }}" hint-placeholder-val="{{ false }}">
-          <section style="background:#fff;border:1px solid #E1E1E1;border-radius:4px;overflow:hidden">
+          <section style="background:#fff;border:1px solid #E8DFD5;border-radius:4px;overflow:hidden">
             <div style="padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px">
-              <div style="display:flex;flex-direction:column"><span style="font-size:17px;font-weight:600">โครงการของหน่วยงาน ({{ projRowsN }})</span><span style="font-size:12px;color:#666">แต่ละไตรมาสแสดงแผนที่ยืนยัน และยอดเบิกจ่ายจริงด้านล่าง · แถบความคืบหน้า: แผนที่ยืนยันถึงปัจจุบัน = 100%</span></div>
+              <div style="display:flex;flex-direction:column"><span style="font-size:17px;font-weight:600">โครงการของหน่วยงาน ({{ projRowsN }})</span><span style="font-size:12px;color:#5C636A">แต่ละไตรมาสแสดงแผนที่ยืนยัน และยอดเบิกจ่ายจริงด้านล่าง · แถบความคืบหน้า: แผนที่ยืนยันถึงปัจจุบัน = 100%</span></div>
               <span style="font-size:11px;font-weight:600;color:#6C3FB5;border:1px dashed #6C3FB5;border-radius:4px;padding:1px 6px">[P] แถบความคืบหน้า</span>
             </div>
             <div style="overflow-x:auto">
               <div style="min-width:1240px">
-                <div style="display:grid;grid-template-columns:minmax(260px,1fr) repeat(4,118px) 130px 170px 120px;gap:10px;padding:0 18px;min-height:44px;align-items:center;background:#52525B;color:#fff;font-size:13px;font-weight:600">
+                <div style="display:grid;grid-template-columns:minmax(260px,1fr) repeat(4,118px) 130px 170px 120px;gap:10px;padding:0 18px;min-height:44px;align-items:center;background:#F7F3EC;color:#3E2723;border-bottom:1px solid #E8DFD5;font-size:13px;font-weight:600">
                   <span>โครงการ</span><span style="text-align:right">Q1 ต.ค.–ธ.ค.</span><span style="text-align:right">Q2 ม.ค.–มี.ค.</span><span style="text-align:right">Q3 เม.ย.–มิ.ย.</span><span style="text-align:right">Q4 ก.ค.–ก.ย.</span><span style="text-align:right">เบิกจ่ายสะสม</span><span>% ต่อแผนยืนยัน</span><span style="text-align:right">คงเหลือ</span>
                 </div>
                 <sc-for list="{{ projRows }}" as="p" hint-placeholder-count="7">
-                  <button onClick="{{ p.open }}" style="display:grid;grid-template-columns:minmax(260px,1fr) repeat(4,118px) 130px 170px 120px;gap:10px;align-items:center;width:100%;min-height:64px;padding:8px 18px;border:none;border-bottom:1px solid #F1F1F1;background:#fff;cursor:pointer;text-align:left;color:#333;font-size:13px" style-hover="background:#FFFBF2">
+                  <button onClick="{{ p.open }}" style="display:grid;grid-template-columns:minmax(260px,1fr) repeat(4,118px) 130px 170px 120px;gap:10px;align-items:center;width:100%;min-height:64px;padding:8px 18px;border:none;border-bottom:1px solid #E8DFD5;background:#fff;cursor:pointer;text-align:left;color:#212529;font-size:13px" style-hover="background:#FFF1E6">
                     <span style="display:flex;flex-direction:column;gap:3px;min-width:0">
                       <span style="font-weight:600;font-size:14px;line-height:1.4;text-wrap:pretty">{{ p.name }}</span>
                       <span style="display:flex;gap:6px;flex-wrap:wrap">
                         <span style="font-size:11px;font-weight:600;border-radius:3px;padding:0 6px;color:{{ p.st.c }};background:{{ p.st.bg }}">{{ p.st.label }}</span>
-                        <span style="font-size:11px;color:#666">งบจัดสรร {{ p.approved }}</span>
+                        <span style="font-size:11px;color:#5C636A">งบจัดสรร {{ p.approved }}</span>
                       </span>
                     </span>
                     <sc-for list="{{ p.qs }}" as="q" hint-placeholder-count="4">
@@ -203,7 +203,7 @@ button,input,select,textarea{font-family:inherit}
                       </span>
                     </sc-for>
                     <span style="text-align:right;font-variant-numeric:tabular-nums;font-weight:600">{{ p.act }}</span>
-                    <span style="display:flex;align-items:center;gap:8px"><span style="flex:1;height:8px;border-radius:4px;background:#ECECEC;overflow:hidden"><span style="display:block;height:100%;width:{{ p.barW }};background:{{ p.pctC }}"></span></span><b style="width:54px;text-align:right;color:{{ p.pctC }};font-variant-numeric:tabular-nums">{{ p.pct }}</b></span>
+                    <span style="display:flex;align-items:center;gap:8px"><span style="flex:1;height:8px;border-radius:4px;background:#E8DFD5;overflow:hidden"><span style="display:block;height:100%;width:{{ p.barW }};background:{{ p.pctC }}"></span></span><b style="width:54px;text-align:right;color:{{ p.pctC }};font-variant-numeric:tabular-nums">{{ p.pct }}</b></span>
                     <span style="text-align:right;font-variant-numeric:tabular-nums;color:{{ p.remC }}">{{ p.rem }}</span>
                   </button>
                 </sc-for>
@@ -215,84 +215,84 @@ button,input,select,textarea{font-family:inherit}
 
       <!-- ===== PROJECT DETAIL ===== -->
       <sc-if value="{{ isDetail }}" hint-placeholder-val="{{ false }}">
-        <div style="display:flex;align-items:center;gap:8px;font-size:13px"><button onClick="{{ goBack }}" style="min-height:32px;padding:0 8px 0 2px;border:none;background:none;color:#C2410C;font-weight:600;cursor:pointer;font-size:13px">← กลับ</button><span style="color:#999">/</span><span>{{ d.unit }}</span></div>
+        <div style="display:flex;align-items:center;gap:8px;font-size:13px"><button onClick="{{ goBack }}" style="min-height:32px;padding:0 8px 0 2px;border:none;background:none;color:#B8530A;font-weight:600;cursor:pointer;font-size:13px">← กลับ</button><span style="color:#8A8F94">/</span><span>{{ d.unit }}</span></div>
         <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px">
           <div style="display:flex;flex-direction:column;gap:6px;min-width:0">
-            <div style="display:flex;gap:8px;flex-wrap:wrap"><span style="font-size:12px;font-weight:600;border-radius:3px;padding:1px 8px;color:{{ d.st.c }};background:{{ d.st.bg }}">{{ d.st.label }}</span><sc-if value="{{ d.unlocked }}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;font-weight:600;border-radius:3px;padding:1px 8px;color:#5A3A0A;background:#FDEBD0"><span class="ico" style="--ico:url(./assets/icons/unlock.svg)"></span> ปลดล็อก {{ d.unlockLeft }}</span></sc-if></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap"><span style="font-size:12px;font-weight:600;border-radius:3px;padding:1px 8px;color:{{ d.st.c }};background:{{ d.st.bg }}">{{ d.st.label }}</span><sc-if value="{{ d.unlocked }}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;font-weight:600;border-radius:3px;padding:1px 8px;color:#3E2723;background:#FFF1E6"><span class="ico" style="--ico:url(./assets/icons/unlock.svg)"></span> ปลดล็อก {{ d.unlockLeft }}</span></sc-if></div>
             <h1 style="margin:0;font-size:26px;line-height:1.35;text-wrap:pretty">{{ d.name }}</h1>
           </div>
           <div style="display:flex;gap:8px;flex:none">
             <sc-for list="{{ d.actions }}" as="a" hint-placeholder-count="2"><button onClick="{{ a.onClick }}" style="min-height:40px;padding:0 16px;border-radius:4px;cursor:pointer;font-weight:600;font-size:14px;border:1px solid {{ a.border }};background:{{ a.bg }};color:{{ a.color }}"><sc-if value="{{ a.ico }}"><span class="ico t" style="--ico:{{ a.ico }}"></span></sc-if>{{ a.label }}</button></sc-for>
           </div>
         </div>
-        <section style="background:#fff;border:1px solid #E1E1E1;border-radius:4px;padding:18px 22px;display:flex;flex-direction:column;gap:14px">
+        <section style="background:#fff;border:1px solid #E8DFD5;border-radius:4px;padding:18px 22px;display:flex;flex-direction:column;gap:14px">
           <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px">
-            <div style="display:flex;flex-direction:column"><span style="font-size:12px;color:#666">หน่วยงาน</span><span style="font-weight:600">{{ d.unit }}</span></div>
-            <div style="display:flex;flex-direction:column"><span style="font-size:12px;color:#666">ประเภทหน่วยงาน</span><span>{{ d.type }}</span></div>
-            <div style="display:flex;flex-direction:column"><span style="font-size:12px;color:#666">ระยะเวลาโครงการ</span><span>{{ d.period }}</span></div>
-            <div style="display:flex;flex-direction:column;align-items:flex-start"><span style="font-size:12px;color:#666">รหัสอ้างอิง</span><button onClick="{{ toggleCode }}" style="min-height:30px;padding:0 10px;border-radius:4px;border:1px solid #CFCFCF;background:#fff;cursor:pointer;font-size:12px;color:#333">{{ d.codeBtn }}</button></div>
+            <div style="display:flex;flex-direction:column"><span style="font-size:12px;color:#5C636A">หน่วยงาน</span><span style="font-weight:600">{{ d.unit }}</span></div>
+            <div style="display:flex;flex-direction:column"><span style="font-size:12px;color:#5C636A">ประเภทหน่วยงาน</span><span>{{ d.type }}</span></div>
+            <div style="display:flex;flex-direction:column"><span style="font-size:12px;color:#5C636A">ระยะเวลาโครงการ</span><span>{{ d.period }}</span></div>
+            <div style="display:flex;flex-direction:column;align-items:flex-start"><span style="font-size:12px;color:#5C636A">รหัสอ้างอิง</span><button onClick="{{ toggleCode }}" style="min-height:30px;padding:0 10px;border-radius:4px;border:1px solid #D1C4B6;background:#fff;cursor:pointer;font-size:12px;color:#212529">{{ d.codeBtn }}</button></div>
           </div>
           <sc-if value="{{ showCode }}" hint-placeholder-val="{{ false }}">
-            <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;background:#F7F7F7;border-radius:4px;padding:10px 14px;font-size:13px">
-              <span style="display:flex;flex-direction:column"><span style="font-size:11px;color:#666">รหัสโครงการ</span><span style="font-family:monospace">{{ d.code }}</span></span>
-              <span style="display:flex;flex-direction:column"><span style="font-size:11px;color:#666">เลขงบ (Smart Office)</span><span style="font-family:monospace">{{ d.budgetCode }}</span></span>
-              <span style="display:flex;flex-direction:column"><span style="font-size:11px;color:#666">ที่มา</span><span>อนุมัติจาก Module 2 · {{ d.fromM2 }}</span></span>
+            <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;background:#F7F3EC;border-radius:4px;padding:10px 14px;font-size:13px">
+              <span style="display:flex;flex-direction:column"><span style="font-size:11px;color:#5C636A">รหัสโครงการ</span><span style="font-family:monospace">{{ d.code }}</span></span>
+              <span style="display:flex;flex-direction:column"><span style="font-size:11px;color:#5C636A">เลขงบ (Smart Office)</span><span style="font-family:monospace">{{ d.budgetCode }}</span></span>
+              <span style="display:flex;flex-direction:column"><span style="font-size:11px;color:#5C636A">ที่มา</span><span>อนุมัติจาก Module 2 · {{ d.fromM2 }}</span></span>
             </div>
           </sc-if>
-          <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;border-top:1px solid #EEE;padding-top:14px">
-            <div style="display:flex;flex-direction:column"><span style="font-size:12px;color:#666">งบที่ได้รับจัดสรร</span><span style="font-size:20px;font-weight:700;font-variant-numeric:tabular-nums">{{ d.approved }}</span></div>
-            <div style="display:flex;flex-direction:column"><span style="font-size:12px;color:#666">เบิกจ่ายจริงสะสม</span><span style="font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;color:#C2410C">{{ d.act }}</span></div>
-            <div style="display:flex;flex-direction:column"><span style="font-size:12px;color:#666">{{ d.remLabel }}</span><span style="font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;color:{{ d.remC }}">{{ d.rem }}</span></div>
-            <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:12px;color:#666">เบิกจ่ายต่อแผนที่ยืนยัน (ถึง {{ d.toQ }})</span><span style="display:flex;align-items:center;gap:10px"><span style="flex:1;height:10px;border-radius:5px;background:#ECECEC;overflow:hidden"><span style="display:block;height:100%;width:{{ d.barW }};background:{{ d.pctC }}"></span></span><b style="font-size:18px;color:{{ d.pctC }}">{{ d.pct }}</b></span></div>
+          <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;border-top:1px solid #E8DFD5;padding-top:14px">
+            <div style="display:flex;flex-direction:column"><span style="font-size:12px;color:#5C636A">งบที่ได้รับจัดสรร</span><span style="font-size:20px;font-weight:700;font-variant-numeric:tabular-nums">{{ d.approved }}</span></div>
+            <div style="display:flex;flex-direction:column"><span style="font-size:12px;color:#5C636A">เบิกจ่ายจริงสะสม</span><span style="font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;color:#B8530A">{{ d.act }}</span></div>
+            <div style="display:flex;flex-direction:column"><span style="font-size:12px;color:#5C636A">{{ d.remLabel }}</span><span style="font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;color:{{ d.remC }}">{{ d.rem }}</span></div>
+            <div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:12px;color:#5C636A">เบิกจ่ายต่อแผนที่ยืนยัน (ถึง {{ d.toQ }})</span><span style="display:flex;align-items:center;gap:10px"><span style="flex:1;height:10px;border-radius:5px;background:#E8DFD5;overflow:hidden"><span style="display:block;height:100%;width:{{ d.barW }};background:{{ d.pctC }}"></span></span><b style="font-size:18px;color:{{ d.pctC }}">{{ d.pct }}</b></span></div>
           </div>
         </section>
 
-        <section style="background:#fff;border:1px solid #E1E1E1;border-radius:4px;overflow:hidden">
-          <div style="padding:14px 18px;display:flex;justify-content:space-between;align-items:center"><div style="display:flex;flex-direction:column"><span style="font-size:17px;font-weight:600">แผนเทียบกับการเบิกจ่ายจริง รายไตรมาส</span><span style="font-size:12px;color:#666">ชุดที่ 1 = แผนเดิมจากคำขอ · ชุดที่ 2 = แผนที่หน่วยงานยืนยัน</span></div><span style="font-size:11px;font-weight:600;color:#6C3FB5;border:1px dashed #6C3FB5;border-radius:4px;padding:1px 6px">[P] ตารางแผน vs จริง</span></div>
-          <div style="display:grid;grid-template-columns:150px repeat(3,minmax(0,1fr)) minmax(0,1fr) 170px 190px;gap:10px;padding:0 18px;min-height:44px;align-items:center;background:#52525B;color:#fff;font-size:13px;font-weight:600">
+        <section style="background:#fff;border:1px solid #E8DFD5;border-radius:4px;overflow:hidden">
+          <div style="padding:14px 18px;display:flex;justify-content:space-between;align-items:center"><div style="display:flex;flex-direction:column"><span style="font-size:17px;font-weight:600">แผนเทียบกับการเบิกจ่ายจริง รายไตรมาส</span><span style="font-size:12px;color:#5C636A">ชุดที่ 1 = แผนเดิมจากคำขอ · ชุดที่ 2 = แผนที่หน่วยงานยืนยัน</span></div><span style="font-size:11px;font-weight:600;color:#6C3FB5;border:1px dashed #6C3FB5;border-radius:4px;padding:1px 6px">[P] ตารางแผน vs จริง</span></div>
+          <div style="display:grid;grid-template-columns:150px repeat(3,minmax(0,1fr)) minmax(0,1fr) 170px 190px;gap:10px;padding:0 18px;min-height:44px;align-items:center;background:#F7F3EC;color:#3E2723;border-bottom:1px solid #E8DFD5;font-size:13px;font-weight:600">
             <span>ไตรมาส</span><span style="text-align:right">แผนเดิม (ชุด 1)</span><span style="text-align:right">แผนที่ยืนยัน (ชุด 2)</span><span style="text-align:right">เบิกจ่ายจริง</span><span style="text-align:right">ส่วนต่าง</span><span>% ต่อแผนยืนยัน</span><span>สถานะไตรมาส</span>
           </div>
           <sc-for list="{{ d.qrows }}" as="q" hint-placeholder-count="4">
-            <div style="display:grid;grid-template-columns:150px repeat(3,minmax(0,1fr)) minmax(0,1fr) 170px 190px;gap:10px;padding:0 18px;min-height:56px;align-items:center;border-bottom:1px solid #F1F1F1;font-size:13px;font-variant-numeric:tabular-nums;background:{{ q.bg }}">
-              <span style="display:flex;flex-direction:column;line-height:1.3"><b>{{ q.name }}</b><span style="font-size:11px;color:#666">{{ q.range }}</span></span>
+            <div style="display:grid;grid-template-columns:150px repeat(3,minmax(0,1fr)) minmax(0,1fr) 170px 190px;gap:10px;padding:0 18px;min-height:56px;align-items:center;border-bottom:1px solid #E8DFD5;font-size:13px;font-variant-numeric:tabular-nums;background:{{ q.bg }}">
+              <span style="display:flex;flex-direction:column;line-height:1.3"><b>{{ q.name }}</b><span style="font-size:11px;color:#5C636A">{{ q.range }}</span></span>
               <span style="text-align:right">{{ q.plan }}</span>
-              <span style="display:flex;flex-direction:column;align-items:flex-end;line-height:1.3"><span style="font-weight:600">{{ q.conf }}</span><sc-if value="{{ q.changed }}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;font-weight:700;color:#9C5B00;background:#FDEBD0;border-radius:3px;padding:0 5px">{{ q.chg }}</span></sc-if></span>
+              <span style="display:flex;flex-direction:column;align-items:flex-end;line-height:1.3"><span style="font-weight:600">{{ q.conf }}</span><sc-if value="{{ q.changed }}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;font-weight:700;color:#9A4A08;background:#FFF1E6;border-radius:3px;padding:0 5px">{{ q.chg }}</span></sc-if></span>
               <span style="text-align:right">{{ q.act }}</span>
               <span style="text-align:right;font-size:12px;color:{{ q.diffC }}">{{ q.diff }}</span>
-              <span style="display:flex;align-items:center;gap:8px"><span style="flex:1;height:8px;border-radius:4px;background:#ECECEC;overflow:hidden"><span style="display:block;height:100%;width:{{ q.barW }};background:{{ q.pctC }}"></span></span><b style="width:52px;text-align:right;color:{{ q.pctC }}">{{ q.pct }}</b></span>
-              <span style="display:flex;flex-direction:column;line-height:1.3"><span style="font-size:12px;font-weight:600;color:{{ q.stC }}"><sc-if value="{{ q.stIco }}"><span class="ico t" style="--ico:{{ q.stIco }}"></span></sc-if>{{ q.st }}</span><span style="font-size:11px;color:#666">{{ q.stSub }}</span></span>
+              <span style="display:flex;align-items:center;gap:8px"><span style="flex:1;height:8px;border-radius:4px;background:#E8DFD5;overflow:hidden"><span style="display:block;height:100%;width:{{ q.barW }};background:{{ q.pctC }}"></span></span><b style="width:52px;text-align:right;color:{{ q.pctC }}">{{ q.pct }}</b></span>
+              <span style="display:flex;flex-direction:column;line-height:1.3"><span style="font-size:12px;font-weight:600;color:{{ q.stC }}"><sc-if value="{{ q.stIco }}"><span class="ico t" style="--ico:{{ q.stIco }}"></span></sc-if>{{ q.st }}</span><span style="font-size:11px;color:#5C636A">{{ q.stSub }}</span></span>
             </div>
           </sc-for>
-          <div style="display:grid;grid-template-columns:150px repeat(3,minmax(0,1fr)) minmax(0,1fr) 170px 190px;gap:10px;padding:0 18px;min-height:48px;align-items:center;background:#F4F4F5;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums">
+          <div style="display:grid;grid-template-columns:150px repeat(3,minmax(0,1fr)) minmax(0,1fr) 170px 190px;gap:10px;padding:0 18px;min-height:48px;align-items:center;background:#F7F3EC;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums">
             <span>รวมทั้งปี</span><span style="text-align:right">{{ d.tPlan }}</span><span style="text-align:right">{{ d.tConf }}</span><span style="text-align:right">{{ d.act }}</span><span></span><span></span><span></span>
           </div>
         </section>
 
         <div style="display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;align-items:start">
-          <section style="background:#fff;border:1px solid #E1E1E1;border-radius:4px;overflow:hidden">
-            <div style="padding:14px 18px;display:flex;flex-direction:column"><span style="font-size:17px;font-weight:600">รายการเบิกจ่ายและโอนงบ</span><span style="font-size:12px;color:#666">จาก Smart Office · {{ d.payN }} รายการ</span></div>
-            <div style="display:grid;grid-template-columns:96px minmax(0,1fr) 120px;gap:10px;padding:0 18px;min-height:40px;align-items:center;background:#52525B;color:#fff;font-size:12px;font-weight:600"><span>วันที่</span><span>รายการ</span><span style="text-align:right">จำนวนเงิน</span></div>
+          <section style="background:#fff;border:1px solid #E8DFD5;border-radius:4px;overflow:hidden">
+            <div style="padding:14px 18px;display:flex;flex-direction:column"><span style="font-size:17px;font-weight:600">รายการเบิกจ่ายและโอนงบ</span><span style="font-size:12px;color:#5C636A">จาก Smart Office · {{ d.payN }} รายการ</span></div>
+            <div style="display:grid;grid-template-columns:96px minmax(0,1fr) 120px;gap:10px;padding:0 18px;min-height:40px;align-items:center;background:#F7F3EC;color:#3E2723;border-bottom:1px solid #E8DFD5;font-size:12px;font-weight:600"><span>วันที่</span><span>รายการ</span><span style="text-align:right">จำนวนเงิน</span></div>
             <div style="max-height:380px;overflow:auto">
               <sc-for list="{{ d.pays }}" as="p" hint-placeholder-count="5">
-                <div style="display:grid;grid-template-columns:96px minmax(0,1fr) 120px;gap:10px;padding:8px 18px;border-bottom:1px solid #F1F1F1;font-size:13px;align-items:center">
-                  <span style="color:#555">{{ p.date }}</span>
-                  <span style="display:flex;flex-direction:column;line-height:1.35;min-width:0"><span style="text-wrap:pretty"><span style="font-size:11px;font-weight:700;border-radius:3px;padding:0 5px;margin-right:4px;color:{{ p.tagC }};background:{{ p.tagBg }}">{{ p.tag }}</span>{{ p.txt }}</span><span style="font-size:11px;color:#888;font-family:monospace">{{ p.doc }}</span></span>
+                <div style="display:grid;grid-template-columns:96px minmax(0,1fr) 120px;gap:10px;padding:8px 18px;border-bottom:1px solid #E8DFD5;font-size:13px;align-items:center">
+                  <span style="color:#5C636A">{{ p.date }}</span>
+                  <span style="display:flex;flex-direction:column;line-height:1.35;min-width:0"><span style="text-wrap:pretty"><span style="font-size:11px;font-weight:700;border-radius:3px;padding:0 5px;margin-right:4px;color:{{ p.tagC }};background:{{ p.tagBg }}">{{ p.tag }}</span>{{ p.txt }}</span><span style="font-size:11px;color:#8A8F94;font-family:monospace">{{ p.doc }}</span></span>
                   <span style="text-align:right;font-variant-numeric:tabular-nums;font-weight:600;color:{{ p.amtC }}">{{ p.amt }}</span>
                 </div>
               </sc-for>
-              <sc-if value="{{ d.noPays }}" hint-placeholder-val="{{ false }}"><div style="padding:18px;color:#B03A2E;font-size:13px">ยังไม่มีการเบิกจ่ายสำหรับโครงการนี้</div></sc-if>
+              <sc-if value="{{ d.noPays }}" hint-placeholder-val="{{ false }}"><div style="padding:18px;color:#B42318;font-size:13px">ยังไม่มีการเบิกจ่ายสำหรับโครงการนี้</div></sc-if>
             </div>
           </section>
-          <section style="background:#fff;border:1px solid #E1E1E1;border-radius:4px;overflow:hidden">
-            <div style="padding:14px 18px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div style="display:flex;flex-direction:column"><span style="font-size:17px;font-weight:600">ประวัติการเปลี่ยนแปลง</span><span style="font-size:12px;color:#666">ข้อมูลที่บันทึกแล้วแก้ไขย้อนหลังไม่ได้ ทุกการเปลี่ยนแปลงถูกบันทึกไว้</span></div></div>
+          <section style="background:#fff;border:1px solid #E8DFD5;border-radius:4px;overflow:hidden">
+            <div style="padding:14px 18px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div style="display:flex;flex-direction:column"><span style="font-size:17px;font-weight:600">ประวัติการเปลี่ยนแปลง</span><span style="font-size:12px;color:#5C636A">ข้อมูลที่บันทึกแล้วแก้ไขย้อนหลังไม่ได้ ทุกการเปลี่ยนแปลงถูกบันทึกไว้</span></div></div>
             <div style="display:flex;flex-direction:column;padding:0 18px 14px">
               <sc-for list="{{ d.log }}" as="l" hint-placeholder-count="4">
-                <div style="display:grid;grid-template-columns:14px minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid #F3F3F3">
+                <div style="display:grid;grid-template-columns:14px minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid #E8DFD5">
                   <span style="width:10px;height:10px;border-radius:50%;margin-top:6px;background:{{ l.c }}"></span>
                   <span style="display:flex;flex-direction:column;line-height:1.4">
                     <span style="font-size:13px">{{ l.txt }}</span>
-                    <span style="font-size:11px;color:#777">{{ l.at }} · {{ l.who }}</span>
-                    <sc-if value="{{ l.doc }}" hint-placeholder-val="{{ false }}"><button onClick="{{ l.onDoc }}" style="align-self:flex-start;margin-top:4px;min-height:28px;padding:0 10px;border-radius:4px;border:1px solid #CFCFCF;background:#fff;cursor:pointer;font-size:12px;color:#333">⤓ เอกสารประกอบ <span style="color:#6C3FB5;font-weight:700">[P]</span></button></sc-if>
+                    <span style="font-size:11px;color:#5C636A">{{ l.at }} · {{ l.who }}</span>
+                    <sc-if value="{{ l.doc }}" hint-placeholder-val="{{ false }}"><button onClick="{{ l.onDoc }}" style="align-self:flex-start;margin-top:4px;min-height:28px;padding:0 10px;border-radius:4px;border:1px solid #D1C4B6;background:#fff;cursor:pointer;font-size:12px;color:#212529">⤓ เอกสารประกอบ <span style="color:#6C3FB5;font-weight:700">[P]</span></button></sc-if>
                   </span>
                 </div>
               </sc-for>
@@ -304,108 +304,108 @@ button,input,select,textarea{font-family:inherit}
       <!-- ===== QUARTERLY CONFIRMATION (unit) ===== -->
       <sc-if value="{{ isConfirm }}" hint-placeholder-val="{{ false }}">
         <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px">
-          <div style="display:flex;flex-direction:column;gap:2px"><h1 style="margin:0;font-size:28px;line-height:1.3">ยืนยันแผนการใช้งบ {{ cqName }}</h1><span style="font-size:13px;color:#666">{{ scopeName }} · ยืนยันหรือแก้ไขยอดของไตรมาสปัจจุบันเท่านั้น ไตรมาสอื่นถูกล็อก</span></div>
-          <sc-if value="{{ cf.canBulk }}" hint-placeholder-val="{{ false }}"><button onClick="{{ cf.bulk }}" style="min-height:44px;padding:0 20px;border-radius:4px;border:none;background:#C2410C;color:#fff;font-weight:600;cursor:pointer;font-size:15px" style-hover="background:#0E7A66">ยืนยันทั้งหมด ({{ cf.bulkN }} โครงการ)</button></sc-if>
+          <div style="display:flex;flex-direction:column;gap:2px"><h1 style="margin:0;font-size:28px;line-height:1.3">ยืนยันแผนการใช้งบ {{ cqName }}</h1><span style="font-size:13px;color:#5C636A">{{ scopeName }} · ยืนยันหรือแก้ไขยอดของไตรมาสปัจจุบันเท่านั้น ไตรมาสอื่นถูกล็อก</span></div>
+          <sc-if value="{{ cf.canBulk }}" hint-placeholder-val="{{ false }}"><button onClick="{{ cf.bulk }}" style="min-height:44px;padding:0 20px;border-radius:4px;border:none;background:#E87722;color:#fff;font-weight:600;cursor:pointer;font-size:15px" style-hover="background:#B8530A">ยืนยันทั้งหมด ({{ cf.bulkN }} โครงการ)</button></sc-if>
         </div>
-        <div style="padding:12px 16px;border-radius:4px;background:#FFF3E8;border-left:5px solid #C2410C;font-size:15px;font-weight:600;color:#5A2A08">{{ cf.taskText }}</div>
+        <div style="padding:12px 16px;border-radius:4px;background:#FFF1E6;border-left:5px solid #E87722;font-size:15px;font-weight:600;color:#3E2723">{{ cf.taskText }}</div>
         <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px">
           <sc-for list="{{ qSteps }}" as="s" hint-placeholder-count="4">
             <div style="display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:4px;border:1px solid {{ s.border }};background:{{ s.bg }}">
               <span style="width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;flex:none;background:{{ s.iconBg }};color:{{ s.iconC }}"><sc-if value="{{ s.ico }}"><span class="ico" style="--ico:{{ s.ico }}"></span></sc-if>{{ s.icon }}</span>
-              <span style="display:flex;flex-direction:column;line-height:1.35"><span style="font-weight:700">{{ s.name }} <span style="font-weight:400;font-size:12px;color:#666">{{ s.range }}</span></span><span style="font-size:12px;color:{{ s.c }}"><sc-if value="{{ s.lblIco }}"><span class="ico t" style="--ico:{{ s.lblIco }}"></span></sc-if>{{ s.label }}</span></span>
+              <span style="display:flex;flex-direction:column;line-height:1.35"><span style="font-weight:700">{{ s.name }} <span style="font-weight:400;font-size:12px;color:#5C636A">{{ s.range }}</span></span><span style="font-size:12px;color:{{ s.c }}"><sc-if value="{{ s.lblIco }}"><span class="ico t" style="--ico:{{ s.lblIco }}"></span></sc-if>{{ s.label }}</span></span>
             </div>
           </sc-for>
         </div>
         <div style="display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:4px;border:1px solid {{ cf.winBorder }};background:{{ cf.winBg }}">
           <span class="ico" style="font-size:18px;--ico:{{ cf.winIcon }}"></span>
-          <span style="flex:1;display:flex;flex-direction:column;line-height:1.4"><b>{{ cf.winTitle }}</b><span style="font-size:13px;color:#555">{{ cf.winSub }}</span></span>
+          <span style="flex:1;display:flex;flex-direction:column;line-height:1.4"><b>{{ cf.winTitle }}</b><span style="font-size:13px;color:#5C636A">{{ cf.winSub }}</span></span>
           <span style="font-size:13px;font-weight:600">ยืนยันแล้ว {{ cf.done }} / {{ cf.total }}</span>
         </div>
-        <section style="background:#fff;border:1px solid #E1E1E1;border-radius:4px;overflow:hidden">
-          <div style="display:grid;grid-template-columns:minmax(200px,1fr) 110px 120px 150px 90px 190px;gap:12px;padding:0 18px;min-height:46px;align-items:center;background:#52525B;color:#fff;font-size:13px;font-weight:600">
+        <section style="background:#fff;border:1px solid #E8DFD5;border-radius:4px;overflow:hidden">
+          <div style="display:grid;grid-template-columns:minmax(200px,1fr) 110px 120px 150px 90px 190px;gap:12px;padding:0 18px;min-height:46px;align-items:center;background:#F7F3EC;color:#3E2723;border-bottom:1px solid #E8DFD5;font-size:13px;font-weight:600">
             <span>โครงการ</span><span style="text-align:right">แผนเดิม {{ cqName }}</span><span style="text-align:right">คงเหลือจาก {{ prevQName }}</span><span style="text-align:right">ยอดที่ยืนยัน {{ cqName }} (บาท)</span><span style="text-align:center">เปลี่ยนแปลง</span><span>สถานะ</span>
           </div>
           <sc-for list="{{ cf.rows }}" as="r" hint-placeholder-count="5">
-            <div style="display:grid;grid-template-columns:minmax(200px,1fr) 110px 120px 150px 90px 190px;gap:12px;padding:10px 18px;align-items:center;border-bottom:1px solid #F1F1F1;font-size:13px;background:{{ r.rowBg }}">
-              <span style="display:flex;flex-direction:column;line-height:1.4;min-width:0"><button onClick="{{ r.open }}" style="border:none;background:none;padding:0;text-align:left;cursor:pointer;font-weight:600;font-size:14px;color:#333;text-wrap:pretty" style-hover="color:#C2410C">{{ r.name }}</button><span style="font-size:11px;color:{{ r.noteC }}">{{ r.note }}</span></span>
+            <div style="display:grid;grid-template-columns:minmax(200px,1fr) 110px 120px 150px 90px 190px;gap:12px;padding:10px 18px;align-items:center;border-bottom:1px solid #E8DFD5;font-size:13px;background:{{ r.rowBg }}">
+              <span style="display:flex;flex-direction:column;line-height:1.4;min-width:0"><button onClick="{{ r.open }}" style="border:none;background:none;padding:0;text-align:left;cursor:pointer;font-weight:600;font-size:14px;color:#212529;text-wrap:pretty" style-hover="color:#B8530A">{{ r.name }}</button><span style="font-size:11px;color:{{ r.noteC }}">{{ r.note }}</span></span>
               <span style="text-align:right;font-variant-numeric:tabular-nums">{{ r.plan }}</span>
-              <span style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-variant-numeric:tabular-nums"><span>{{ r.left }}</span><sc-if value="{{ r.canCarry }}" hint-placeholder-val="{{ false }}"><button onClick="{{ r.carry }}" style="min-height:26px;padding:0 8px;border-radius:4px;border:1px solid #C2410C;background:#fff;color:#C2410C;font-size:11px;font-weight:600;cursor:pointer">+ ยกมารวม</button></sc-if></span>
+              <span style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-variant-numeric:tabular-nums"><span>{{ r.left }}</span><sc-if value="{{ r.canCarry }}" hint-placeholder-val="{{ false }}"><button onClick="{{ r.carry }}" style="min-height:26px;padding:0 8px;border-radius:4px;border:1px solid #B8530A;background:#fff;color:#B8530A;font-size:11px;font-weight:600;cursor:pointer">+ ยกมารวม</button></sc-if></span>
               <sc-if value="{{ r.editable }}" hint-placeholder-val="{{ true }}">
-                <input value="{{ r.val }}" onChange="{{ r.onEdit }}" inputmode="decimal" aria-label="ยอดที่ยืนยัน" style="height:40px;border:1px solid {{ r.inputBorder }};border-radius:4px;padding:0 10px;font-size:15px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums;background:#fff;color:#333;width:100%">
+                <input value="{{ r.val }}" onChange="{{ r.onEdit }}" inputmode="decimal" aria-label="ยอดที่ยืนยัน" style="height:40px;border:1px solid {{ r.inputBorder }};border-radius:4px;padding:0 10px;font-size:15px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums;background:#fff;color:#212529;width:100%">
               </sc-if>
               <sc-if value="{{ r.locked }}" hint-placeholder-val="{{ false }}">
-                <span style="height:40px;border:1px solid #E3E3E3;border-radius:4px;padding:0 10px;font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:flex-end;gap:6px;background:#F4F4F4;color:#555;font-variant-numeric:tabular-nums"><span style="font-size:12px"><span class="ico" style="--ico:url(./assets/icons/lock.svg)"></span></span>{{ r.val }}</span>
+                <span style="height:40px;border:1px solid #E8DFD5;border-radius:4px;padding:0 10px;font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:flex-end;gap:6px;background:#F7F3EC;color:#5C636A;font-variant-numeric:tabular-nums"><span style="font-size:12px"><span class="ico" style="--ico:url(./assets/icons/lock.svg)"></span></span>{{ r.val }}</span>
               </sc-if>
               <span style="justify-self:center;font-size:12px;font-weight:700;border-radius:3px;padding:1px 7px;color:{{ r.chgC }};background:{{ r.chgBg }}">{{ r.chg }}</span>
               <span style="display:flex;align-items:center;gap:8px;justify-content:space-between">
-                <span style="display:flex;flex-direction:column;line-height:1.3;min-width:0"><span style="font-size:12px;font-weight:700;color:{{ r.stC }}"><sc-if value="{{ r.stIco }}"><span class="ico t" style="--ico:{{ r.stIco }}"></span></sc-if>{{ r.st }}</span><span style="font-size:11px;color:#666">{{ r.stSub }}</span></span>
+                <span style="display:flex;flex-direction:column;line-height:1.3;min-width:0"><span style="font-size:12px;font-weight:700;color:{{ r.stC }}"><sc-if value="{{ r.stIco }}"><span class="ico t" style="--ico:{{ r.stIco }}"></span></sc-if>{{ r.st }}</span><span style="font-size:11px;color:#5C636A">{{ r.stSub }}</span></span>
                 <sc-if value="{{ r.hasBtn }}" hint-placeholder-val="{{ false }}"><button onClick="{{ r.btnClick }}" disabled="{{ r.btnDisabled }}" style="flex:none;min-height:36px;padding:0 12px;border-radius:4px;font-weight:600;font-size:13px;cursor:pointer;border:1px solid {{ r.btnBorder }};background:{{ r.btnBg }};color:{{ r.btnC }}">{{ r.btn }}</button></sc-if>
               </span>
-              <sc-if value="{{ r.hasErr }}" hint-placeholder-val="{{ false }}"><span style="grid-column:1 / -1;font-size:12px;color:#B03A2E;background:#FDEDEC;border-radius:4px;padding:6px 10px"><span class="ico" style="--ico:url(./assets/icons/alert-triangle.svg)"></span> {{ r.err }}</span></sc-if>
+              <sc-if value="{{ r.hasErr }}" hint-placeholder-val="{{ false }}"><span style="grid-column:1 / -1;font-size:12px;color:#B42318;background:#FDECEA;border-radius:4px;padding:6px 10px"><span class="ico" style="--ico:url(./assets/icons/alert-triangle.svg)"></span> {{ r.err }}</span></sc-if>
             </div>
           </sc-for>
-          <sc-if value="{{ cf.empty }}" hint-placeholder-val="{{ false }}"><div style="padding:28px 18px;color:#666">ไม่มีโครงการที่ต้องยืนยันในไตรมาสนี้</div></sc-if>
+          <sc-if value="{{ cf.empty }}" hint-placeholder-val="{{ false }}"><div style="padding:28px 18px;color:#5C636A">ไม่มีโครงการที่ต้องยืนยันในไตรมาสนี้</div></sc-if>
         </section>
-        <span style="font-size:12px;color:#666">ถ้าไม่ยืนยันภายในช่วงเวลาที่กำหนด ระบบจะใช้แผนเดิมและบันทึกว่า “ไม่ได้ยืนยัน” <b style="color:#6C3FB5">[P]</b> · หลังยืนยันแล้ว หากต้องการแก้ไข ให้กด “ขอปลดล็อก” เพื่อส่งคำขอถึงงานแผน</span>
+        <span style="font-size:12px;color:#5C636A">ถ้าไม่ยืนยันภายในช่วงเวลาที่กำหนด ระบบจะใช้แผนเดิมและบันทึกว่า “ไม่ได้ยืนยัน” <b style="color:#6C3FB5">[P]</b> · หลังยืนยันแล้ว หากต้องการแก้ไข ให้กด “ขอปลดล็อก” เพื่อส่งคำขอถึงงานแผน</span>
       </sc-if>
 
       <!-- ===== EDIT WINDOW CONTROL (admin) ===== -->
       <sc-if value="{{ isWindow }}" hint-placeholder-val="{{ false }}">
-        <div style="display:flex;flex-direction:column;gap:2px"><h1 style="margin:0;font-size:28px;line-height:1.3">ช่วงยืนยันแผนและการปลดล็อก</h1><span style="font-size:13px;color:#666">เปิด–ปิดช่วงให้หน่วยงานยืนยันแผน {{ cqName }} และปลดล็อกรายการชั่วคราวตามคำขอ</span></div>
-        <sc-if value="{{ notCurYear }}" hint-placeholder-val="{{ false }}"><div style="background:#fff;border:1px solid #E1E1E1;border-radius:4px;padding:24px;color:#666">ปีงบประมาณ {{ fyLabel }} ปิดแล้ว ไม่มีช่วงยืนยันแผน</div></sc-if>
+        <div style="display:flex;flex-direction:column;gap:2px"><h1 style="margin:0;font-size:28px;line-height:1.3">ช่วงยืนยันแผนและการปลดล็อก</h1><span style="font-size:13px;color:#5C636A">เปิด–ปิดช่วงให้หน่วยงานยืนยันแผน {{ cqName }} และปลดล็อกรายการชั่วคราวตามคำขอ</span></div>
+        <sc-if value="{{ notCurYear }}" hint-placeholder-val="{{ false }}"><div style="background:#fff;border:1px solid #E8DFD5;border-radius:4px;padding:24px;color:#5C636A">ปีงบประมาณ {{ fyLabel }} ปิดแล้ว ไม่มีช่วงยืนยันแผน</div></sc-if>
         <sc-if value="{{ isCurYear }}" hint-placeholder-val="{{ true }}">
-          <section style="background:#fff;border:1px solid #E1E1E1;border-radius:4px;padding:18px 22px;display:grid;grid-template-columns:minmax(0,1.3fr) repeat(4,minmax(0,1fr));gap:18px;align-items:center;border-left:5px solid {{ wn.accent }}">
+          <section style="background:#fff;border:1px solid #E8DFD5;border-radius:4px;padding:18px 22px;display:grid;grid-template-columns:minmax(0,1.3fr) repeat(4,minmax(0,1fr));gap:18px;align-items:center;border-left:5px solid {{ wn.accent }}">
             <div style="display:flex;flex-direction:column;gap:6px">
-              <span style="display:flex;align-items:center;gap:8px"><span style="font-size:13px;font-weight:700;border-radius:3px;padding:2px 10px;color:{{ wn.c }};background:{{ wn.bg }}">{{ wn.label }}</span><span style="font-size:13px;color:#666">{{ cqName }} · {{ cqRange }}</span></span>
+              <span style="display:flex;align-items:center;gap:8px"><span style="font-size:13px;font-weight:700;border-radius:3px;padding:2px 10px;color:{{ wn.c }};background:{{ wn.bg }}">{{ wn.label }}</span><span style="font-size:13px;color:#5C636A">{{ cqName }} · {{ cqRange }}</span></span>
               <span style="font-size:15px">{{ wn.period }}</span>
               <div style="display:flex;gap:8px;margin-top:4px">
                 <button onClick="{{ wn.toggle }}" style="min-height:42px;padding:0 18px;border-radius:4px;border:none;font-weight:600;cursor:pointer;font-size:14px;background:{{ wn.btnBg }};color:{{ wn.btnC }}">{{ wn.btn }}</button>
-                <button onClick="{{ wn.remindAll }}" style="min-height:42px;padding:0 14px;border-radius:4px;border:1px solid #CFCFCF;background:#fff;color:#333;cursor:pointer;font-size:14px">แจ้งเตือนหน่วยงานที่ยังไม่ยืนยัน</button>
+                <button onClick="{{ wn.remindAll }}" style="min-height:42px;padding:0 14px;border-radius:4px;border:1px solid #D1C4B6;background:#fff;color:#212529;cursor:pointer;font-size:14px">แจ้งเตือนหน่วยงานที่ยังไม่ยืนยัน</button>
               </div>
             </div>
             <sc-for list="{{ wn.stats }}" as="s" hint-placeholder-count="4">
-              <div style="display:flex;flex-direction:column;padding-left:16px;border-left:1px solid #EEE"><span style="font-size:12px;color:#666">{{ s.label }}</span><span style="font-size:26px;font-weight:700;color:{{ s.c }}">{{ s.v }}</span></div>
+              <div style="display:flex;flex-direction:column;padding-left:16px;border-left:1px solid #E8DFD5"><span style="font-size:12px;color:#5C636A">{{ s.label }}</span><span style="font-size:26px;font-weight:700;color:{{ s.c }}">{{ s.v }}</span></div>
             </sc-for>
           </section>
 
           <div style="display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px;align-items:start">
-            <section style="background:#fff;border:1px solid #E1E1E1;border-radius:4px;overflow:hidden">
-              <div style="padding:14px 18px;display:flex;flex-direction:column"><span style="font-size:17px;font-weight:600">ความคืบหน้าการยืนยันรายหน่วยงาน</span><span style="font-size:12px;color:#666">บันทึกวันเวลาที่ยืนยันทุกครั้ง <b style="color:#6C3FB5">[P]</b></span></div>
-              <div style="display:grid;grid-template-columns:minmax(0,1fr) 120px 92px 120px 112px;gap:10px;padding:0 18px;min-height:42px;align-items:center;background:#52525B;color:#fff;font-size:12px;font-weight:600"><span>หน่วยงาน</span><span>ยืนยันแล้ว</span><span style="text-align:center">เปลี่ยนยอด</span><span>ส่งล่าสุด</span><span></span></div>
+            <section style="background:#fff;border:1px solid #E8DFD5;border-radius:4px;overflow:hidden">
+              <div style="padding:14px 18px;display:flex;flex-direction:column"><span style="font-size:17px;font-weight:600">ความคืบหน้าการยืนยันรายหน่วยงาน</span><span style="font-size:12px;color:#5C636A">บันทึกวันเวลาที่ยืนยันทุกครั้ง <b style="color:#6C3FB5">[P]</b></span></div>
+              <div style="display:grid;grid-template-columns:minmax(0,1fr) 120px 92px 120px 112px;gap:10px;padding:0 18px;min-height:42px;align-items:center;background:#F7F3EC;color:#3E2723;border-bottom:1px solid #E8DFD5;font-size:12px;font-weight:600"><span>หน่วยงาน</span><span>ยืนยันแล้ว</span><span style="text-align:center">เปลี่ยนยอด</span><span>ส่งล่าสุด</span><span></span></div>
               <sc-for list="{{ wn.units }}" as="u" hint-placeholder-count="8">
-                <div style="display:grid;grid-template-columns:minmax(0,1fr) 120px 92px 120px 112px;gap:10px;padding:6px 18px;min-height:52px;align-items:center;border-bottom:1px solid #F1F1F1;font-size:13px">
+                <div style="display:grid;grid-template-columns:minmax(0,1fr) 120px 92px 120px 112px;gap:10px;padding:6px 18px;min-height:52px;align-items:center;border-bottom:1px solid #E8DFD5;font-size:13px">
                   <span style="line-height:1.35">{{ u.name }}</span>
-                  <span style="display:flex;flex-direction:column;gap:3px"><span style="font-size:12px"><b>{{ u.done }}</b> / {{ u.total }}</span><span style="height:6px;border-radius:3px;background:#ECECEC;overflow:hidden"><span style="display:block;height:100%;width:{{ u.barW }};background:{{ u.barC }}"></span></span></span>
+                  <span style="display:flex;flex-direction:column;gap:3px"><span style="font-size:12px"><b>{{ u.done }}</b> / {{ u.total }}</span><span style="height:6px;border-radius:3px;background:#E8DFD5;overflow:hidden"><span style="display:block;height:100%;width:{{ u.barW }};background:{{ u.barC }}"></span></span></span>
                   <span style="text-align:center;font-weight:600;color:{{ u.chgC }}">{{ u.chg }}</span>
-                  <span style="font-size:12px;color:#555">{{ u.last }}</span>
-                  <sc-if value="{{ u.canRemind }}" hint-placeholder-val="{{ false }}"><button onClick="{{ u.remind }}" style="min-height:32px;padding:0 10px;border-radius:4px;border:1px solid #F58220;background:#fff;color:#7A4B00;cursor:pointer;font-size:12px;font-weight:600">ติดตาม ({{ u.pending }})</button></sc-if>
-                  <sc-if value="{{ u.allDone }}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;color:#1E8E5A;font-weight:600"><span class="ico" style="--ico:url(./assets/icons/check.svg)"></span> ครบแล้ว</span></sc-if>
+                  <span style="font-size:12px;color:#5C636A">{{ u.last }}</span>
+                  <sc-if value="{{ u.canRemind }}" hint-placeholder-val="{{ false }}"><button onClick="{{ u.remind }}" style="min-height:32px;padding:0 10px;border-radius:4px;border:1px solid #E87722;background:#fff;color:#9A4A08;cursor:pointer;font-size:12px;font-weight:600">ติดตาม ({{ u.pending }})</button></sc-if>
+                  <sc-if value="{{ u.allDone }}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;color:#1A4D2E;font-weight:600"><span class="ico" style="--ico:url(./assets/icons/check.svg)"></span> ครบแล้ว</span></sc-if>
                 </div>
               </sc-for>
             </section>
             <div style="display:flex;flex-direction:column;gap:14px">
-              <section style="background:#fff;border:1px solid #E1E1E1;border-radius:4px;overflow:hidden">
-                <div style="padding:14px 18px;display:flex;flex-direction:column"><span style="font-size:17px;font-weight:600">คำขอปลดล็อก ({{ reqN }})</span><span style="font-size:12px;color:#666">หน่วยงานขอแก้ไขยอดหลังยืนยันแล้ว</span></div>
+              <section style="background:#fff;border:1px solid #E8DFD5;border-radius:4px;overflow:hidden">
+                <div style="padding:14px 18px;display:flex;flex-direction:column"><span style="font-size:17px;font-weight:600">คำขอปลดล็อก ({{ reqN }})</span><span style="font-size:12px;color:#5C636A">หน่วยงานขอแก้ไขยอดหลังยืนยันแล้ว</span></div>
                 <sc-for list="{{ reqs }}" as="q" hint-placeholder-count="2">
-                  <div style="display:flex;flex-direction:column;gap:8px;padding:12px 18px;border-top:1px solid #F1F1F1">
-                    <div style="display:flex;justify-content:space-between;gap:10px"><button onClick="{{ q.open }}" style="border:none;background:none;padding:0;text-align:left;cursor:pointer;font-weight:600;font-size:14px;color:#333;line-height:1.4">{{ q.name }}</button><span style="font-size:11px;color:#777;flex:none">{{ q.at }}</span></div>
-                    <span style="font-size:12px;color:#555">{{ q.unit }} · ยืนยันไว้ {{ q.amt }}</span>
-                    <span style="font-size:13px;background:#F7F7F7;border-radius:4px;padding:6px 10px">“{{ q.reason }}”</span>
-                    <div style="display:flex;gap:8px"><button onClick="{{ q.approve }}" style="min-height:36px;padding:0 14px;border-radius:4px;border:none;background:#F58220;color:#3D2A0B;font-weight:600;cursor:pointer;font-size:13px"><span class="ico" style="--ico:url(./assets/icons/unlock.svg)"></span> ปลดล็อกชั่วคราว</button><button onClick="{{ q.reject }}" style="min-height:36px;padding:0 14px;border-radius:4px;border:1px solid #CFCFCF;background:#fff;color:#333;cursor:pointer;font-size:13px">ไม่อนุมัติ</button></div>
+                  <div style="display:flex;flex-direction:column;gap:8px;padding:12px 18px;border-top:1px solid #E8DFD5">
+                    <div style="display:flex;justify-content:space-between;gap:10px"><button onClick="{{ q.open }}" style="border:none;background:none;padding:0;text-align:left;cursor:pointer;font-weight:600;font-size:14px;color:#212529;line-height:1.4">{{ q.name }}</button><span style="font-size:11px;color:#5C636A;flex:none">{{ q.at }}</span></div>
+                    <span style="font-size:12px;color:#5C636A">{{ q.unit }} · ยืนยันไว้ {{ q.amt }}</span>
+                    <span style="font-size:13px;background:#F7F3EC;border-radius:4px;padding:6px 10px">“{{ q.reason }}”</span>
+                    <div style="display:flex;gap:8px"><button onClick="{{ q.approve }}" style="min-height:36px;padding:0 14px;border-radius:4px;border:none;background:#E87722;color:#fff;font-weight:600;cursor:pointer;font-size:13px" style-hover="background:#B8530A"><span class="ico" style="--ico:url(./assets/icons/unlock.svg)"></span> ปลดล็อกชั่วคราว</button><button onClick="{{ q.reject }}" style="min-height:36px;padding:0 14px;border-radius:4px;border:1px solid #D1C4B6;background:#fff;color:#212529;cursor:pointer;font-size:13px">ไม่อนุมัติ</button></div>
                   </div>
                 </sc-for>
-                <sc-if value="{{ reqEmpty }}" hint-placeholder-val="{{ false }}"><div style="padding:14px 18px 18px;font-size:13px;color:#666;border-top:1px solid #F1F1F1">ไม่มีคำขอที่รอดำเนินการ</div></sc-if>
+                <sc-if value="{{ reqEmpty }}" hint-placeholder-val="{{ false }}"><div style="padding:14px 18px 18px;font-size:13px;color:#5C636A;border-top:1px solid #E8DFD5">ไม่มีคำขอที่รอดำเนินการ</div></sc-if>
               </section>
-              <section style="background:#fff;border:1px solid #E1E1E1;border-radius:4px;overflow:hidden">
-                <div style="padding:14px 18px;display:flex;flex-direction:column"><span style="font-size:17px;font-weight:600">รายการที่ปลดล็อกอยู่ ({{ unlN }})</span><span style="font-size:12px;color:#666">ล็อกอัตโนมัติเมื่อหมดเวลา หรือเมื่อหน่วยงานยืนยันใหม่</span></div>
+              <section style="background:#fff;border:1px solid #E8DFD5;border-radius:4px;overflow:hidden">
+                <div style="padding:14px 18px;display:flex;flex-direction:column"><span style="font-size:17px;font-weight:600">รายการที่ปลดล็อกอยู่ ({{ unlN }})</span><span style="font-size:12px;color:#5C636A">ล็อกอัตโนมัติเมื่อหมดเวลา หรือเมื่อหน่วยงานยืนยันใหม่</span></div>
                 <sc-for list="{{ unls }}" as="u" hint-placeholder-count="1">
-                  <div style="display:flex;align-items:center;gap:12px;padding:12px 18px;border-top:1px solid #F1F1F1">
-                    <span style="display:flex;flex-direction:column;flex:1;min-width:0;line-height:1.4"><span style="font-weight:600">{{ u.name }}</span><span style="font-size:12px;color:#555">{{ u.unit }} · หมดเวลา {{ u.exp }}</span></span>
-                    <span style="display:flex;flex-direction:column;align-items:flex-end;line-height:1.2"><span style="font-size:11px;color:#777">เหลือเวลา</span><span style="font-size:15px;font-weight:700;color:#9C5B00;font-variant-numeric:tabular-nums">{{ u.left }}</span></span>
-                    <button onClick="{{ u.cancel }}" style="min-height:34px;padding:0 10px;border-radius:4px;border:1px solid #E74C3C;background:#fff;color:#C0392B;cursor:pointer;font-size:12px;font-weight:600">ล็อกทันที</button>
+                  <div style="display:flex;align-items:center;gap:12px;padding:12px 18px;border-top:1px solid #E8DFD5">
+                    <span style="display:flex;flex-direction:column;flex:1;min-width:0;line-height:1.4"><span style="font-weight:600">{{ u.name }}</span><span style="font-size:12px;color:#5C636A">{{ u.unit }} · หมดเวลา {{ u.exp }}</span></span>
+                    <span style="display:flex;flex-direction:column;align-items:flex-end;line-height:1.2"><span style="font-size:11px;color:#5C636A">เหลือเวลา</span><span style="font-size:15px;font-weight:700;color:#9A4A08;font-variant-numeric:tabular-nums">{{ u.left }}</span></span>
+                    <button onClick="{{ u.cancel }}" style="min-height:34px;padding:0 10px;border-radius:4px;border:1px solid #B42318;background:#fff;color:#B42318;cursor:pointer;font-size:12px;font-weight:600">ล็อกทันที</button>
                   </div>
                 </sc-for>
-                <sc-if value="{{ unlEmpty }}" hint-placeholder-val="{{ false }}"><div style="padding:14px 18px 18px;font-size:13px;color:#666;border-top:1px solid #F1F1F1">ไม่มีรายการที่ปลดล็อก</div></sc-if>
+                <sc-if value="{{ unlEmpty }}" hint-placeholder-val="{{ false }}"><div style="padding:14px 18px 18px;font-size:13px;color:#5C636A;border-top:1px solid #E8DFD5">ไม่มีรายการที่ปลดล็อก</div></sc-if>
               </section>
             </div>
           </div>
@@ -414,60 +414,60 @@ button,input,select,textarea{font-family:inherit}
 
       <!-- ===== RETURN / CENTRAL BUDGET ===== -->
       <sc-if value="{{ isReturn }}" hint-placeholder-val="{{ false }}">
-        <div style="display:flex;flex-direction:column;gap:2px"><h1 style="margin:0;font-size:28px;line-height:1.3">{{ rt.title }}</h1><span style="font-size:13px;color:#666">{{ rt.sub }}</span></div>
+        <div style="display:flex;flex-direction:column;gap:2px"><h1 style="margin:0;font-size:28px;line-height:1.3">{{ rt.title }}</h1><span style="font-size:13px;color:#5C636A">{{ rt.sub }}</span></div>
         <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px">
           <sc-for list="{{ rt.kpis }}" as="k" hint-placeholder-count="3">
-            <div style="background:#fff;border:1px solid #E1E1E1;border-radius:4px;padding:16px 18px;display:flex;flex-direction:column;gap:4px;border-top:3px solid {{ k.accent }}"><span style="font-size:13px;color:#666">{{ k.label }}</span><span style="font-size:22px;font-weight:700;font-variant-numeric:tabular-nums">{{ k.value }} <span style="font-size:13px;font-weight:400;color:#777">บาท</span></span><span style="font-size:12px;color:#666">{{ k.sub }}</span></div>
+            <div style="background:#fff;border:1px solid #E8DFD5;border-radius:4px;padding:16px 18px;display:flex;flex-direction:column;gap:4px;border-top:3px solid {{ k.accent }}"><span style="font-size:13px;color:#5C636A">{{ k.label }}</span><span style="font-size:22px;font-weight:700;font-variant-numeric:tabular-nums">{{ k.value }} <span style="font-size:13px;font-weight:400;color:#5C636A">บาท</span></span><span style="font-size:12px;color:#5C636A">{{ k.sub }}</span></div>
           </sc-for>
         </div>
-        <section style="background:#fff;border:1px solid #E1E1E1;border-radius:4px;overflow:hidden">
-          <div style="padding:14px 18px;display:flex;justify-content:space-between;align-items:center"><div style="display:flex;flex-direction:column"><span style="font-size:17px;font-weight:600">{{ rt.listTitle }}</span><span style="font-size:12px;color:#666">เงินที่คืนจะเข้างบกลางของวิทยาลัย ไม่ได้กลับไปที่หน่วยงาน</span></div><span style="font-size:11px;font-weight:600;color:#6C3FB5;border:1px dashed #6C3FB5;border-radius:4px;padding:1px 6px">[P] ปุ่มคืนงบ</span></div>
-          <div style="display:grid;grid-template-columns:minmax(0,1fr) 140px 140px 140px 230px;gap:12px;padding:0 18px;min-height:44px;align-items:center;background:#52525B;color:#fff;font-size:13px;font-weight:600"><span>โครงการที่เสร็จสิ้น</span><span style="text-align:right">งบที่ได้รับจัดสรร</span><span style="text-align:right">ใช้จริง</span><span style="text-align:right">ไม่ได้ใช้</span><span>สถานะ</span></div>
+        <section style="background:#fff;border:1px solid #E8DFD5;border-radius:4px;overflow:hidden">
+          <div style="padding:14px 18px;display:flex;justify-content:space-between;align-items:center"><div style="display:flex;flex-direction:column"><span style="font-size:17px;font-weight:600">{{ rt.listTitle }}</span><span style="font-size:12px;color:#5C636A">เงินที่คืนจะเข้างบกลางของวิทยาลัย ไม่ได้กลับไปที่หน่วยงาน</span></div><span style="font-size:11px;font-weight:600;color:#6C3FB5;border:1px dashed #6C3FB5;border-radius:4px;padding:1px 6px">[P] ปุ่มคืนงบ</span></div>
+          <div style="display:grid;grid-template-columns:minmax(0,1fr) 140px 140px 140px 230px;gap:12px;padding:0 18px;min-height:44px;align-items:center;background:#F7F3EC;color:#3E2723;border-bottom:1px solid #E8DFD5;font-size:13px;font-weight:600"><span>โครงการที่เสร็จสิ้น</span><span style="text-align:right">งบที่ได้รับจัดสรร</span><span style="text-align:right">ใช้จริง</span><span style="text-align:right">ไม่ได้ใช้</span><span>สถานะ</span></div>
           <sc-for list="{{ rt.rows }}" as="r" hint-placeholder-count="5">
-            <div style="display:grid;grid-template-columns:minmax(0,1fr) 140px 140px 140px 230px;gap:12px;padding:8px 18px;min-height:60px;align-items:center;border-bottom:1px solid #F1F1F1;font-size:13px;font-variant-numeric:tabular-nums;background:{{ r.bg }}">
-              <span style="display:flex;flex-direction:column;line-height:1.4;min-width:0"><button onClick="{{ r.open }}" style="border:none;background:none;padding:0;text-align:left;cursor:pointer;font-weight:600;font-size:14px;color:#333;text-wrap:pretty">{{ r.name }}</button><span style="font-size:12px;color:#666">{{ r.unit }} · ปิดโครงการ {{ r.endQ }}</span></span>
+            <div style="display:grid;grid-template-columns:minmax(0,1fr) 140px 140px 140px 230px;gap:12px;padding:8px 18px;min-height:60px;align-items:center;border-bottom:1px solid #E8DFD5;font-size:13px;font-variant-numeric:tabular-nums;background:{{ r.bg }}">
+              <span style="display:flex;flex-direction:column;line-height:1.4;min-width:0"><button onClick="{{ r.open }}" style="border:none;background:none;padding:0;text-align:left;cursor:pointer;font-weight:600;font-size:14px;color:#212529;text-wrap:pretty">{{ r.name }}</button><span style="font-size:12px;color:#5C636A">{{ r.unit }} · ปิดโครงการ {{ r.endQ }}</span></span>
               <span style="text-align:right">{{ r.approved }}</span><span style="text-align:right">{{ r.act }}</span><span style="text-align:right;font-weight:700">{{ r.unused }}</span>
               <span style="display:flex;align-items:center;gap:8px;justify-content:space-between">
-                <span style="display:flex;flex-direction:column;line-height:1.3"><span style="font-size:12px;font-weight:700;color:{{ r.stC }}"><sc-if value="{{ r.stIco }}"><span class="ico t" style="--ico:{{ r.stIco }}"></span></sc-if>{{ r.st }}</span><span style="font-size:11px;color:#666">{{ r.stSub }}</span></span>
-                <sc-if value="{{ r.canReturn }}" hint-placeholder-val="{{ false }}"><button onClick="{{ r.doReturn }}" style="flex:none;min-height:36px;padding:0 12px;border-radius:4px;border:none;background:#C2410C;color:#fff;font-weight:600;cursor:pointer;font-size:13px">คืนงบ</button></sc-if>
+                <span style="display:flex;flex-direction:column;line-height:1.3"><span style="font-size:12px;font-weight:700;color:{{ r.stC }}"><sc-if value="{{ r.stIco }}"><span class="ico t" style="--ico:{{ r.stIco }}"></span></sc-if>{{ r.st }}</span><span style="font-size:11px;color:#5C636A">{{ r.stSub }}</span></span>
+                <sc-if value="{{ r.canReturn }}" hint-placeholder-val="{{ false }}"><button onClick="{{ r.doReturn }}" style="flex:none;min-height:36px;padding:0 12px;border-radius:4px;border:none;background:#E87722;color:#fff;font-weight:600;cursor:pointer;font-size:13px" style-hover="background:#B8530A">คืนงบ</button></sc-if>
               </span>
             </div>
           </sc-for>
-          <sc-if value="{{ rt.empty }}" hint-placeholder-val="{{ false }}"><div style="padding:24px 18px;color:#666">ยังไม่มีโครงการที่เสร็จสิ้น</div></sc-if>
+          <sc-if value="{{ rt.empty }}" hint-placeholder-val="{{ false }}"><div style="padding:24px 18px;color:#5C636A">ยังไม่มีโครงการที่เสร็จสิ้น</div></sc-if>
         </section>
       </sc-if>
 
       <!-- ===== ALERTS ===== -->
       <sc-if value="{{ isAlerts }}" hint-placeholder-val="{{ false }}">
-        <div style="display:flex;flex-direction:column;gap:2px"><h1 style="margin:0;font-size:28px;line-height:1.3">{{ al.title }}</h1><span style="font-size:13px;color:#666">แจ้งเตือนภายใน Navigator เท่านั้น ไม่ส่งทางอีเมล · ตรวจจากข้อมูลเบิกจ่ายที่นำเข้า {{ importAt }}</span></div>
+        <div style="display:flex;flex-direction:column;gap:2px"><h1 style="margin:0;font-size:28px;line-height:1.3">{{ al.title }}</h1><span style="font-size:13px;color:#5C636A">แจ้งเตือนภายใน Navigator เท่านั้น ไม่ส่งทางอีเมล · ตรวจจากข้อมูลเบิกจ่ายที่นำเข้า {{ importAt }}</span></div>
         <sc-if value="{{ al.hasNotices }}" hint-placeholder-val="{{ false }}">
-          <section style="background:#fff;border:1px solid #E1E1E1;border-radius:4px;overflow:hidden">
+          <section style="background:#fff;border:1px solid #E8DFD5;border-radius:4px;overflow:hidden">
             <div style="padding:14px 18px;display:flex;justify-content:space-between;align-items:center"><span style="font-size:17px;font-weight:600">{{ al.noticeTitle }}</span><span style="font-size:11px;font-weight:600;color:#6C3FB5;border:1px dashed #6C3FB5;border-radius:4px;padding:1px 6px">[P] ข้อความในระบบ</span></div>
             <sc-for list="{{ al.notices }}" as="n" hint-placeholder-count="2">
-              <div style="display:flex;gap:12px;padding:12px 18px;border-top:1px solid #F1F1F1;align-items:flex-start">
-                <span style="width:32px;height:32px;border-radius:50%;background:#F58220;color:#5A4A22;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex:none">{{ n.init }}</span>
-                <span style="display:flex;flex-direction:column;flex:1;line-height:1.45;min-width:0"><span style="font-size:12px;color:#777">{{ n.head }}</span><span style="font-size:14px">{{ n.msg }}</span></span>
-                <sc-if value="{{ n.hasItem }}" hint-placeholder-val="{{ false }}"><button onClick="{{ n.open }}" style="min-height:36px;padding:0 12px;border-radius:4px;border:1px solid #CFCFCF;background:#fff;color:#333;cursor:pointer;font-size:13px;flex:none">ดูโครงการ</button></sc-if>
+              <div style="display:flex;gap:12px;padding:12px 18px;border-top:1px solid #E8DFD5;align-items:flex-start">
+                <span style="width:32px;height:32px;border-radius:50%;background:#E87722;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex:none">{{ n.init }}</span>
+                <span style="display:flex;flex-direction:column;flex:1;line-height:1.45;min-width:0"><span style="font-size:12px;color:#5C636A">{{ n.head }}</span><span style="font-size:14px">{{ n.msg }}</span></span>
+                <sc-if value="{{ n.hasItem }}" hint-placeholder-val="{{ false }}"><button onClick="{{ n.open }}" style="min-height:36px;padding:0 12px;border-radius:4px;border:1px solid #D1C4B6;background:#fff;color:#212529;cursor:pointer;font-size:13px;flex:none">ดูโครงการ</button></sc-if>
               </div>
             </sc-for>
           </section>
         </sc-if>
         <sc-for list="{{ al.groups }}" as="g" hint-placeholder-count="4">
-          <section style="background:#fff;border:1px solid #E1E1E1;border-radius:4px;overflow:hidden">
-            <div style="display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid #EEE">
+          <section style="background:#fff;border:1px solid #E8DFD5;border-radius:4px;overflow:hidden">
+            <div style="display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid #E8DFD5">
               <span style="width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none;color:{{ g.c }};background:{{ g.bg }}"><sc-if value="{{ g.ico }}"><span class="ico" style="--ico:{{ g.ico }}"></span></sc-if>{{ g.icon }}</span>
-              <span style="display:flex;flex-direction:column;flex:1"><span style="font-size:16px;font-weight:600">{{ g.title }}</span><span style="font-size:12px;color:#666">{{ g.sub }}</span><span style="font-size:12px;color:#444">{{ g.rule }}</span></span>
-              <span style="font-size:13px;font-weight:700;color:#555">{{ g.count }} โครงการ</span>
+              <span style="display:flex;flex-direction:column;flex:1"><span style="font-size:16px;font-weight:600">{{ g.title }}</span><span style="font-size:12px;color:#5C636A">{{ g.sub }}</span><span style="font-size:12px;color:#212529">{{ g.rule }}</span></span>
+              <span style="font-size:13px;font-weight:700;color:#5C636A">{{ g.count }} โครงการ</span>
             </div>
             <sc-for list="{{ g.items }}" as="a" hint-placeholder-count="3">
-              <div style="display:flex;align-items:center;gap:14px;padding:10px 18px;min-height:62px;border-bottom:1px solid #F4F4F4">
-                <span style="display:flex;flex-direction:column;flex:1;min-width:0;line-height:1.45"><span style="font-weight:600">{{ a.name }}</span><span style="font-size:12px;color:#555;font-variant-numeric:tabular-nums">{{ a.unit }} · {{ a.desc }}</span></span>
-                <sc-if value="{{ a.followed }}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;font-weight:600;color:#1E8E5A;background:#E3F5EC;border-radius:3px;padding:2px 8px;flex:none"><span class="ico" style="--ico:url(./assets/icons/check.svg)"></span> ติดตามแล้ว {{ a.followedAt }}</span></sc-if>
-                <button onClick="{{ a.open }}" style="min-height:38px;padding:0 12px;border-radius:4px;border:1px solid #CFCFCF;background:#fff;color:#333;cursor:pointer;font-size:13px;flex:none">ดูโครงการ</button>
-                <sc-if value="{{ a.canFollow }}" hint-placeholder-val="{{ false }}"><button onClick="{{ a.follow }}" style="min-height:38px;padding:0 14px;border-radius:4px;border:none;background:#F58220;color:#3D2A0B;cursor:pointer;font-size:13px;font-weight:600;flex:none">ส่งข้อความติดตาม</button></sc-if>
+              <div style="display:flex;align-items:center;gap:14px;padding:10px 18px;min-height:62px;border-bottom:1px solid #F7F3EC">
+                <span style="display:flex;flex-direction:column;flex:1;min-width:0;line-height:1.45"><span style="font-weight:600">{{ a.name }}</span><span style="font-size:12px;color:#5C636A;font-variant-numeric:tabular-nums">{{ a.unit }} · {{ a.desc }}</span></span>
+                <sc-if value="{{ a.followed }}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;font-weight:600;color:#1A4D2E;background:#E6EFE9;border-radius:3px;padding:2px 8px;flex:none"><span class="ico" style="--ico:url(./assets/icons/check.svg)"></span> ติดตามแล้ว {{ a.followedAt }}</span></sc-if>
+                <button onClick="{{ a.open }}" style="min-height:38px;padding:0 12px;border-radius:4px;border:1px solid #D1C4B6;background:#fff;color:#212529;cursor:pointer;font-size:13px;flex:none">ดูโครงการ</button>
+                <sc-if value="{{ a.canFollow }}" hint-placeholder-val="{{ false }}"><button onClick="{{ a.follow }}" style="min-height:38px;padding:0 14px;border-radius:4px;border:none;background:#E87722;color:#fff;cursor:pointer;font-size:13px;font-weight:600;flex:none" style-hover="background:#B8530A">ส่งข้อความติดตาม</button></sc-if>
               </div>
             </sc-for>
-            <sc-if value="{{ g.empty }}" hint-placeholder-val="{{ false }}"><div style="padding:14px 18px;font-size:13px;color:#1E8E5A"><span class="ico" style="--ico:url(./assets/icons/check.svg)"></span> ไม่มีรายการ</div></sc-if>
+            <sc-if value="{{ g.empty }}" hint-placeholder-val="{{ false }}"><div style="padding:14px 18px;font-size:13px;color:#1A4D2E"><span class="ico" style="--ico:url(./assets/icons/check.svg)"></span> ไม่มีรายการ</div></sc-if>
           </section>
         </sc-for>
       </sc-if>
@@ -475,10 +475,10 @@ button,input,select,textarea{font-family:inherit}
       <!-- ===== REPORT ===== -->
       <sc-if value="{{ isReport }}" hint-placeholder-val="{{ false }}">
         <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px">
-          <div style="display:flex;flex-direction:column;gap:2px"><h1 style="margin:0;font-size:28px;line-height:1.3">รายงานการเบิกจ่ายรายไตรมาส</h1><span style="font-size:13px;color:#666">{{ scopeName }} · ปีงบประมาณ {{ fyLabel }}</span></div>
+          <div style="display:flex;flex-direction:column;gap:2px"><h1 style="margin:0;font-size:28px;line-height:1.3">รายงานการเบิกจ่ายรายไตรมาส</h1><span style="font-size:13px;color:#5C636A">{{ scopeName }} · ปีงบประมาณ {{ fyLabel }}</span></div>
           <div style="display:flex;gap:8px">
-            <button onClick="{{ rp.exportXls }}" style="min-height:40px;padding:0 14px;border-radius:4px;border:1px solid #CFCFCF;background:#fff;color:#333;cursor:pointer;font-size:14px">⤓ Excel</button>
-            <button onClick="{{ rp.exportPdf }}" style="min-height:40px;padding:0 16px;border-radius:4px;border:none;background:#2196F3;color:#fff;font-weight:600;cursor:pointer;font-size:14px">⤓ ส่งออก PDF</button>
+            <button onClick="{{ rp.exportXls }}" style="min-height:40px;padding:0 14px;border-radius:4px;border:1px solid #D1C4B6;background:#fff;color:#212529;cursor:pointer;font-size:14px">⤓ Excel</button>
+            <button onClick="{{ rp.exportPdf }}" style="min-height:40px;padding:0 16px;border-radius:4px;border:none;background:#E87722;color:#fff;font-weight:600;cursor:pointer;font-size:14px" style-hover="background:#B8530A">⤓ ส่งออก PDF</button>
           </div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -487,22 +487,22 @@ button,input,select,textarea{font-family:inherit}
           </sc-for>
         </div>
         <div style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:4px;font-size:13px;border:1px solid {{ rp.noteBorder }};background:{{ rp.noteBg }};color:{{ rp.noteC }}"><span class="ico" style="--ico:{{ rp.noteIcon }}"></span>{{ rp.note }}</div>
-        <section style="background:#fff;border:1px solid #E1E1E1;border-radius:4px;overflow:hidden">
-          <div style="display:grid;grid-template-columns:minmax(160px,1fr) 110px 110px 76px 110px 120px 100px 64px;gap:8px;padding:0 18px;min-height:46px;align-items:center;background:#52525B;color:#fff;font-size:12px;font-weight:600">
+        <section style="background:#fff;border:1px solid #E8DFD5;border-radius:4px;overflow:hidden">
+          <div style="display:grid;grid-template-columns:minmax(160px,1fr) 110px 110px 76px 110px 120px 100px 64px;gap:8px;padding:0 18px;min-height:46px;align-items:center;background:#F7F3EC;color:#3E2723;border-bottom:1px solid #E8DFD5;font-size:12px;font-weight:600">
             <span>{{ rp.firstCol }}</span><span style="text-align:right">แผนเดิม (ชุด 1)</span><span style="text-align:right">แผนที่ยืนยัน (ชุด 2)</span><span style="text-align:center">เปลี่ยนแปลง</span><span style="text-align:right">เบิกจ่ายจริง</span><span>% ต่อแผนยืนยัน</span><span style="text-align:right">ส่วนต่าง</span><span style="text-align:center">ไม่ยืนยัน</span>
           </div>
           <sc-for list="{{ rp.rows }}" as="r" hint-placeholder-count="10">
-            <div style="display:grid;grid-template-columns:minmax(160px,1fr) 110px 110px 76px 110px 120px 100px 64px;gap:8px;padding:6px 18px;min-height:46px;align-items:center;border-bottom:1px solid #F1F1F1;font-size:13px;font-variant-numeric:tabular-nums">
+            <div style="display:grid;grid-template-columns:minmax(160px,1fr) 110px 110px 76px 110px 120px 100px 64px;gap:8px;padding:6px 18px;min-height:46px;align-items:center;border-bottom:1px solid #E8DFD5;font-size:13px;font-variant-numeric:tabular-nums">
               <span style="line-height:1.35">{{ r.name }}</span>
               <span style="text-align:right">{{ r.plan }}</span><span style="text-align:right">{{ r.conf }}</span>
               <span style="justify-self:center;font-size:12px;font-weight:700;border-radius:3px;padding:0 6px;color:{{ r.chgC }};background:{{ r.chgBg }}">{{ r.chg }}</span>
               <span style="text-align:right">{{ r.act }}</span>
-              <span style="display:flex;align-items:center;gap:8px"><span style="flex:1;height:7px;border-radius:4px;background:#ECECEC;overflow:hidden"><span style="display:block;height:100%;width:{{ r.barW }};background:{{ r.pctC }}"></span></span><b style="width:52px;text-align:right;color:{{ r.pctC }}">{{ r.pct }}</b></span>
+              <span style="display:flex;align-items:center;gap:8px"><span style="flex:1;height:7px;border-radius:4px;background:#E8DFD5;overflow:hidden"><span style="display:block;height:100%;width:{{ r.barW }};background:{{ r.pctC }}"></span></span><b style="width:52px;text-align:right;color:{{ r.pctC }}">{{ r.pct }}</b></span>
               <span style="text-align:right;color:{{ r.diffC }}">{{ r.diff }}</span>
               <span style="text-align:center;color:{{ r.ncC }}">{{ r.nc }}</span>
             </div>
           </sc-for>
-          <div style="display:grid;grid-template-columns:minmax(160px,1fr) 110px 110px 76px 110px 120px 100px 64px;gap:8px;padding:0 18px;min-height:50px;align-items:center;background:#F4F4F5;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums">
+          <div style="display:grid;grid-template-columns:minmax(160px,1fr) 110px 110px 76px 110px 120px 100px 64px;gap:8px;padding:0 18px;min-height:50px;align-items:center;background:#F7F3EC;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums">
             <span>รวมทั้งสิ้น</span><span style="text-align:right">{{ rp.t.plan }}</span><span style="text-align:right">{{ rp.t.conf }}</span><span style="text-align:center">{{ rp.t.chg }}</span><span style="text-align:right">{{ rp.t.act }}</span><span>{{ rp.t.pct }}</span><span style="text-align:right">{{ rp.t.diff }}</span><span style="text-align:center">{{ rp.t.nc }}</span>
           </div>
         </section>
@@ -513,28 +513,28 @@ button,input,select,textarea{font-family:inherit}
   <sc-if value="{{ hasModal }}" hint-placeholder-val="{{ false }}">
     <div style="position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:flex;align-items:center;justify-content:center;padding:24px">
       <div role="dialog" aria-modal="true" style="width:540px;max-width:100%;background:#fff;border-radius:6px;box-shadow:0 20px 50px rgba(0,0,0,.25);display:flex;flex-direction:column;overflow:hidden">
-        <div style="padding:14px 22px;background:#F58220;font-weight:600;font-size:19px;color:#333">{{ modal.title }}</div>
+        <div style="padding:14px 22px;background:#E87722;font-weight:600;font-size:19px;color:#3E2723">{{ modal.title }}</div>
         <div style="padding:18px 22px 6px;display:flex;flex-direction:column;gap:12px">
           <span style="font-size:15px;line-height:1.6">{{ modal.lead }}</span>
           <sc-if value="{{ modal.hasOpts }}" hint-placeholder-val="{{ false }}">
             <div style="display:flex;gap:8px"><sc-for list="{{ modalOpts }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.onClick }}" style="flex:1;min-height:44px;border-radius:4px;cursor:pointer;font-weight:600;border:1.5px solid {{ o.border }};background:{{ o.bg }};color:{{ o.color }}">{{ o.label }}</button></sc-for></div>
           </sc-if>
           <sc-if value="{{ modal.hasText }}" hint-placeholder-val="{{ false }}">
-            <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:#555">{{ modal.textLabel }}<textarea value="{{ msgText }}" onChange="{{ onMsg }}" rows="3" style="border:1px solid #CFCFCF;border-radius:4px;padding:8px 10px;font-size:14px;resize:vertical;color:#333"></textarea></label>
+            <label style="display:flex;flex-direction:column;gap:6px;font-size:13px;color:#5C636A">{{ modal.textLabel }}<textarea value="{{ msgText }}" onChange="{{ onMsg }}" rows="3" style="border:1px solid #D1C4B6;border-radius:4px;padding:8px 10px;font-size:14px;resize:vertical;color:#212529"></textarea></label>
           </sc-if>
-          <ul style="margin:0;padding:0 0 0 20px;display:flex;flex-direction:column;gap:5px;font-size:13px;color:#555;line-height:1.55">
+          <ul style="margin:0;padding:0 0 0 20px;display:flex;flex-direction:column;gap:5px;font-size:13px;color:#5C636A;line-height:1.55">
             <sc-for list="{{ modal.lines }}" as="l" hint-placeholder-count="2"><li>{{ l }}</li></sc-for>
           </ul>
         </div>
         <div style="display:flex;justify-content:flex-end;gap:10px;padding:16px 22px 20px">
-          <button onClick="{{ closeModal }}" style="min-height:42px;padding:0 18px;border-radius:4px;border:1px solid #CFCFCF;background:#fff;color:#333;cursor:pointer;font-size:14px">ยกเลิก</button>
+          <button onClick="{{ closeModal }}" style="min-height:42px;padding:0 18px;border-radius:4px;border:1px solid #D1C4B6;background:#fff;color:#212529;cursor:pointer;font-size:14px">ยกเลิก</button>
           <button onClick="{{ modalConfirm }}" style="min-height:42px;padding:0 18px;border-radius:4px;border:none;font-weight:600;cursor:pointer;font-size:14px;background:{{ modal.btnBg }};color:{{ modal.btnC }}">{{ modal.confirm }}</button>
         </div>
       </div>
     </div>
   </sc-if>
   <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
-    <div role="status" style="position:fixed;right:24px;bottom:24px;z-index:60;background:#333;color:#fff;border-radius:4px;padding:12px 16px;font-size:14px;display:flex;align-items:center;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,.25)"><span style="color:#5EEAD4;font-weight:700"><span class="ico" style="--ico:url(./assets/icons/check.svg)"></span></span>{{ toast }}</div>
+    <div role="status" style="position:fixed;right:24px;bottom:24px;z-index:60;background:#212529;color:#fff;border-radius:4px;padding:12px 16px;font-size:14px;display:flex;align-items:center;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,.25)"><span style="color:#E87722;font-weight:700"><span class="ico" style="--ico:url(./assets/icons/check.svg)"></span></span>{{ toast }}</div>
   </sc-if>
 </div>
 </x-dc>
