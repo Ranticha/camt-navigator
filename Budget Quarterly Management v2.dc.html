@@ -92,7 +92,7 @@ button,input,select,textarea{font-family:inherit}
             </label>
           </sc-if>
           <div style="flex:1"></div>
-          <span style="font-size:12px;color:#666">ข้อมูลเบิกจ่ายจาก Smart Office · นำเข้าล่าสุด {{ importAt }}</span>
+          <span style="font-size:12px;color:#666">{{ importNote }}</span>
         </div>
 
         <sc-if value="{{ banner.show }}" hint-placeholder-val="{{ false }}">
@@ -160,6 +160,7 @@ button,input,select,textarea{font-family:inherit}
               <span>{{ firstCol }}</span><span style="text-align:right">งบที่ได้รับจัดสรร</span><span>ตามแผน</span><span>ไม่ตามแผน</span><span>เบิกจ่าย / แผนยืนยัน</span><span style="text-align:center">ยังไม่ยืนยัน {{ cqName }}</span>
             </div>
             <sc-for list="{{ groupRows }}" as="g" hint-placeholder-count="8">
+              <sc-if value="{{ g.hdr }}" hint-placeholder-val="{{ false }}"><div style="padding:9px 18px;background:#F7F7F7;border-bottom:1px solid #EEE;font-size:12px;font-weight:700;color:#555">{{ g.hdrText }}</div></sc-if>
               <button onClick="{{ g.onClick }}" style="display:grid;grid-template-columns:minmax(180px,1.4fr) 130px 130px 130px minmax(150px,1fr) 96px;gap:12px;align-items:center;width:100%;min-height:60px;padding:8px 18px;border:none;border-bottom:1px solid #F1F1F1;background:#fff;cursor:pointer;text-align:left;color:#333;font-size:13px" style-hover="background:#FFFBF2">
                 <span style="display:flex;flex-direction:column;line-height:1.4;min-width:0"><span style="font-weight:600;font-size:14px">{{ g.name }}</span><span style="font-size:12px;color:#666">{{ g.sub }}</span></span>
                 <span style="text-align:right;font-variant-numeric:tabular-nums">{{ g.alloc }}</span>
@@ -303,6 +304,7 @@ button,input,select,textarea{font-family:inherit}
           <div style="display:flex;flex-direction:column;gap:2px"><h1 style="margin:0;font-family:Kanit,sans-serif;font-weight:400;font-size:28px;line-height:1.3">ยืนยันแผนการใช้งบ {{ cqName }}</h1><span style="font-size:13px;color:#666">{{ scopeName }} · ยืนยันหรือแก้ไขยอดของไตรมาสปัจจุบันเท่านั้น ไตรมาสอื่นถูกล็อก</span></div>
           <sc-if value="{{ cf.canBulk }}" hint-placeholder-val="{{ false }}"><button onClick="{{ cf.bulk }}" style="min-height:44px;padding:0 20px;border-radius:4px;border:none;background:#C2410C;color:#fff;font-weight:600;cursor:pointer;font-size:15px" style-hover="background:#0E7A66">ยืนยันทั้งหมด ({{ cf.bulkN }} โครงการ)</button></sc-if>
         </div>
+        <div style="padding:12px 16px;border-radius:4px;background:#FFF3E8;border-left:5px solid #C2410C;font-size:15px;font-weight:600;color:#5A2A08">{{ cf.taskText }}</div>
         <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px">
           <sc-for list="{{ qSteps }}" as="s" hint-placeholder-count="4">
             <div style="display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:4px;border:1px solid {{ s.border }};background:{{ s.bg }}">
@@ -451,7 +453,7 @@ button,input,select,textarea{font-family:inherit}
           <section style="background:#fff;border:1px solid #E1E1E1;border-radius:4px;overflow:hidden">
             <div style="display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid #EEE">
               <span style="width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none;color:{{ g.c }};background:{{ g.bg }}"><sc-if value="{{ g.ico }}"><span class="ico" style="--ico:{{ g.ico }}"></span></sc-if>{{ g.icon }}</span>
-              <span style="display:flex;flex-direction:column;flex:1"><span style="font-size:16px;font-weight:600">{{ g.title }}</span><span style="font-size:12px;color:#666">{{ g.sub }}</span></span>
+              <span style="display:flex;flex-direction:column;flex:1"><span style="font-size:16px;font-weight:600">{{ g.title }}</span><span style="font-size:12px;color:#666">{{ g.sub }}</span><span style="font-size:12px;color:#444">{{ g.rule }}</span></span>
               <span style="font-size:13px;font-weight:700;color:#555">{{ g.count }} โครงการ</span>
             </div>
             <sc-for list="{{ g.items }}" as="a" hint-placeholder-count="3">
@@ -704,7 +706,7 @@ class Component extends DCLogic {
     const grp=(xs)=>{const on=xs.filter(x=>{const m=met(x);const p=m.conf?m.act/m.conf*100:null;return p==null||(p>=80&&p<=105)}),off=xs.filter(x=>!on.includes(x));const a=sum(xs,x=>met(x).act),c=sum(xs,x=>met(x).conf),p=c?a/c*100:null,pn=xs.filter(x=>x.needs&&!x.confirmed).length;
       return{alloc:fmt(sum(xs,x=>x.it.approved)),onN:on.length,onAmt:fmt(sum(on,x=>met(x).conf)),offN:off.length,offAmt:fmt(sum(off,x=>met(x).conf)),offC:off.length?C.bad:'#999',offIco:off.length?IC('alert-triangle'):'',offIcon:off.length?'':'–',act:fmt(a),conf:fmt(c),pct:pctS(p),pctC:pctC(p),barW:prog(a,c),pend:isCur?pn:'–',pendBg:pn?C.warnBg:'#F2F2F2',pendC:pn?C.warn:'#888'}};
     const dashMode=S.dashMode||(S.role==='exec'?'type':'unit');
-    const groupRows=dashMode==='unit'?UNITS.map(u=>{const xs=XS.filter(x=>x.it.unit.c===u.c);return{name:u.n,sub:TYPES[u.t]+' · '+xs.length+' โครงการ',...grp(xs),onClick:()=>this.go('dash',{unitView:u.c})}})
+    const groupRows=dashMode==='unit'?UNITS.map((u,ui)=>{const xs=XS.filter(x=>x.it.unit.c===u.c);return{hdr:ui===0||UNITS[ui-1].t!==u.t,hdrText:TYPES[u.t]+' · '+UNITS.filter(v=>v.t===u.t).length+' หน่วยงาน',name:u.n,sub:xs.length+' โครงการ',...grp(xs),onClick:()=>this.go('dash',{unitView:u.c})}})
       :Object.keys(TYPES).map(t=>{const xs=XS.filter(x=>x.it.unit.t===t);return{name:TYPES[t],sub:UNITS.filter(u=>u.t===t).length+' หน่วยงาน · '+xs.length+' โครงการ',...grp(xs),onClick:()=>this.setState({dashMode:'unit'})}});
     const modeOpts=[['unit','ตามหน่วยงาน'],['type','ตามประเภทหน่วยงาน']].map(([m,l])=>({label:l,bg:dashMode===m?'#52525B':'#fff',color:dashMode===m?'#fff':'#333',onClick:()=>this.setState({dashMode:m})}));
     const projRows=SX.map(x=>{const it=x.it;return{name:it.name,st:x.st,approved:fmt(it.approved),open:open(it),
@@ -730,14 +732,14 @@ class Component extends DCLogic {
       else{stx='ไม่ได้ยืนยัน';stC=C.bad;stSub='ระบบใช้แผนเดิม';}
       if(err){btnDisabled=true;btnBg='#BBB';btnBorder='#BBB'}
       if(!canAct){hasBtn=false}
-      return{name:it.name,open:open(it),note:it.plan[cqi]?'งบจัดสรร '+fmt(it.approved)+' · ใช้แล้ว '+fmt(x.actTD):'ไม่มีแผนใน '+QN[cqi]+' · มียอดคงเหลือจาก '+QN[cqi-1],noteC:'#666',
+      return{name:it.name,open:open(it),note:(it.plan[cqi]?'งบจัดสรร '+fmt(it.approved)+' · ใช้แล้ว '+fmt(x.actTD):'ไม่มีแผนใน '+QN[cqi]+' · มียอดคงเหลือจาก '+QN[cqi-1])+(it.plan[cqi]&&val!==it.plan[cqi]?' · ส่วนต่าง '+(val>it.plan[cqi]?'+':'')+fmt(val-it.plan[cqi])+' ปรับกับงบคงเหลือของปี (แผนไตรมาสถัดไปไม่เปลี่ยน)':''),noteC:'#666',
         plan:fmt(it.plan[cqi]),left:cqi>0?fmt(x.leftover):'—',canCarry:editable&&canAct&&x.leftover>0,carry:()=>this.setState(s=>({edits:{...s.edits,[it.id]:fmt(it.plan[cqi]+x.leftover)}})),
         editable:editable&&canAct,locked:locked||!canAct,val:editable&&canAct?raw:fmt(c?c.amt:it.plan[cqi]),onEdit:e=>{const v=e.target.value;this.setState(s=>({edits:{...s.edits,[it.id]:v}}))},inputBorder:err?C.bad:Math.abs(chg)>=0.05?'#F58220':'#CFCFCF',
         chg:Math.abs(chg)<0.05?'ไม่เปลี่ยน':(chg>0?'+':'')+chg.toFixed(1)+'%',chgC:Math.abs(chg)<0.05?'#777':C.warn,chgBg:Math.abs(chg)<0.05?'#F2F2F2':C.warnBg,
         st:stx,stIco,stC,stSub,hasBtn,btn,btnClick,btnBg,btnC,btnBorder,btnDisabled,hasErr:!!err,err,rowBg:u?'#FFF8F2':'#fff',_x:x,_val:val,_bulk:editable&&!err&&!c}}):[];
     const bulkRows=cfRows.filter(r=>r._bulk);
     const cfDone=SX.filter(x=>x.needs&&x.confirmed).length,cfTotal=SX.filter(x=>x.needs).length;
-    const cf={rows:cfRows,empty:!cfRows.length,done:cfDone,total:cfTotal,canBulk:canAct&&winOpen&&bulkRows.length>1,bulkN:bulkRows.length,bulk:()=>this.askConfirm(bulkRows.map(r=>r._x),Object.fromEntries(bulkRows.map(r=>[r._x.it.id,r._val]))),
+    const cf={taskText:!winOpen?'ช่วงยืนยันแผน '+QN[cqi]+' ปิดแล้ว · รายการที่ไม่ได้ยืนยันจะใช้แผนเดิม':cfTotal-cfDone?'ขั้นตอนถัดไป: ยืนยันยอด '+QN[cqi]+' ให้ครบ '+(cfTotal-cfDone)+' โครงการ ก่อนวันที่ '+dS(winEnd):'ยืนยันครบทุกโครงการแล้ว ไม่ต้องดำเนินการเพิ่ม',rows:cfRows,empty:!cfRows.length,done:cfDone,total:cfTotal,canBulk:canAct&&winOpen&&bulkRows.length>0,bulkN:bulkRows.length,bulk:()=>this.askConfirm(bulkRows.map(r=>r._x),Object.fromEntries(bulkRows.map(r=>[r._x.it.id,r._val]))),
       winBorder:winOpen?'#A9DFBF':'#F5B7B1',winBg:winOpen?'#EAF7EF':'#FDEDEC',winIcon:winOpen?IC('unlock'):IC('lock'),winTitle:winOpen?'เปิดให้ยืนยันแผน '+QN[cqi]+' ถึง '+dT(winEnd):'ช่วงยืนยันแผน '+QN[cqi]+' ปิดแล้ว',
       winSub:winOpen?'งานแผนเป็นผู้กำหนดช่วงเวลา · แก้ไขได้เฉพาะ '+QN[cqi]+' · หลังยืนยันจะถูกล็อก':'รายการที่ไม่ได้ยืนยันใช้แผนเดิม · หากต้องการแก้ไขให้ติดต่องานแผนเพื่อขอปลดล็อก'};
     const qSteps=[0,1,2,3].map(q=>{if(q<cqi)return{name:QN[q],range:QR[q],lblIco:IC('lock'),label:'รายงานแล้ว · แก้ไขไม่ได้',c:'#666',icon:'',ico:IC('check'),iconBg:'#E5E5E5',iconC:'#666',border:'#E1E1E1',bg:'#F7F7F7'};
@@ -752,9 +754,9 @@ class Component extends DCLogic {
     const wn={label:winOpen?'เปิดอยู่':'ปิดแล้ว',c:winOpen?C.ok:C.bad,bg:winOpen?C.okBg:C.badBg,accent:winOpen?'#C2410C':'#E74C3C',
       period:winOpen?'เปิด '+dS(qDate(fy,cqi,1))+' – ปิดอัตโนมัติ '+dT(winEnd||now):'ปิดช่วงยืนยันแล้ว · รายการที่ไม่ยืนยันใช้แผนเดิม',
       btn:winOpen?'ปิดช่วงยืนยัน':'เปิดช่วงยืนยันอีกครั้ง',btnBg:winOpen?'#E74C3C':'#C2410C',btnC:'#fff',
-      toggle:()=>this.setState({modal:{title:winOpen?'ปิดช่วงยืนยันแผน '+QN[cqi]+'?':'เปิดช่วงยืนยันแผน '+QN[cqi]+'?',lead:winOpen?'หน่วยงานจะยืนยันหรือแก้ไขยอด '+QN[cqi]+' ไม่ได้อีก จนกว่าจะเปิดอีกครั้ง':'หน่วยงานจะยืนยันหรือแก้ไขยอด '+QN[cqi]+' ได้ถึง '+dS(winEnd),
+      toggle:()=>this.setState({msgText:'',modal:{title:winOpen?'ปิดช่วงยืนยันแผน '+QN[cqi]+'?':'เปิดช่วงยืนยันแผน '+QN[cqi]+'?',lead:winOpen?'หน่วยงานจะยืนยันหรือแก้ไขยอด '+QN[cqi]+' ไม่ได้อีก จนกว่าจะเปิดอีกครั้ง':'หน่วยงานจะยืนยันหรือแก้ไขยอด '+QN[cqi]+' ได้ถึง '+dS(winEnd),
         lines:winOpen?[(needAll.length-nDone.length)+' โครงการที่ยังไม่ยืนยันจะใช้แผนเดิม และบันทึกว่า “ไม่ได้ยืนยัน”','รายการที่ยืนยันแล้วไม่เปลี่ยนแปลง','ยังปลดล็อกรายการเฉพาะได้ตามคำขอ']:['รายการที่ยืนยันแล้วยังคงล็อกอยู่','ระบบจะแจ้งเตือนหน่วยงานในหน้าแรก'],
-        confirm:winOpen?'ปิดช่วงยืนยัน':'เปิดช่วงยืนยัน',danger:winOpen,onConfirm:()=>{this.setState(s=>({modal:null,winOpen:{...s.winOpen,[cq]:!winOpen}}));this.showToast(winOpen?'ปิดช่วงยืนยันแผน '+QN[cqi]+' แล้ว':'เปิดช่วงยืนยันแผน '+QN[cqi]+' แล้ว')}}}),
+        text:true,textLabel:'เหตุผลที่ต้องเปิดหรือปิดช่วงนี้ (จำเป็น)',confirm:winOpen?'ปิดช่วงยืนยัน':'เปิดช่วงยืนยัน',danger:winOpen,onConfirm:()=>{if(!this.state.msgText.trim()){this.showToast('กรุณาระบุเหตุผลก่อนดำเนินการ');return}this.setState(s=>({modal:null,winOpen:{...s.winOpen,[cq]:!winOpen}}));this.showToast(winOpen?'ปิดช่วงยืนยันแผน '+QN[cqi]+' แล้ว':'เปิดช่วงยืนยันแผน '+QN[cqi]+' แล้ว')}}}),
       remindAll:()=>this.setState({modal:{title:'แจ้งเตือนหน่วยงานที่ยังไม่ยืนยัน',lead:'ส่งข้อความในระบบถึง '+wnUnits.filter(u=>u.pending).length+' หน่วยงาน',lines:['ข้อความแสดงในหน้าแรกและหน้าการแจ้งเตือนของหน่วยงาน','ไม่ส่งทางอีเมล'],confirm:'ส่งข้อความ',onConfirm:()=>{const at=new Date(now);this.setState(s=>({modal:null,notices:[...s.notices,...UNITS.filter(u=>needAll.some(x=>x.it.unit.c===u.c&&!x.confirmed)).map((u,i)=>({id:'nb'+Date.now()+i,unit:u.c,itemId:null,at,from:R.name,msg:'กรุณายืนยันแผน '+QN[cqi]+' ภายใน '+dS(winEnd)}))]}));this.showToast('ส่งข้อความแจ้งเตือนแล้ว')}}}),
       stats:[{label:'ต้องยืนยัน',v:needAll.length,c:'#333'},{label:'ยืนยันแล้ว',v:nDone.length,c:C.ok},{label:'ยังไม่ยืนยัน',v:needAll.length-nDone.length,c:C.warn},{label:'เปลี่ยนยอดจากแผนเดิม',v:nChg.length,c:C.info}],units:wnUnits};
     const reqs=S.requests.filter(q=>q.status==='pending').map(q=>{const it=items[q.itemId],c=curOf(it);return{name:it.name,unit:it.unit.n,at:dT(q.at),amt:c?fmt(c.amt)+' บาท':'—',reason:q.reason,open:open(it),approve:()=>this.askUnlockApprove(it,q.id),reject:()=>{this.setState(s=>({requests:s.requests.map(r=>r.id===q.id?{...r,status:'rejected'}:r)}));this.addLog(it.id,{at:new Date(now),who:R.name,txt:'ไม่อนุมัติคำขอปลดล็อก '+QN[cqi],c:'#E74C3C'});this.showToast('ไม่อนุมัติคำขอแล้ว')}}});
@@ -777,12 +779,14 @@ class Component extends DCLogic {
       if(x.actTD>it.approved)aList.push({g:'over',x,desc:'เบิกจ่าย '+fmt(x.actTD)+' เกินงบจัดสรร '+fmt(it.approved)});
       else if(done>0&&e[done-1]&&it.act[done-1]>e[done-1]*1.05)aList.push({g:'over',x,desc:QN[done-1]+': ยืนยัน '+fmt(e[done-1])+' · เบิกจ่ายจริง '+fmt(it.act[done-1])+' (เกิน '+fmt(it.act[done-1]-e[done-1])+')'});
       if(!it.closed&&x.actTD<=it.approved&&x.actTD/it.approved>=0.9)aList.push({g:'near',x,desc:'ใช้ไปแล้ว '+pctS(x.actTD/it.approved*100)+' · คงเหลือ '+fmt(x.rem)});
+      if(done>0&&e[done-1]>0&&it.act[done-1]>0&&it.act[done-1]<e[done-1]*0.5)aList.push({g:'under',x,desc:QN[done-1]+': ยืนยัน '+fmt(e[done-1])+' · เบิกจ่ายจริง '+fmt(it.act[done-1])+' (ขาดอีก '+fmt(e[done-1]-it.act[done-1])+')'});
       let timing=false;for(let q=0;q<done-1;q++){if(e[q]>0&&it.act[q]===0&&it.act[q+1]>e[q+1]*1.3){timing=true;aList.push({g:'timing',x,desc:'วางแผน '+QN[q]+' '+fmt(e[q])+' แต่เบิกจ่ายจริงใน '+QN[q+1]+' '+fmt(it.act[q+1])});break}}
       if(!timing){const zq=[];for(let q=0;q<done;q++)if(e[q]>0&&it.act[q]===0)zq.push(QN[q]);if(zq.length)aList.push({g:'zero',x,desc:'งบ '+fmt(it.approved)+' · ไม่มีการเบิกจ่ายใน '+zq.join(' และ ')})}});
-    const GDEF={zero:{title:'ไม่มีการเบิกจ่ายในไตรมาสที่วางแผนไว้',sub:'มีแผนใช้เงินแต่ยังไม่เบิกจ่าย ควรติดตามกับผู้ขอ',icon:'0',c:C.bad,bg:C.badBg},timing:{title:'เบิกจ่ายไม่ตรงช่วงเวลาที่วางแผน',sub:'วางแผนไว้ไตรมาสหนึ่ง แต่ใช้จริงในไตรมาสถัดไป',icon:'≠',c:C.warn,bg:C.warnBg},over:{title:'เบิกจ่ายเกินแผนหรือเกินงบ',sub:'ยอดใช้จริงสูงกว่าแผนที่ยืนยัน · วิธีจัดการยังรอสรุป',icon:'',ico:IC('arrow-up'),c:C.bad,bg:C.badBg},near:{title:'งบใกล้หมด',sub:'ใช้ไปแล้วตั้งแต่ 90% ของงบจัดสรร',icon:'',ico:IC('alert-triangle'),c:C.warn,bg:C.warnBg}};
+    const GDEF={zero:{title:'ไม่มีการเบิกจ่ายในไตรมาสที่วางแผนไว้',sub:'มีแผนใช้เงินแต่ยังไม่เบิกจ่าย ควรติดตามกับผู้ขอ',icon:'0',c:C.bad,bg:C.badBg},timing:{title:'เบิกจ่ายไม่ตรงช่วงเวลาที่วางแผน',sub:'วางแผนไว้ไตรมาสหนึ่ง แต่ใช้จริงในไตรมาสถัดไป',icon:'≠',c:C.warn,bg:C.warnBg},over:{title:'เบิกจ่ายเกินแผนหรือเกินงบ',sub:'ยอดใช้จริงสูงกว่าแผนที่ยืนยัน · วิธีจัดการยังรอสรุป',icon:'',ico:IC('arrow-up'),c:C.bad,bg:C.badBg},near:{title:'งบใกล้หมด',sub:'ใช้ไปแล้วตั้งแต่ 90% ของงบจัดสรร',icon:'',ico:IC('alert-triangle'),c:C.warn,bg:C.warnBg},under:{title:'เบิกจ่ายต่ำกว่าแผนมาก',sub:'เบิกจ่ายไปบ้างแล้ว แต่ต่ำกว่าครึ่งหนึ่งของแผนที่ยืนยัน',icon:'↓',c:C.info,bg:C.infoBg}};
+    const RULE={zero:'เกณฑ์: ไตรมาสที่ผ่านมาแล้วมีแผนเบิกจ่าย แต่ยอดเบิกจ่ายจริงเป็น 0 บาท · ข้อมูลจาก Smart Office',timing:'เกณฑ์: ไตรมาสที่วางแผนเบิกจ่ายเป็น 0 บาท และไตรมาสถัดไปเบิกจ่ายเกิน 130% ของแผนที่ยืนยัน',over:'เกณฑ์: ใช้จริงเกินงบจัดสรร หรือเบิกจ่ายในไตรมาสที่ผ่านมาเกินแผนที่ยืนยันมากกว่า 5%',near:'เกณฑ์: ใช้ไปแล้ว 90% ขึ้นไปของงบจัดสรร และโครงการยังไม่ปิด',under:'เกณฑ์: ไตรมาสที่ผ่านมาเบิกจ่ายต่ำกว่า 50% ของแผนที่ยืนยัน (แต่ไม่ใช่ 0 บาท)'};
     const alertKey=a=>a.g+a.x.it.id;
     const al={title:isAdmin?'การแจ้งเตือนและการติดตาม':'ข้อความและการแจ้งเตือน',
-      groups:Object.keys(GDEF).map(g=>{const its=aList.filter(a=>a.g===g).map(a=>{const f=S.followed[alertKey(a)];return{name:a.x.it.name,unit:a.x.it.unit.n,desc:a.desc,open:open(a.x.it),followed:!!f,followedAt:f?dS(f):'',canFollow:isAdmin,follow:()=>this.openMsg(a.x.it.unit,a.x.it,(g==='zero'?'โครงการนี้'+a.desc.split('·')[1]+' กรุณาแจ้งแผนการใช้เงิน':'กรุณาตรวจสอบ: '+a.desc),alertKey(a))}});return{...GDEF[g],items:its,count:its.length,empty:!its.length}})};
+      groups:Object.keys(GDEF).map(g=>{const its=aList.filter(a=>a.g===g).map(a=>{const f=S.followed[alertKey(a)];return{name:a.x.it.name,unit:a.x.it.unit.n,desc:a.desc,open:open(a.x.it),followed:!!f,followedAt:f?dS(f):'',canFollow:isAdmin,follow:()=>this.openMsg(a.x.it.unit,a.x.it,(g==='zero'?'โครงการนี้'+a.desc.split('·')[1]+' กรุณาแจ้งแผนการใช้เงิน':'กรุณาตรวจสอบ: '+a.desc),alertKey(a))}});return{...GDEF[g],rule:RULE[g],items:its,count:its.length,empty:!its.length}})};
     const myNotices=S.notices.filter(n=>isAdmin?true:scopeCode&&n.unit===scopeCode).slice().reverse();
     al.hasNotices=!!myNotices.length&&(isUnitRole||isAdmin);
     al.noticeTitle=isAdmin?'ข้อความที่ส่งถึงหน่วยงาน':'ข้อความจากงานแผน';
@@ -849,7 +853,7 @@ class Component extends DCLogic {
       dashSub:scopeU?TYPES[scopeU.t]+' · ปีงบประมาณ '+fy+(S.role==='head'?' · มุมมองหัวหน้าหน่วยงาน (อ่านอย่างเดียว)':''):'วิทยาลัยศิลปะ สื่อ และเทคโนโลยี · '+UNITS.length+' หน่วยงาน · ข้อมูลเรียลไทม์',
       askImport:()=>this.setState({modal:{title:'นำเข้าข้อมูลเบิกจ่ายจาก Smart Office',lead:'อัปโหลดไฟล์ Excel ที่ส่งออกจาก Smart Office (รายงานแยกตามประเภทโครงการ) ระบบจะจับคู่ด้วยรหัสโครงการ',lines:['ใช้ชั่วคราวจนกว่าจะเชื่อมต่อ API ได้ (รอยืนยันกับผู้พัฒนา Smart Office)','รวมการโอนงบระหว่างโครงการ (โอนเข้า / โอนออก)','ข้อมูลไตรมาสที่รายงานแล้วจะไม่ถูกเขียนทับ'],confirm:'เลือกไฟล์ Excel',onConfirm:()=>{this.setState({modal:null});this.showToast('นำเข้าข้อมูลสำเร็จ · จับคู่ได้ '+items.length+' โครงการ')}}}),
       yearVal:String(fy),onYear:e=>this.setState({year:+e.target.value,reportQ:undefined}),qfVal:String(S.qf),onQf:e=>this.setState({qf:e.target.value}),
-      canPickUnit:!!R.all,unitList:UNITS,unitVal:S.unitView||'',onUnit:e=>this.go('dash',{unitView:e.target.value||null}),importAt:dT(new Date(baseNow.getTime()-864e5*1-3600e3*0.5)),
+      canPickUnit:!!R.all,unitList:UNITS,unitVal:S.unitView||'',onUnit:e=>this.go('dash',{unitView:e.target.value||null}),importAt:dT(new Date(baseNow.getTime()-864e5*1-3600e3*0.5)),importNote:(isAdmin?'ข้อมูลเบิกจ่ายจาก Smart Office · นำเข้าล่าสุด ':'ข้อมูลเบิกจ่ายจาก Smart Office · งานแผนเป็นผู้นำเข้า · อัปเดตล่าสุด ')+dT(new Date(baseNow.getTime()-864e5*1-3600e3*0.5)),
       banner,kpis,scopeAll:!scopeCode,scopeOne:!!scopeCode,st,riskSub:lowN+' จาก '+riskPool.length+' โครงการเบิกจ่ายต่ำกว่า 50% ของแผนที่ยืนยัน ('+qLabel+')',risk,riskEmpty:!risk.length,
       goWindowOrConfirm:()=>this.go(isAdmin?'window':S.role==='unit'?'confirm':'dash'),tableTitle:dashMode==='unit'?'โครงการตามแผน / ไม่ตามแผน รายหน่วยงาน':'ภาพรวมตามประเภทหน่วยงาน',firstCol:dashMode==='unit'?'หน่วยงาน':'ประเภทหน่วยงาน',modeOpts,groupRows,projRows,projRowsN:projRows.length,
       d,showCode:S.showCode,toggleCode:()=>this.setState(s=>({showCode:!s.showCode})),goBack:()=>this.go(S.prev||'dash'),
@@ -868,7 +872,7 @@ class Component extends DCLogic {
       lines:[ch.length?'เปลี่ยนจากแผนเดิม '+ch.length+' โครงการ ระบบจะเก็บทั้งแผนเดิม (ชุด 1) และแผนที่ยืนยัน (ชุด 2)':'ใช้ยอดตามแผนเดิมทั้งหมด','หลังยืนยันจะถูกล็อก หากต้องแก้ไขต้องขอปลดล็อกจากงานแผน','บันทึกวันและเวลาที่ยืนยัน'],confirm:'ยืนยันแผน',
       onConfirm:()=>{const at=this.nowD();this.setState(s=>{const cc={...s.curConf},ed={...s.edits},un={...s.unlocks};xs.forEach(x=>{cc[x.it.id]={amt:vals[x.it.id],at};delete ed[x.it.id];delete un[x.it.id]});return{modal:null,curConf:cc,edits:ed,unlocks:un}});
         xs.forEach(x=>this.addLog(x.it.id,{at,who:'เฮง',txt:'ยืนยันแผน '+QN[cqi]+' '+fmt(vals[x.it.id])+' บาท'+(vals[x.it.id]!==x.it.plan[cqi]?' (แผนเดิม '+fmt(x.it.plan[cqi])+')':''),c:'#1E8E5A',doc:!!this.state.unlocks[x.it.id]}));this.showToast('ยืนยันแผนแล้ว '+xs.length+' โครงการ · '+dT(at))}}})}
-  askUnlock(it){this.setState({msgText:'',modal:{title:'ขอปลดล็อกเพื่อแก้ไข',lead:it.name,text:true,textLabel:'เหตุผลที่ต้องการแก้ไข',lines:['คำขอจะส่งถึงงานแผน (น้ำมนต์ ผกามาศ)','งานแผนจะปลดล็อกให้ชั่วคราว เช่น 2 วัน'],confirm:'ส่งคำขอ',
+  askUnlock(it){this.setState({msgText:'',modal:{title:'ขอปลดล็อกเพื่อแก้ไข',lead:it.name,text:true,textLabel:'เหตุผลที่ต้องการแก้ไข',lines:['หน่วยงานส่งคำขอถึงงานแผน (น้ำมนต์ ผกามาศ) จากนั้นงานแผนอนุมัติ (ตัวอย่าง: ภายใน 1 วันทำการ) แล้วจึงปลดล็อกชั่วคราว (ตัวอย่าง: 1–3 วัน)','งานแผนจะเห็นคำขอในเมนู ช่วงยืนยันแผน พร้อมตัวเลขแจ้งเตือนสีแดง'],confirm:'ส่งคำขอ',
     onConfirm:()=>{const at=this.nowD();this.setState(s=>({modal:null,requests:[...s.requests,{id:'rq'+Date.now(),itemId:it.id,at,reason:s.msgText||'ขอแก้ไขยอด',status:'pending'}]}));this.showToast('ส่งคำขอปลดล็อกแล้ว')}}})}
   askUnlockApprove(it,reqId){this.setState({modalOpt:2,modal:{title:'ปลดล็อกชั่วคราว',lead:it.name+' · '+it.unit.n,opts:[{label:'1 วัน',v:1},{label:'2 วัน',v:2},{label:'3 วัน',v:3}],lines:['หน่วยงานแก้ไขยอดไตรมาสปัจจุบันได้ภายในเวลาที่กำหนด','ล็อกอัตโนมัติเมื่อหมดเวลาหรือเมื่อยืนยันใหม่','การเปลี่ยนแปลงถูกบันทึกในประวัติ'],confirm:'ปลดล็อก',
     onConfirm:()=>{const at=this.nowD(),days=this.state.modalOpt,exp=at.getTime()+days*864e5;this.setState(s=>({modal:null,unlocks:{...s.unlocks,[it.id]:exp},requests:s.requests.map(r=>r.id===reqId?{...r,status:'approved'}:r)}));this.addLog(it.id,{at,who:ROLES[this.state.role].name,txt:'ปลดล็อกชั่วคราว '+days+' วัน (ถึง '+dT(new Date(exp))+')',c:'#F58220'});this.showToast('ปลดล็อก '+days+' วันแล้ว')}}})}
