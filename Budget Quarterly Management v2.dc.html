@@ -39,16 +39,6 @@ button,input,select,textarea{font-family:inherit}
       </sc-for>
     </nav>
     <div style="flex:1;min-height:20px"></div>
-    <div style="margin:12px;border:1px dashed #D1C4B6;border-radius:6px;padding:12px;display:{{ sbShow }};flex-direction:column;gap:6px;background:#F7F3EC">
-      <span style="font-size:11px;font-weight:700;color:#B8530A;letter-spacing:.04em">ต้นแบบ · สลับบทบาทผู้ใช้</span>
-      <sc-for list="{{ roleOpts }}" as="o" hint-placeholder-count="5">
-        <button onClick="{{ o.onClick }}" style="display:flex;flex-direction:column;align-items:flex-start;min-height:44px;padding:5px 10px;border-radius:4px;cursor:pointer;text-align:left;border:1px solid {{ o.border }};background:{{ o.bg }};color:#212529">
-          <span style="font-size:13px;font-weight:600">{{ o.label }}</span>
-          <span style="font-size:11px;color:#5C636A">{{ o.sub }}</span>
-        </button>
-      </sc-for>
-      <span style="font-size:11px;color:#5C636A;border-top:1px solid #E8DFD5;padding-top:6px;margin-top:2px">ป้าย <b style="color:#6C3FB5">[P]</b> = ข้อเสนอของทีม ยังไม่ได้รับการยืนยันจากลูกค้า</span>
-    </div>
   </aside>
 
   <div style="display:flex;flex-direction:column;min-width:0">
@@ -58,8 +48,25 @@ button,input,select,textarea{font-family:inherit}
       <div style="flex:1"></div>
       <span style="display:flex;align-items:center;gap:8px;font-size:12px;color:#212529;background:rgba(255,255,255,.55);border-radius:4px;padding:4px 10px">วันที่จำลอง <b>{{ nowLabel }}</b> · ปีงบ {{ fyLabel }} · <b>{{ cqLabel }}</b></span>
       <button onClick="{{ goAlerts }}" aria-label="การแจ้งเตือน" style="position:relative;width:40px;height:40px;border-radius:50%;border:none;background:rgba(255,255,255,.55);cursor:pointer;font-size:17px;color:#212529"><span class="ico" style="--ico:url(./assets/icons/bell.svg)"></span><sc-if value="{{ hasBell }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:2px;right:0;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#B42318;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center">{{ bellCount }}</span></sc-if></button>
-      <span style="display:flex;flex-direction:column;align-items:flex-end;line-height:1.25"><span style="font-size:15px;color:#212529">{{ user.name }}</span><span style="font-size:11px;color:#5C636A">{{ user.title }}</span></span>
-      <span style="width:36px;height:36px;border-radius:50%;background:#fff;border:2px solid #E87722;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#B8530A">{{ user.init }}</span>
+      <div style="position:relative">
+        <button onClick="{{ toggleProfile }}" aria-label="สลับบทบาท" style="display:flex;align-items:center;gap:10px;border:none;background:none;cursor:pointer;padding:4px 6px;border-radius:6px;font-family:inherit;color:#212529">
+          <span style="display:flex;flex-direction:column;align-items:flex-end;line-height:1.25"><span style="font-size:15px;color:#212529">{{ user.name }}</span><span style="font-size:11px;color:#5C636A">{{ user.title }}</span></span>
+          <span style="width:36px;height:36px;border-radius:50%;background:#fff;border:2px solid #E87722;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#B8530A">{{ user.init }}</span>
+        </button>
+        <sc-if value="{{ profileOpen }}" hint-placeholder-val="{{ false }}">
+          <div onClick="{{ closeProfile }}" style="position:fixed;inset:0;z-index:30"></div>
+          <div style="position:absolute;right:0;top:calc(100% + 8px);width:300px;background:#fff;border:1px solid #E8DFD5;border-radius:8px;box-shadow:0 8px 24px rgba(62,39,35,.14);padding:10px;z-index:31;display:flex;flex-direction:column;gap:6px">
+            <span style="font-size:12px;font-weight:600;color:#5C636A;padding:2px 6px">สลับบทบาท (ต้นแบบ)</span>
+            <sc-for list="{{ roleOpts }}" as="o" hint-placeholder-count="5">
+              <button onClick="{{ o.onClick }}" style="display:flex;flex-direction:column;align-items:flex-start;min-height:44px;padding:6px 10px;border-radius:6px;cursor:pointer;text-align:left;border:1px solid {{ o.border }};background:{{ o.bg }};color:#212529">
+                <span style="font-size:13px;font-weight:600">{{ o.label }}</span>
+                <span style="font-size:11px;color:#5C636A">{{ o.sub }}</span>
+              </button>
+            </sc-for>
+            <span style="font-size:11px;color:#5C636A;border-top:1px solid #E8DFD5;padding-top:6px;margin-top:2px">ป้าย <b style="color:#6C3FB5">[P]</b> = ข้อเสนอของทีม ยังไม่ได้รับการยืนยันจากลูกค้า</span>
+          </div>
+        </sc-if>
+      </div>
     </header>
 
     <main style="padding:22px 28px 64px;display:flex;flex-direction:column;gap:18px">
@@ -1214,11 +1221,11 @@ class Component extends DCLogic {
         onAlerts:()=>{this.impCancel();this.go('alerts')}};
     }
     const nav=navDef.map(([k,l,ic,b])=>{const on=activeNav===k;return{label:l,ico:IC(ic),bar:on?'#E87722':'transparent',bg:on?'#FFF1E6':'transparent',color:on?'#B8530A':'#5C636A',iconColor:on?'#B8530A':'#5C636A',hasBadge:!!b,badge:b,onClick:()=>this.go(k,k==='dash'?{unitView:null}:{})}});
-    const roleOpts=Object.keys(ROLES).map(k=>({label:ROLES[k].label,sub:ROLES[k].sub,border:S.role===k?'#E87722':'#E8DFD5',bg:S.role===k?'#FFF1E6':'#fff',onClick:()=>this.setState({role:k,screen:'dash',unitView:null,dashMode:null,reportQ:undefined})}));
+    const roleOpts=Object.keys(ROLES).map(k=>({label:ROLES[k].label,sub:ROLES[k].sub,border:S.role===k?'#E87722':'#E8DFD5',bg:S.role===k?'#FFF1E6':'#fff',onClick:()=>this.setState({role:k,screen:'dash',unitView:null,dashMode:null,reportQ:undefined,profileOpen:false})}));
     const mo=S.modal;
     return{
       nav,roleOpts,user:R,nowLabel:dT(now),fyLabel:String(fy),cqLabel:isCur?QN[cqi]+' '+QR[cqi]:'ปิดปีแล้ว',cqName:isCur?QN[cqi]:'-',cqRange:isCur?QR[cqi]:'',prevQName:cqi>0&&cqi<4?QN[cqi-1]:'ไตรมาสก่อน',
-      goAlerts:()=>this.go('alerts'),sbGrid:(S.sbCollapsed?'64px':'240px')+' minmax(0,1fr)',sbShow:S.sbCollapsed?'none':'flex',sbJustify:S.sbCollapsed?'center':'flex-start',toggleSb:()=>this.setState(s=>({sbCollapsed:!s.sbCollapsed})),hasBell:bellCount>0,bellCount,
+      goAlerts:()=>this.go('alerts'),sbGrid:(S.sbCollapsed?'64px':'240px')+' minmax(0,1fr)',sbShow:S.sbCollapsed?'none':'flex',sbJustify:S.sbCollapsed?'center':'flex-start',toggleSb:()=>this.setState(s=>({sbCollapsed:!s.sbCollapsed})),profileOpen:!!S.profileOpen,toggleProfile:()=>this.setState(s=>({profileOpen:!s.profileOpen})),closeProfile:()=>this.setState({profileOpen:false}),hasBell:bellCount>0,bellCount,
       isDash:S.screen==='dash',isDetail:S.screen==='detail',isConfirm:S.screen==='confirm',isWindow:S.screen==='window',isReturn:S.screen==='return',isAlerts:S.screen==='alerts',isReport:S.screen==='report',
       isAdmin,isCurYear:isCur,notCurYear:!isCur,showBack:R.all&&!!S.unitView,backAll:()=>this.go('dash',{unitView:null}),scopeName:scopeU?scopeU.n:'ทุกหน่วยงาน',
       dashTitle:scopeU?scopeU.n:S.role==='exec'?'ภาพรวมงบประมาณวิทยาลัย':'ภาพรวมงบประมาณ ปีงบประมาณ '+fy,
