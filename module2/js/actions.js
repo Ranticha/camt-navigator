@@ -2,6 +2,7 @@
 (function (g) {
   const set = (fn) => Store.set(fn);
   const toast = (msg) => { set((s) => { s.ui.toast = msg; }); clearTimeout(g.__tt); g.__tt = setTimeout(() => set((s) => { s.ui.toast = ''; }), 2600); };
+  const decOf = (s, id) => { s.ui.dec = s.ui.dec || {}; if (!s.ui.dec[id]) { const q = s.projects.find((x) => x.id === id); s.ui.dec[id] = Object.assign({}, q && q.decDraft); } return s.ui.dec[id]; };
   const A = {
     help: () => toast('คู่มือการใช้งานจะเปิดในระบบจริง'),
     resetDemo: () => { Store.reset(); location.hash = '#/home'; toast('รีเซ็ตข้อมูลเดโมแล้ว'); },
@@ -97,15 +98,22 @@
     holdItem: (el) => { set((s) => { const q = s.projects.find((x) => x.id === el.dataset.id); q.status = 'hold'; q.approved = null; }); location.hash = '#/home'; toast('ชะลอคำขอแล้ว'); },
     approveItem: (el) => { set((s) => { const q = s.projects.find((x) => x.id === el.dataset.id); q.status = 'approved'; q.approved = q.req; }); location.hash = '#/approved/' + el.dataset.id; },
     confirmReduced: (el) => { set((s) => { const q = s.projects.find((x) => x.id === el.dataset.id); const d = Details.get(q); q.approved = d.lines.reduce((t, l, i) => t + Details.lineNew(l, (q.adj || [])[i]), 0); q.status = 'approved'; }); location.hash = '#/approved/' + el.dataset.id; },
-    decPick: (el) => set((s) => { s.ui.dec = s.ui.dec || {}; const d = s.ui.dec[el.dataset.id] || {}; d.choice = el.dataset.v; d.err = ''; s.ui.dec[el.dataset.id] = d; }),
-    decSet: (el) => set((s) => { const d = s.ui.dec[el.dataset.id]; d[el.dataset.k] = el.dataset.v; d.err = ''; }),
-    decTpl: (el, v) => set((s) => { const d = s.ui.dec[el.dataset.id]; d.tpl = v; if (v && !(d.reason || '').includes(v)) d.reason = ((d.reason || '').trim() ? d.reason.trim() + '\n' : '') + v; d.err = ''; }),
-    decMax: (el, v) => set((s) => { s.ui.dec[el.dataset.id].max = v; }),
-    decReason: (el, v) => set((s) => { const d = s.ui.dec[el.dataset.id]; d.reason = v; d.err = ''; }),
+    /* ร่างคำตอบ: ui.dec[id] คือฟอร์มที่กำลังกรอก, project.decDraft คือร่างที่กดบันทึกไว้ (คงอยู่หลังออกจากหน้า/รีเฟรช) */
+    decPick: (el) => set((s) => { const d = decOf(s, el.dataset.id); d.choice = el.dataset.v; d.err = ''; }),
+    decSet: (el) => set((s) => { const d = decOf(s, el.dataset.id); d[el.dataset.k] = el.dataset.v; d.err = ''; }),
+    decTpl: (el, v) => set((s) => { const d = decOf(s, el.dataset.id); d.tpl = v; if (v && !(d.reason || '').includes(v)) d.reason = ((d.reason || '').trim() ? d.reason.trim() + '\n' : '') + v; d.err = ''; }),
+    decMax: (el, v) => set((s) => { decOf(s, el.dataset.id).max = v; }),
+    decReason: (el, v) => set((s) => { const d = decOf(s, el.dataset.id); d.reason = v; d.err = ''; }),
+    decSaveDraft: (el) => {
+      const id = el.dataset.id; const p = Store.byId(id);
+      set((s) => { const d = decOf(s, id); const q = s.projects.find((x) => x.id === id); q.decDraft = { choice: d.choice, action: d.action, max: d.max, tpl: d.tpl, reason: d.reason, savedAt: new Date().toISOString() }; d.err = ''; });
+      toast('บันทึกร่างคำตอบของ ' + p.name + ' แล้ว (ยังไม่ได้ส่ง)');
+    },
+    decClearDraft: (el) => { const id = el.dataset.id; set((s) => { delete s.ui.dec[id]; delete s.projects.find((x) => x.id === id).decDraft; }); toast('ลบร่างแล้ว'); },
     decSubmit: (el) => {
       const id = el.dataset.id; const d = (Store.get().ui.dec || {})[id] || {}; const amt = +el.dataset.amt; const p = Store.byId(id);
       if (d.choice === 'accept') {
-        set((s) => { const q = s.projects.find((x) => x.id === id); q.status = 'approved'; q.approved = amt; q.unitResponse = 'accept'; delete s.ui.dec[id]; });
+        set((s) => { const q = s.projects.find((x) => x.id === id); q.status = 'approved'; q.approved = amt; q.unitResponse = 'accept'; delete s.ui.dec[id]; delete q.decDraft; });
         location.hash = '#/approved/' + id; return;
       }
       const reason = (d.reason || '').trim(); if (!reason) return set((s) => { s.ui.dec[id].err = 'กรุณาระบุเหตุผลความจำเป็น'; });
@@ -115,7 +123,7 @@
         if (action === 'hold') { q.status = 'hold'; q.approved = null; }
         else if (action === 'return') { q.status = 'returned'; q.approved = null; q.returnMsg = reason; }
         else { q.status = 'reduced'; if (isFinite(max) && max > 0) q.approved = Math.min(max, q.req); }
-        delete s.ui.dec[id]; });
+        delete s.ui.dec[id]; delete q.decDraft; });
       toast(`บันทึกคำตอบ "ไม่สามารถดำเนินการได้" ของ ${p.name} แล้ว — ส่งกลับคณะกรรมการพิจารณา`);
     },
     openAgain: (el) => set((s) => { s.ui.pop = null; s.ui.modal = { type: 'again', id: el.dataset.id, notes: [], msg: '', err: '' }; }),
@@ -128,7 +136,7 @@
         q.m1Targets = lines.map((l, i) => Details.lineNew(l, adj[i])); q.m1Notes = lines.map((l, i) => notes[i] || '');
         q.revHistory = (q.revHistory || []).concat(q.revision ? [q.revision] : []); delete q.revision;
         q.m1Round = (q.m1Round || 1) + 1; q.status = 'returned'; q.approved = null;
-        q.returnMsg = (m.msg || '').trim() || 'กรุณาแก้ไขตามโน้ตรายการด้านล่าง'; q.adj = []; s.ui.modal = null; if (s.ui.dec) delete s.ui.dec[id]; });
+        q.returnMsg = (m.msg || '').trim() || 'กรุณาแก้ไขตามโน้ตรายการด้านล่าง'; q.adj = []; s.ui.modal = null; if (s.ui.dec) delete s.ui.dec[id]; delete q.decDraft; });
       location.hash = '#/detail/' + id; toast(`ส่งกลับ M1 อีกรอบแล้ว (รอบที่ ${Store.byId(id).m1Round})`);
     },
     /* demo only: simulate the unit fixing a returned request — uses the target amounts we sent, else largest line −10% */
