@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { DepartmentSummary } from '../data/mockData';
+import { formatMoney } from '../utils/formatters';
 
 interface PlanEditModalProps {
   isOpen: boolean;
@@ -15,7 +16,7 @@ export const PlanEditModal = ({
   onSave,
 }: PlanEditModalProps) => {
   const [data, setData] = useState<DepartmentSummary[]>(departments);
-  const [note, setNote] = useState('ปรับเกลี่ยสัดส่วนตามผลการเบิกจ่ายจริง Q3');
+  const [note, setNote] = useState('ปรับเกลี่ยสัดส่วนตามผลการเบิกจ่ายจริงไตรมาส 3');
 
   if (!isOpen) return null;
 
@@ -54,9 +55,9 @@ export const PlanEditModal = ({
 
         <div className="p-6 overflow-y-auto space-y-4 text-xs">
           <div className="flex justify-between items-center p-3 bg-[#f1f4f9] rounded-xl font-bold">
-            <span className="text-[#564337]">ยอดจัดสรรรวม 6 ส่วนงาน:</span>
+            <span className="text-[#564337]">ยอดจัดสรรรวม 6 ส่วนงาน (บาท):</span>
             <span className="text-base text-[#181c20] tabular-nums">
-              ฿{totalAlloc.toLocaleString()} / ฿12,000,000
+              {formatMoney(totalAlloc)} / {formatMoney(12000000)}
             </span>
           </div>
 
@@ -71,7 +72,6 @@ export const PlanEditModal = ({
                   <div className="text-[11px] text-[#79564b]">{dept.head}</div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-[#564337]">฿</span>
                   <input
                     type="number"
                     step={50000}
@@ -81,6 +81,7 @@ export const PlanEditModal = ({
                     onFocus={(e) => e.target.select()}
                     className="w-36 px-2.5 py-1.5 rounded-lg border border-[#ddc1b2]/60 font-bold text-xs text-right outline-none focus:border-[#e87722]"
                   />
+                  <span className="text-[#564337] font-semibold">บาท</span>
                 </div>
               </div>
             ))}

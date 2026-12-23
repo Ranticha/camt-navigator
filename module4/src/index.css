@@ -1,10 +1,14 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: 'Sarabun', 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
 @layer base {
   html, body {
     margin: 0;
     padding: 0;
-    font-family: 'Plus Jakarta Sans', 'Prompt', 'Sarabun', system-ui, sans-serif;
+    font-family: 'Sarabun', 'Plus Jakarta Sans', system-ui, sans-serif;
     background-color: #f7f9ff;
     color: #181c20;
     max-width: 100%;
@@ -164,5 +168,116 @@
 
 [data-tooltip].tooltip-side:hover::before {
   transform: translateY(-50%) translateX(0);
+}
+
+/* Smooth Layer Enter Animations for Interactive Presentation Mode */
+@keyframes presentationLayerEnter {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-layer-enter {
+  animation: presentationLayerEnter 0.34s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes presentationSlideForward {
+  from {
+    opacity: 0;
+    transform: translateX(34px) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes presentationSlideBackward {
+  from {
+    opacity: 0;
+    transform: translateX(-34px) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+.animate-slide-forward {
+  animation: presentationSlideForward 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-slide-backward {
+  animation: presentationSlideBackward 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* View Transitions directional support & progressive scroll-reveal polish */
+::view-transition-group(presentation-stage) {
+  animation-duration: 0.35s;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes mwgSlideToLeft {
+  to { transform: translateX(-28px); opacity: 0; }
+}
+@keyframes mwgSlideFromRight {
+  from { transform: translateX(28px); opacity: 0; }
+}
+@keyframes mwgSlideToRight {
+  to { transform: translateX(28px); opacity: 0; }
+}
+@keyframes mwgSlideFromLeft {
+  from { transform: translateX(-28px); opacity: 0; }
+}
+
+html:active-view-transition-type(forward)::view-transition-old(presentation-stage) {
+  animation-name: mwgSlideToLeft;
+}
+html:active-view-transition-type(forward)::view-transition-new(presentation-stage) {
+  animation-name: mwgSlideFromRight;
+}
+html:active-view-transition-type(backward)::view-transition-old(presentation-stage) {
+  animation-name: mwgSlideToRight;
+}
+html:active-view-transition-type(backward)::view-transition-new(presentation-stage) {
+  animation-name: mwgSlideFromLeft;
+}
+
+@supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
+  @keyframes presScrollReveal {
+    from {
+      opacity: 0.35;
+      transform: translateY(18px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .pres-chapter-reveal {
+    animation: presScrollReveal linear both;
+    animation-timeline: view();
+    animation-range: entry 5% cover 26%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-layer-enter,
+  .animate-slide-forward,
+  .animate-slide-backward,
+  .pres-chapter-reveal {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  ::view-transition-group(presentation-stage) {
+    animation: none !important;
+  }
 }
 

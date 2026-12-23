@@ -1,8 +1,12 @@
 import { useState, useEffect, useMemo } from 'react';
-import { CommitmentItem, INITIAL_COMMITMENTS, ALL_SYNCED_PROJECTS } from '../data/mockData';
+import { CommitmentItem, INITIAL_COMMITMENTS, ALL_SYNCED_PROJECTS, ProjectItem, isProjectClosed, isProjectOverdue, deriveProjectEncumbered } from '../data/mockData';
+import { UserRole } from '../data/roleData';
+import { formatMoney } from '../utils/formatters';
 
 interface DisbursementScreenProps {
+  currentRole?: UserRole;
   searchQuery?: string;
+  projects?: ProjectItem[];
   commitments?: CommitmentItem[];
   pendingApproved?: boolean;
   onNotifyAlert: () => void;
@@ -28,7 +32,9 @@ const getVisiblePages = (current: number, total: number): (number | string)[] =>
 };
 
 export const DisbursementScreen = ({
+  currentRole = 'budget_officer',
   searchQuery = '',
+  projects: propProjects,
   commitments: propCommitments,
   pendingApproved = false,
   onNotifyAlert,
@@ -44,6 +50,12 @@ export const DisbursementScreen = ({
 
   const [localCommitments, setLocalCommitments] = useState<CommitmentItem[]>(INITIAL_COMMITMENTS);
   const commitments = propCommitments ?? localCommitments;
+
+  useEffect(() => {
+    if (currentRole === 'executive' && activeTab === 'tab-departments') {
+      setActiveTab('tab-overview');
+    }
+  }, [currentRole, activeTab]);
 
   useEffect(() => {
     if (pendingApproved && !propCommitments) {
@@ -62,43 +74,33 @@ export const DisbursementScreen = ({
     setCurrentPage(1);
   }, [departmentFilter, statusFilter, amountFilter]);
 
-  // Derive all 186 projects from the master Single Source of Truth
+  // Derive all 186 projects from the live Single Source of Truth
+  const sourceProjects = propProjects ?? ALL_SYNCED_PROJECTS;
   const projects = useMemo(() => {
-    return ALL_SYNCED_PROJECTS.map((p, idx) => {
+    return sourceProjects.map((p, idx) => {
       const deptCode = CATEGORY_TO_DEPT_CODE[p.category] || 'ACI';
-      const remaining = p.allocated - p.spent;
+      const remaining = Math.max(0, p.allocated - p.spent);
+      const po = deriveProjectEncumbered(p);
 
       let status: 'due' | 'overdue' | 'upcoming' = 'due';
-      let statusText = 'เบิกจ่ายครบตามแผน 100%';
-      let po = 0;
+      let statusText = 'เบิกจ่ายครบตามแผน 100.00%';
       let deadline: string | undefined;
       let issue: string | undefined;
 
       if (p.quarter === 'q4') {
         status = 'upcoming';
-        statusText = 'ยังไม่ถึงกำหนด (รอเปิดรอบ Q4)';
-        po = 0;
-      } else if (p.quarter === 'q1') {
+        statusText = 'ยังไม่ถึงกำหนด (รอเปิดรอบไตรมาส 4)';
+      } else if (isProjectClosed(p) || remaining <= 0) {
         status = 'due';
-        statusText = 'เบิกจ่ายครบตามแผน 100%';
-        po = 0;
+        statusText = 'เบิกจ่ายครบตามแผน 100.00%';
+      } else if (isProjectOverdue(p)) {
+        status = 'overdue';
+        statusText = `เลยกำหนด (${(idx % 12) + 5} วัน)`;
+        deadline = `${(idx % 18) + 2} มิ.ย. 2569`;
+        issue = idx % 2 === 0 ? 'รอตรวจรับงวดงาน' : 'ขาดเอกสารรายงานเบิกจ่าย';
       } else {
-        // Q2 and Q3 projects: Flag 7 projects as overdue with specific deadlines for governance tracking
-        if (idx === 1 || idx === 5 || idx === 11 || idx === 17 || idx === 23 || idx === 31 || idx === 45) {
-          status = 'overdue';
-          statusText = `เลยกำหนด (${(idx % 15) + 5} วัน)`;
-          deadline = `${(idx % 20) + 1} มิ.ย. 2569`;
-          issue = idx % 2 === 0 ? 'รอตรวจรับงวดงาน' : 'ขาดเอกสารรายงานเบิกจ่าย';
-          po = Math.round(remaining * 0.45);
-        } else if (p.spent >= p.allocated) {
-          status = 'due';
-          statusText = 'เบิกจ่ายครบตามแผน 100%';
-          po = 0;
-        } else {
-          status = idx % 2 === 0 ? 'due' : 'upcoming';
-          statusText = status === 'upcoming' ? 'ยังไม่ถึงกำหนด' : 'ครบกำหนดสัปดาห์นี้';
-          po = Math.round(remaining * 0.35);
-        }
+        status = idx % 2 === 0 ? 'due' : 'upcoming';
+        statusText = status === 'upcoming' ? 'อยู่ระหว่างดำเนินการ Q3' : 'ครบกำหนดเบิกจ่ายสัปดาห์นี้';
       }
 
       return {
@@ -114,7 +116,7 @@ export const DisbursementScreen = ({
         issue,
       };
     });
-  }, []);
+  }, [sourceProjects]);
 
   const filteredProjects = projects.filter(p => {
     let match = true;
@@ -190,7 +192,7 @@ export const DisbursementScreen = ({
                 </span>
                 <span className="px-2.5 py-0.5 rounded-full bg-[#b8f0c5] text-[#1d5031] text-[11px] font-bold flex items-center gap-1.5">
                   <span className="w-2 h-2 rounded-full bg-[#366847] animate-pulse"></span>
-                  Q3 On Track
+                  ไตรมาส 3 On Track
                 </span>
                 <span className="text-[11px] text-[#79564b]">รอบตรวจสอบประจำไตรมาส 3</span>
               </div>
@@ -198,11 +200,11 @@ export const DisbursementScreen = ({
                 ติดตามการเบิกจ่ายงบประมาณ ประจำปีงบประมาณ 2569
               </h1>
               <p className="text-sm text-[#564337] mt-1">
-                วิทยาลัยศิลปะ สื่อ และเทคโนโลยี มหาวิทยาลัยเชียงใหม่ • Fiscal Burn-Rate &amp; Risk Monitor
+                วิทยาลัยศิลปะ สื่อ และเทคโนโลยี มหาวิทยาลัยเชียงใหม่
               </p>
             </div>
             <div className="flex items-center gap-2">
-              {activeTab === 'tab-departments' && (
+              {currentRole !== 'executive' && activeTab === 'tab-departments' && (
                 <button
                   onClick={handleSendAlertClick}
                   disabled={alertSent}
@@ -221,21 +223,40 @@ export const DisbursementScreen = ({
               )}
 
               {activeTab === 'tab-commitments' && (
-                <button
-                  onClick={handleBulkApprove}
-                  disabled={pendingCount === 0}
-                  className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors shadow-sm ${pendingCount === 0
-                    ? 'bg-[#ebeef3] text-[#79564b] cursor-not-allowed'
-                    : 'bg-[#366847] text-white hover:bg-[#2b5338] cursor-pointer'
+                currentRole === 'executive' ? (
+                  <span
+                    className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 border ${
+                      pendingCount === 0
+                        ? 'bg-[#eef6f0] text-[#1d5031] border-[#366847]/30'
+                        : 'bg-[#fff3e6] text-[#994700] border-[#e87722]/30'
                     }`}
-                >
-                  <span className="material-symbols-outlined text-[18px]">
-                    {pendingCount === 0 ? 'verified' : 'fact_check'}
+                  >
+                    <span className="material-symbols-outlined text-[18px]">
+                      {pendingCount === 0 ? 'verified' : 'hourglass_top'}
+                    </span>
+                    <span>
+                      {pendingCount === 0
+                        ? 'เบิกจ่ายครบทุกรายการแล้ว'
+                        : `รอเจ้าหน้าที่การเงินอนุมัติ (${pendingCount} รายการ)`}
+                    </span>
                   </span>
-                  <span className="hidden sm:inline">
-                    {pendingCount === 0 ? 'ไม่มีรายการค้าง' : `อนุมัติเบิกจ่ายทั้งหมด (${pendingCount})`}
-                  </span>
-                </button>
+                ) : (
+                  <button
+                    onClick={handleBulkApprove}
+                    disabled={pendingCount === 0}
+                    className={`px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors shadow-sm ${pendingCount === 0
+                      ? 'bg-[#ebeef3] text-[#79564b] cursor-not-allowed'
+                      : 'bg-[#366847] text-white hover:bg-[#2b5338] cursor-pointer'
+                      }`}
+                  >
+                    <span className="material-symbols-outlined text-[18px]">
+                      {pendingCount === 0 ? 'verified' : 'fact_check'}
+                    </span>
+                    <span className="hidden sm:inline">
+                      {pendingCount === 0 ? 'ไม่มีรายการค้าง' : `อนุมัติเบิกจ่ายทั้งหมด (${pendingCount})`}
+                    </span>
+                  </button>
+                )
               )}
             </div>
           </div>
@@ -243,9 +264,11 @@ export const DisbursementScreen = ({
           {/* Navigation Tabs */}
           <div className="px-4 sm:px-6 bg-[#f1f4f9] border-b border-[#e5e8ee] flex flex-wrap items-center gap-1.5 sm:gap-2 py-2">
             {[
-              { id: 'tab-overview', label: 'ติดตามเบิกจ่าย 186 โครงการ (37 ส่วนงาน)', icon: 'query_stats' },
-              { id: 'tab-departments', label: 'รายการโครงการรอติดตามเบิกจ่าย', icon: 'account_tree' },
-              { id: 'tab-commitments', label: 'รายการ PO และใบสำคัญผูกพันงบ', icon: 'receipt_long', badge: pendingCount > 0 ? pendingCount.toString() : undefined },
+              { id: 'tab-overview', label: 'ภาพรวมเบิกจ่าย (186 โครงการ)', icon: 'query_stats' },
+              ...(currentRole !== 'executive'
+                ? [{ id: 'tab-departments', label: 'โครงการรอเบิกจ่าย', icon: 'account_tree' }]
+                : []),
+              { id: 'tab-commitments', label: 'รายการ PO & ผูกพันงบ', icon: 'receipt_long', badge: pendingCount > 0 ? pendingCount.toString() : undefined },
             ].map((t) => (
               <button
                 key={t.id}
@@ -280,37 +303,37 @@ export const DisbursementScreen = ({
             <div className="space-y-6">
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div className="bg-white p-4 rounded-xl border border-[#ddc1b2]/30 shadow-xs">
-                  <span className="text-xs text-[#79564b] font-bold">งบจัดสรรรวม</span>
-                  <div className="text-2xl font-black text-[#181c20] mt-2 tabular-nums">
-                    ฿12,000,000
+                  <span className="text-base sm:text-lg text-[#181c20] font-extrabold">งบจัดสรรรวม</span>
+                  <div className="text-xl font-black text-[#181c20] mt-2 tabular-nums">
+                    {formatMoney(12000000)}
                   </div>
-                  <div className="text-xs text-[#564337] mt-1">100% กรอบงบประจำปี</div>
+                  <div className="text-xs text-[#564337] mt-1">100.00% กรอบงบประจำปี</div>
                 </div>
 
                 <div className="bg-white p-4 rounded-xl border border-[#366847]/40 shadow-xs">
-                  <span className="text-xs text-[#366847] font-bold">ยอดเบิกจ่ายจริงสะสม</span>
-                  <div className="text-2xl font-black text-[#366847] mt-2 tabular-nums">
-                    ฿5,820,000
+                  <span className="text-base sm:text-lg text-[#366847] font-extrabold">ยอดเบิกจ่ายจริงสะสม</span>
+                  <div className="text-xl font-black text-[#366847] mt-2 tabular-nums">
+                    {formatMoney(5820000)}
                   </div>
                   <div className="text-xs text-[#366847] font-semibold mt-1">
-                    68.1% ของงบจัดสรร (บรรลุเป้าหมายตามแผนงาน)
+                    68.07% ของงบจัดสรรหน่วยงาน (บรรลุเป้าหมาย)
                   </div>
                 </div>
 
                 <div className="bg-white p-4 rounded-xl border-2 border-[#e87722] shadow-xs">
-                  <span className="text-xs text-[#e87722] font-bold">รอเบิกจ่ายผูกพัน (PO)</span>
-                  <div className="text-2xl font-black text-[#994700] mt-2 tabular-nums">
-                    ฿2,730,000
+                  <span className="text-base sm:text-lg text-[#e87722] font-extrabold">รอเบิกจ่ายผูกพัน (PO)</span>
+                  <div className="text-xl font-black text-[#994700] mt-2 tabular-nums">
+                    {formatMoney(2730000)}
                   </div>
                   <div className="text-xs text-[#564337] mt-1">22.75% อยู่ระหว่างส่งมอบ/ตรวจรับ</div>
                 </div>
 
                 <div className="bg-white p-4 rounded-xl border border-[#ddc1b2]/30 shadow-xs">
-                  <span className="text-xs text-[#79564b] font-bold">คงเหลือวางแผนเบิกจ่าย</span>
-                  <div className="text-2xl font-black text-[#181c20] mt-2 tabular-nums">
-                    ฿3,450,000
+                  <span className="text-base sm:text-lg text-[#181c20] font-extrabold">คงเหลือวางแผนเบิกจ่าย</span>
+                  <div className="text-xl font-black text-[#181c20] mt-2 tabular-nums">
+                    {formatMoney(3450000)}
                   </div>
-                  <div className="text-xs text-[#79564b] mt-1">28.75% สำรองใน Q4</div>
+                  <div className="text-xs text-[#79564b] mt-1">28.75% สำรองในไตรมาส 4</div>
                 </div>
               </div>
 
@@ -319,33 +342,33 @@ export const DisbursementScreen = ({
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 text-xs font-bold">
                   <div className="flex items-center gap-2">
                     <span className="material-symbols-outlined text-[18px] text-[#e87722]">speed</span>
-                    <span className="text-[#181c20]">ความคืบหน้าเทียบเป้าหมาย Q3 (Fiscal Run-Rate)</span>
+                    <span className="text-sm font-extrabold text-[#181c20]">ความคืบหน้าเทียบเป้าหมายไตรมาส 3</span>
                   </div>
                   <span className="text-[#1d5031] bg-[#b8f0c5]/60 px-2.5 py-0.5 rounded-full border border-[#366847]/20 w-fit text-[11px] font-bold">
-                    ทำได้ 48.5% (เป้าหมาย 45%)
+                    ทำได้ 48.50% (เป้าหมาย 45.00%)
                   </span>
                 </div>
 
                 {/* Capsule Bar with Layered Overlapping Pills & Gradients */}
                 <div className="relative w-full h-6 sm:h-7 rounded-full bg-[#ebeef3] border border-[#ddc1b2]/30 shadow-inner flex items-center overflow-hidden">
-                  {/* Layer 1: Orange Bar (ผูกพัน PO + เบิกจ่ายจริง = 71.25%) ทรงแคปซูลมนๆ ไล่สีส้ม */}
+                  {/* Layer 1: Orange Bar (ผูกพัน PO + เบิกจ่ายจริง = 71.25%) */}
                   <div
                     className="absolute left-0 top-0 bottom-0 rounded-full transition-all duration-500 shadow-2xs"
                     style={{
                       width: '71.25%',
                       background: 'linear-gradient(90deg, #9a4306 0%, #c25e10 35%, #e87722 75%, #f9852c 100%)',
                     }}
-                    title="เบิกจ่ายจริง + ผูกพัน PO: 71.25% (฿8,550,000)"
+                    title={`เบิกจ่ายจริง + ผูกพัน PO: 71.25% (${formatMoney(8550000)})`}
                   />
 
-                  {/* Layer 2: Green Bar (เบิกจ่ายจริง = 48.5%) ซ้อนทับด้านหน้า ทรงแคปซูลมนๆ ไล่สีเขียว */}
+                  {/* Layer 2: Green Bar (เบิกจ่ายจริง = 48.50%) */}
                   <div
                     className="absolute left-0 top-0 bottom-0 rounded-full transition-all duration-500 z-10 shadow-xs"
                     style={{
                       width: '48.5%',
                       background: 'linear-gradient(90deg, #164e22 0%, #246d33 35%, #2e7d32 75%, #3fa64d 100%)',
                     }}
-                    title="เบิกจ่ายจริง: 48.5% (฿5,820,000)"
+                    title={`เบิกจ่ายจริง: 48.50% (${formatMoney(5820000)})`}
                   />
 
                   {/* Text Label 1: เบิกจ่ายจริง (ในแถบเขียว) */}
@@ -353,7 +376,7 @@ export const DisbursementScreen = ({
                     className="absolute left-0 top-0 bottom-0 z-20 flex items-center justify-center text-[10px] sm:text-[11px] text-white font-bold tracking-wide drop-shadow-xs px-2 truncate pointer-events-none"
                     style={{ width: '48.5%' }}
                   >
-                    เบิกจ่ายจริง 48.5%
+                    เบิกจ่ายจริง 48.50%
                   </div>
 
                   {/* Text Label 2: ผูกพัน PO (ในแถบส้ม) */}
@@ -364,7 +387,7 @@ export const DisbursementScreen = ({
                     ผูกพัน PO 22.75%
                   </div>
 
-                  {/* Text Label 3: คงเหลือ (ในแถบพื้นหลังสีเทาอ่อน) */}
+                  {/* Text Label 3: คงเหลือ */}
                   <div
                     className="absolute top-0 bottom-0 z-10 flex items-center justify-center text-[10px] sm:text-[11px] text-[#564337] font-bold tracking-wide px-1 truncate pointer-events-none"
                     style={{ left: '71.25%', width: '28.75%' }}
@@ -381,18 +404,18 @@ export const DisbursementScreen = ({
                         className="w-3.5 h-2 rounded-full inline-block shadow-2xs"
                         style={{ background: 'linear-gradient(90deg, #164e22 0%, #3fa64d 100%)' }}
                       />
-                      <span className="text-[11px] font-semibold">เบิกจ่ายจริง: ฿5,820,000 (48.5%)</span>
+                      <span className="text-[11px] font-semibold tabular-nums">เบิกจ่ายจริง: {formatMoney(5820000)} (48.50%)</span>
                     </span>
                     <span className="flex items-center gap-1.5">
                       <span
                         className="w-3.5 h-2 rounded-full inline-block shadow-2xs"
                         style={{ background: 'linear-gradient(90deg, #9a4306 0%, #f9852c 100%)' }}
                       />
-                      <span className="text-[11px] font-semibold">ผูกพัน PO: ฿2,730,000 (22.75%)</span>
+                      <span className="text-[11px] font-semibold tabular-nums">ผูกพัน PO: {formatMoney(2730000)} (22.75%)</span>
                     </span>
                     <span className="flex items-center gap-1.5">
                       <span className="w-3.5 h-2 rounded-full inline-block bg-[#d7dadf]" />
-                      <span className="text-[11px] font-semibold">คงเหลือสำรอง: ฿3,450,000 (28.75%)</span>
+                      <span className="text-[11px] font-semibold tabular-nums">คงเหลือสำรอง: {formatMoney(3450000)} (28.75%)</span>
                     </span>
                   </div>
                 </div>
@@ -427,9 +450,9 @@ export const DisbursementScreen = ({
                       onChange={(e) => setAmountFilter(e.target.value)}
                     >
                       <option value="All">ทุกระดับวงเงิน</option>
-                      <option value="low">ต่ำกว่า ฿100,000</option>
-                      <option value="mid">฿100,000 - ฿300,000</option>
-                      <option value="high">มากกว่า ฿300,000</option>
+                      <option value="low">ต่ำกว่า 100,000.00 บาท</option>
+                      <option value="mid">100,000.00 - 300,000.00 บาท</option>
+                      <option value="high">มากกว่า 300,000.00 บาท</option>
                     </select>
                     <span className="material-symbols-outlined absolute right-2.5 top-1/2 -translate-y-1/2 text-[16px] text-[#79564b] pointer-events-none">expand_more</span>
                   </div>
@@ -457,9 +480,9 @@ export const DisbursementScreen = ({
                       <tr className="bg-white uppercase text-[#79564b] font-bold border-b border-[#e5e8ee]">
                         <th className="py-3 px-4">รหัส / ชื่อโครงการ</th>
                         <th className="py-3 px-4">กลุ่มงบประมาณ</th>
-                        <th className="py-3 px-3 text-right">วงเงินจัดสรร</th>
-                        <th className="py-3 px-3 text-right">เบิกจ่ายจริง</th>
-                        <th className="py-3 px-3 text-right">ภาระผูกพัน PO</th>
+                        <th className="py-3 px-3 text-right">วงเงินจัดสรร (บาท)</th>
+                        <th className="py-3 px-3 text-right">เบิกจ่ายจริง (บาท)</th>
+                        <th className="py-3 px-3 text-right">ภาระผูกพัน PO (บาท)</th>
                         <th className="py-3 px-3 text-center whitespace-nowrap min-w-[140px]">สถานะเบิกจ่าย</th>
                       </tr>
                     </thead>
@@ -473,7 +496,7 @@ export const DisbursementScreen = ({
                       ) : (
                         <>
                           {paginatedProjects.map((d) => (
-                            <tr key={d.code} className="hover:bg-[#FFF7F0]/30 transition-colors">
+                            <tr key={d.code}>
                               <td className="py-3.5 px-4">
                                 <div className="font-bold text-[#181c20]">{d.name}</div>
                                 <div className="text-[10px] text-[#79564b]">{d.code}</div>
@@ -484,12 +507,12 @@ export const DisbursementScreen = ({
                                     d.dept === 'RGI' ? 'ส่งเสริมการวิจัยและนวัตกรรม' :
                                       d.dept === 'ASC' ? 'บริการวิชาการแก่สังคม' : 'บริหารจัดการและพัฒนาองค์กร'}
                               </td>
-                              <td className="py-3.5 px-3 text-right tabular-nums text-[#564337] whitespace-nowrap">฿{d.bud.toLocaleString()}</td>
+                              <td className="py-3.5 px-3 text-right tabular-nums text-[#564337] whitespace-nowrap">{formatMoney(d.bud, false)}</td>
                               <td className="py-3.5 px-3 text-right text-[#366847] font-bold tabular-nums whitespace-nowrap">
-                                ฿{d.act.toLocaleString()}
+                                {formatMoney(d.act, false)}
                               </td>
                               <td className="py-3.5 px-3 text-right text-[#994700] font-bold tabular-nums whitespace-nowrap">
-                                ฿{d.po.toLocaleString()}
+                                {formatMoney(d.po, false)}
                               </td>
                               <td className="py-3.5 px-3 text-center whitespace-nowrap">
                                 <span className={`inline-flex items-center justify-center whitespace-nowrap px-3 py-1 rounded-full font-bold text-[10.5px] ${d.status === 'overdue' ? 'bg-[#ffdad6] text-[#ba1a1a]' :
@@ -572,14 +595,14 @@ export const DisbursementScreen = ({
             </div>
           )}
 
-          {activeTab === 'tab-departments' && (
+          {currentRole !== 'executive' && activeTab === 'tab-departments' && (
             <div className="bg-white rounded-2xl border border-[#ddc1b2]/30 shadow-xs overflow-hidden">
               {/* Delayed Projects List */}
               <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
                 <div className="px-5 py-4 border-b border-[#e5e8ee] flex flex-wrap justify-between items-center gap-3 bg-[#fff8f5]">
                   <div className="flex items-center gap-2.5">
-                    <h3 className="font-bold text-[#994700] flex items-center gap-2">
-                      <span className="material-symbols-outlined text-[18px]">pending_actions</span>
+                    <h3 className="text-lg sm:text-xl font-black text-[#994700] flex items-center gap-2">
+                      <span className="material-symbols-outlined text-[22px]">pending_actions</span>
                       รายการโครงการรอติดตามเบิกจ่ายตามกำหนดเวลา
                     </h3>
                     <span className="text-xs font-bold bg-[#ffdbc8] text-[#743400] px-2.5 py-1 rounded-md">
@@ -608,15 +631,15 @@ export const DisbursementScreen = ({
                               op.dept === 'ASC' ? 'บริการวิชาการแก่สังคม (ASC)' : 'บริหารจัดการและพัฒนาองค์กร (AGO)';
                         const daysLate = op.statusText.match(/\((.*?)\)/)?.[1] || '';
                         return (
-                          <tr key={op.code} className="hover:bg-[#fff8f5]/60 transition-colors">
+                          <tr key={op.code}>
                             <td className="py-3 px-5">
                               <div className="font-bold text-[#181c20]">{op.name}</div>
                               <div className="text-[10px] text-[#79564b]">{op.code}</div>
                             </td>
                             <td className="py-3 px-4 text-[#564337] whitespace-nowrap">{deptText}</td>
                             <td className="py-3 px-4 text-right whitespace-nowrap">
-                              <div className="font-bold text-[#994700]">฿{remaining.toLocaleString()}</div>
-                              <div className="text-[10px] text-[#79564b]">จากงบ ฿{op.bud.toLocaleString()} (เบิกแล้ว ฿{op.act.toLocaleString()})</div>
+                              <div className="font-bold text-[#994700] tabular-nums">{formatMoney(remaining)}</div>
+                              <div className="text-[10px] text-[#79564b] tabular-nums">จากงบ {formatMoney(op.bud)} (เบิกแล้ว {formatMoney(op.act)})</div>
                             </td>
                             <td className="py-3 px-5 text-right font-semibold text-[#b45309] whitespace-nowrap">{op.deadline} <span className="text-[10px] font-normal">({daysLate})</span></td>
                             <td className="py-3 px-5 text-center whitespace-nowrap">
@@ -653,9 +676,9 @@ export const DisbursementScreen = ({
 
           {activeTab === 'tab-commitments' && (
             <div className="bg-white p-6 rounded-2xl border border-[#ddc1b2]/30 space-y-3 text-xs shadow-xs">
-              <h3 className="font-bold text-sm text-[#181c20] flex items-center gap-1.5">
-                <span className="material-symbols-outlined text-[18px] text-[#e87722]">assignment</span>
-                รายการใบสั่งซื้อสั่งจ้าง (Purchase Orders - PO)
+              <h3 className="text-lg sm:text-xl font-black text-[#181c20] flex items-center gap-2">
+                <span className="material-symbols-outlined text-[22px] text-[#e87722]">assignment</span>
+                รายการใบสั่งซื้อสั่งจ้าง
               </h3>
               {filteredCommitments.length === 0 ? (
                 <div className="p-4 bg-[#f1f4f9] rounded-xl text-center text-[#79564b]">
@@ -681,10 +704,23 @@ export const DisbursementScreen = ({
                     </div>
 
                     <div className="sm:w-[300px] shrink-0 flex items-center sm:justify-end gap-2">
-                      <span className="px-3 py-1 rounded-full bg-white font-bold text-[#564337] border border-[#ddc1b2]/40 shadow-xs text-[10px] sm:text-xs text-center w-full sm:w-auto whitespace-nowrap">
+                      <span
+                        className={`px-3 py-1 rounded-full font-bold border shadow-xs text-[10px] sm:text-xs text-center w-full sm:w-auto whitespace-nowrap inline-flex items-center justify-center gap-1.5 ${
+                          item.status.includes('อนุมัติ')
+                            ? 'bg-[#eef6f0] text-[#1d5031] border-[#366847]/30'
+                            : currentRole === 'executive'
+                              ? 'bg-[#fff3e6] text-[#994700] border-[#e87722]/30'
+                              : 'bg-white text-[#564337] border-[#ddc1b2]/40'
+                        }`}
+                      >
+                        {currentRole === 'executive' && (
+                          <span className="material-symbols-outlined text-[14px]">
+                            {item.status.includes('อนุมัติ') ? 'check_circle' : 'schedule'}
+                          </span>
+                        )}
                         {item.status}
                       </span>
-                      {!item.status.includes('อนุมัติ') && (
+                      {currentRole !== 'executive' && !item.status.includes('อนุมัติ') && (
                         <button
                           onClick={(e) => {
                             e.stopPropagation();
@@ -743,11 +779,11 @@ export const DisbursementScreen = ({
                 <div className="flex flex-col mt-4">
                   <span className="font-bold text-[#79564b] mb-1">ข้อความที่จะส่ง:</span>
                   <div className="bg-white p-3 border border-[#ddc1b2] rounded-lg text-xs leading-relaxed italic text-[#181c20]">
-                    "เรียน ท่านหัวหน้าโครงการ/หัวหน้าส่วนงาน<br /><br />
-                    ระบบขอแจ้งเตือนเร่งรัดการเบิกจ่ายงบประมาณไตรมาส 3 เนื่องจากยอดเบิกจ่ายของท่านปัจจุบันต่ำกว่าเป้าหมาย (Fiscal Run-Rate ต่ำกว่า 45%)<br />
-                    กรุณาเร่งดำเนินการจัดซื้อจัดจ้าง หรือนำส่งใบสำคัญ/ใบเสร็จ เพื่อเบิกจ่ายงบประมาณภายในวันที่ 30 มิถุนายน 2569<br /><br />
-                    หากมีข้อสงสัย กรุณาติดต่อหน่วยการเงินและบัญชี CAMT"<br /><br />
-                    <span className="text-[#79564b] text-[10px]">-- ส่งโดยระบบ CAMT Budget Dashboard อัตโนมัติ --</span>
+                    "เรียน หัวหน้าโครงการ/หัวหน้าส่วนงาน<br /><br />
+                    ระบบขอแจ้งเตือนเร่งรัดการเบิกจ่ายงบประมาณไตรมาส 3 เนื่องจากยอดเบิกจ่ายปัจจุบันต่ำกว่าเกณฑ์เป้าหมาย (ร้อยละ 45.00)<br />
+                    ในการนี้ ขอความอนุเคราะห์เร่งรัดการจัดซื้อจัดจ้าง หรือนำส่งใบสำคัญเบิกจ่ายภายในวันที่ 30 มิถุนายน 2569<br /><br />
+                    หากมีข้อสงสัยประการใด โปรดติดต่อหน่วยการเงินและบัญชี CAMT"<br /><br />
+                    <span className="text-[#79564b] text-[10px]">-- แจ้งเตือนอัตโนมัติจากระบบ CAMT Navigator --</span>
                   </div>
                 </div>
               </div>

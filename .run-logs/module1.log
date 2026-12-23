@@ -1,0 +1,4 @@
+Created sample data at /Users/phutawanmueangma/All Modules/module1/data/db.json
+Budget Request prototype is running: http://localhost:8081   (Ctrl+C to stop)
+Dec 23, 2026 7:37:10 AM sun.net.httpserver.ExchangeImpl sendResponseHeaders
+WARNING: sendResponseHeaders: being invoked with a content length for a HEAD request
