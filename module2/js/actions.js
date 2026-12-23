@@ -193,6 +193,23 @@
       g.__lastCsv = csv; toast(`ส่งออก ${rows.length - 1} รายการแล้ว`);
     },
   };
+  /* M1 → M2 and M1 → M2 import and the M2 → Smart Office export, as files (the modules run on different origins and share no storage; M3 reads from Smart Office). */
+  const download = (name, text, type) => { if (typeof document !== 'undefined' && document.createElement && typeof Blob !== 'undefined') { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); } };
+  A.exportSmartOffice = () => {
+    const rows = Interop.smartOfficeRows(Store.get().projects);
+    if (!rows.length) return toast('ยังไม่มีคำขอที่อนุมัติแล้วสำหรับส่งเข้า Smart Office');
+    const csv = '\ufeff' + [Interop.SO_HEADER].concat(rows).map((r) => r.map((c) => '"' + String(c).replace(/"/g, '""') + '"').join(',')).join('\n');
+    download('m2-approved-for-smartoffice.csv', csv, 'text/csv;charset=utf-8'); g.__lastSO = csv;
+    toast(`ส่งออก ${rows.length} รายการเข้า Smart Office แล้ว (M3 จะรับต่อจาก Smart Office)`);
+  };
+  A.importM1Text = (text) => {
+    let json; try { json = JSON.parse(text); } catch (e) { return toast('ไฟล์จาก M1 ไม่ถูกต้อง (ไม่ใช่ JSON)'); }
+    const r = Interop.m1Import(json); const have = new Set(Store.get().projects.map((p) => p.srcKey).filter(Boolean));
+    const fresh = r.projects.filter((p) => !have.has(p.srcKey));
+    set((s) => { fresh.forEach((p) => { s.projects.push(Object.assign({ id: 'p' + (s.projects.length + 1) + '-' + p.srcId, typeFromPrior: false, prevReq: null, prevActual: null, prevPct: null, ai: null, isNew: true, why: '', unitShort: p.unit, date: new Date().toLocaleDateString('th-TH'), time: '' }, p)); }); });
+    toast(`นำเข้าจาก M1 ${fresh.length} รายการ` + (r.projects.length - fresh.length ? ` · ซ้ำ ${r.projects.length - fresh.length}` : '') + (r.ignored ? ` · ข้าม ${r.ignored} (ยังไม่อนุมัติ)` : ''));
+  };
+  A.importM1 = (el) => { const f = el.files && el.files[0]; if (!f) return; const rd = new FileReader(); rd.onload = () => { A.importM1Text(String(rd.result)); el.value = ''; }; rd.readAsText(f); };
   g.Actions = Object.assign(g.Actions || {}, A);
   g.Actions.__toast = toast;
 })(typeof window !== 'undefined' ? window : globalThis);
