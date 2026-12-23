@@ -108,7 +108,7 @@ ${Array.from({ length: pages }, (_, i) => `<button class="num ${i + 1 === page ?
   }
 
   function home() {
-    return `${C.pageHead('ทะเบียนคำขอ', 'งบประมาณ 2569', 'รายการคำขอ', ['วิทยาลัยศิลปะ สื่อ และเทคโนโลยี (CAMT)', 'งบประมาณ 2569'], '<button class="btn" data-action="exportCsv">ส่งออกรายการ (Export)</button>')}
+    return `${C.pageHead('ทะเบียนคำขอ', 'งบประมาณ 2569', 'รายการคำขอ', ['วิทยาลัยศิลปะ สื่อ และเทคโนโลยี (CAMT)', 'งบประมาณ 2569'], '<label class="btn" style="cursor:pointer" title="เลือกไฟล์คำขอที่หน่วยงานอนุมัติแล้วจากระบบขอตั้งงบประมาณ (โมดูล 1) เพื่อเพิ่มเข้ารายการนี้">รับคำขอจากหน่วยงาน<input type="file" accept="application/json,.json" data-change="importM1" hidden></label><button class="btn" data-action="exportSmartOffice" title="ดาวน์โหลดไฟล์ของคำขอที่อนุมัติแล้ว เพื่อนำเข้า Smart Office">ส่งเข้า Smart Office</button><button class="btn" data-action="exportCsv" title="ดาวน์โหลดรายการที่แสดงอยู่เป็นไฟล์ Excel">ดาวน์โหลดรายการ</button>')}
 ${quickLinks()}${metrics()}${banner()}<div class="card">${tabs()}${filters()}${table(Store.filtered(), 'home')}</div>`;
   }
   g.Pages = Object.assign(g.Pages || {}, { home });

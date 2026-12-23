@@ -38,10 +38,10 @@ ${noteOpen ? `<div class="note-ed"><div class="row g8"><b class="t12">หมา�
   const REASONS = ['งบประมาณที่ได้รับไม่เพียงพอต่อการจัดซื้อครุภัณฑ์ขั้นต่ำที่จำเป็น', 'ราคาตลาดปัจจุบันสูงกว่าที่ประมาณการไว้', 'กระทบต่อคุณภาพการเรียนการสอนหรือผลลัพธ์ของโครงการ', 'มีภาระผูกพันตามสัญญา/ข้อกำหนดที่ไม่สามารถลดได้', 'ขอเลื่อนดำเนินการไปปีงบประมาณถัดไป'];
   function decision(p) {
     if (DECIDED.includes(p.status)) return '';
-    const dc = (S().ui.dec || {})[p.id] || {}; const amt = p.approved != null ? p.approved : p.req; const r = dc.choice;
+    const dc = (S().ui.dec || {})[p.id] || p.decDraft || {}; const dr = p.decDraft; const amt = p.approved != null ? p.approved : p.req; const r = dc.choice;
     const acts = [['reduce', 'ปรับลดงบประมาณอีกรอบ'], ['hold', 'ชะลอ (Hold / Postpone)'], ['return', 'ตีกลับ (Return / Revise)']];
     return `<div class="card2 pad24 col g12"><div class="row between"><b class="t16">ความเห็นและการตอบรับจากหน่วยงานผู้ขอ (Your Decision)</b><span class="t12 slate">* จำเป็นต้องเลือก</span></div>
-<p class="t12 slate">ขั้นตอนถัดไป: อนุมัติ → ผู้ตรวจสอบยืนยัน → ส่งต่อโมดูล 3 (นำเข้า Excel จับคู่รหัส Smart Office) | ไม่สามารถดำเนินการ → ส่งกลับคณะกรรมการพิจารณา</p>
+<p class="t12 slate">ขั้นตอนถัดไป: อนุมัติ → ผู้ตรวจสอบยืนยัน → ส่งเข้า Smart Office (โมดูล 3 รับต่อจาก Smart Office) | ไม่สามารถดำเนินการ → ส่งกลับคณะกรรมการพิจารณา</p>
 <button class="radio sel ${r === 'accept' ? 'on' : ''}" data-action="decPick" data-id="${p.id}" data-v="accept"><i></i><div><b>อนุมัติโครงการ (ดำเนินการด้วยงบประมาณนี้)</b><p class="t12 slate">หน่วยงานสามารถบริหารจัดการและดำเนินโครงการให้บรรลุเป้าหมายตามวัตถุประสงค์ด้วยงบประมาณ ${baht(amt)} ได้ตามแผนที่ปรับปรุง</p></div></button>
 ${r === 'cannot' ? `<div class="dec-card"><button class="dec-head" data-action="decPick" data-id="${p.id}" data-v="cannot"><span class="rdo on"></span><div class="col g2"><b>ไม่สามารถดำเนินการได้ (Cannot Proceed / ขอทบทวนวงเงิน)</b><span class="slate">งบประมาณที่ได้รับจัดสรรไม่เพียงพอต่อการบรรลุวัตถุประสงค์ หรือจำเป็นต้องขอทบทวนวงเงินขั้นต่ำเพื่อรักษาระดับคุณภาพ</span></div></button>
 <div class="dec-body"><div class="col g8"><b class="t13">แนวทางที่ขอเสนอแนะต่อคณะกรรมการ (Request Action):</b><div class="row g12">${acts.map(([k, l]) => `<button class="opt ${(dc.action || 'reduce') === k ? 'on' : ''}" data-action="decSet" data-id="${p.id}" data-k="action" data-v="${k}"><span class="rdo ${(dc.action || 'reduce') === k ? 'on' : ''}"></span>${l}</button>`).join('')}</div></div>
@@ -53,7 +53,7 @@ ${(dc.action || 'reduce') === 'reduce' ? `<div class="col g6"><b class="t13">ว
 <textarea id="decReason" class="fld ta" data-input="decReason" data-id="${p.id}" maxlength="1000" placeholder="ระบุเหตุผลความจำเป็น ผลกระทบ หรือข้อเสนอแนะต่อคณะกรรมการ...">${esc(dc.reason || '')}</textarea></div></div></div>`
 : `<button class="radio sel" data-action="decPick" data-id="${p.id}" data-v="cannot"><i></i><div><b>ไม่สามารถดำเนินการได้ (Cannot Proceed / ขอทบทวนวงเงิน)</b><p class="t12 slate">งบประมาณที่ได้รับจัดสรรไม่เพียงพอต่อการบรรลุวัตถุประสงค์ หรือจำเป็นต้องขอทบทวนวงเงินขั้นต่ำเพื่อรักษาระดับคุณภาพ</p></div></button>`}
 ${dc.err ? `<p class="t12 red">${esc(dc.err)}</p>` : ''}
-<div class="row" style="justify-content:flex-end"><button class="mbtn fill" data-action="decSubmit" data-id="${p.id}" data-amt="${amt}" ${r ? '' : 'disabled'}>➤ ส่งคำตอบรับ</button></div></div>`;
+<div class="row g12" style="justify-content:flex-end;align-items:center">${dr ? `<span class="t12 slate flex1">ร่างล่าสุดบันทึกเมื่อ ${esc(new Date(dr.savedAt).toLocaleString('th-TH'))} · <button class="lnk" data-action="decClearDraft" data-id="${p.id}">ลบร่าง</button></span>` : ''}<button class="mbtn" data-action="decSaveDraft" data-id="${p.id}" ${r ? '' : 'disabled'}>💾 บันทึกร่าง</button><button class="mbtn fill" data-action="decSubmit" data-id="${p.id}" data-amt="${amt}" ${r ? '' : 'disabled'}>➤ ส่งคำตอบรับ</button></div></div>`;
   }
 
   /* Line-Item Breakdown for an M1 resubmission (same table as Figma "งบประมาณที่ถูกปรับลด"): เสนอขอ = before, ปรับลดแล้ว = after */

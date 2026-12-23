@@ -67,5 +67,31 @@ Actions.againNote(el({ i: '0' }), 'ลดกล้องเหลือ 6 ตั
 const q10 = Store.byId('p10'); ok(q10.status === 'returned' && q10.m1Round === 2 && q10.m1Targets[0] === 240000 && q10.m1Notes[0] === 'ลดกล้องเหลือ 6 ตัว' && !q10.revision, 'returned again with target 240,000.00 + note');
 ok(Pages.detail({ name: 'detail', id: 'p10' }).includes('ลดกล้องเหลือ 6 ตัว'), 'detail shows the note sent');
 Actions.simResubmit(el({ id: 'p10' })); ok(Store.byId('p10').req === 400000 && Store.byId('p10').revision.before[0].total === 320000, 'unit resubmits round 2: 480,000.00 → 400,000.00');
+console.log('Interop (M1 → M2 → M3)');
+const IO = ctx.Interop;
+const m1req = { id: 'a1', number: 'BR-2570-001', formType: 'project', unitId: 'edu', fiscalYear: 2570, title: 'โครงการทดสอบ', total: 120000,
+  data: { project: { name: 'โครงการทดสอบ' }, items: [
+    { name: 'โปรเจกเตอร์', category: 'ค่าครุภัณฑ์', subs: [{ qty: 2, price: 40000 }], monthly: [0, 0, 0, 0, 0, 0, 0, 0, 0, 80000, 0, 0] },
+    { name: 'อาหารว่าง', category: 'ค่าใช้สอย', subs: [{ qty: 1, price: 40000 }], monthly: [40000, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] }] } };
+const mp = IO.m1ToM2(m1req);
+ok(mp.code === 'REQ-2569-CAMT-001' && mp.srcKey === 'BR-2570-001' && mp.srcFiscalYear === 2570 && mp.fiscalYear === 2569, 'key and fiscal year mapped (BR-2570-001 → REQ-2569-CAMT-001)');
+ok(mp.unit === 'งานบริการการศึกษา' && mp.cat === '2' && mp.sub === 'งบลงทุน' && mp.urgency === 'ปกติ', 'unit, category and default urgency mapped');
+ok(mp.qPlan.join() === '40000,0,0,80000', 'quarterly plan from monthly (Q1 = ต.ค.–ธ.ค.)');
+ok(IO.m1ToM2(Object.assign({}, m1req, { unitId: 'se' })).unitInM2 === false, 'SE has no unit in M2 (flagged)');
+ok(IO.m3CodeOfM2Unit('หลักสูตรแอนิเมชัน') === 'AFX' && IO.m3CodeOfM2Unit('งานบริการการศึกษา') === 'EDU', 'M2 unit name → M3 code (แอนิเมชัน → AFX)');
+ok(ctx.SEED.UNITS.every((u) => IO.UNIT_MAP.some((x) => x.m2 === u.name)), 'every M2 unit is listed in the unit map');
+const m3 = IO.m2ToM3(Object.assign({}, mp, { approved: 60000 }));
+ok(m3.ok && m3.unit === 'EDU' && m3.plan.join() === '20000,0,0,40000' && m3.plan.reduce((a, b) => a + b, 0) === 60000, 'M3 plan[4] scaled to the approved amount');
+ok(IO.m2ToM3({ unit: 'หลักสูตรแอนิเมชัน', req: 100000.02, code: 'X' }).plan.join() === '25000.01,25000.01,25000.01,24999.99', 'no plan → even split, remainder in Q4');
+ok(IO.m2ToM3({ unit: 'ศูนย์ความเป็นเลิศด้านสื่อสร้างสรรค์', req: 1 }).ok === false, 'unit without an M3 counterpart is reported');
+Store.reset();
+Actions.importM1Text(JSON.stringify([Object.assign({}, m1req, { status: 'approved' }), Object.assign({}, m1req, { number: 'BR-2570-002', status: 'pending' })]));
+const imp = Store.get().projects.filter((p) => p.srcKey);
+ok(imp.length === 1 && imp[0].code === 'REQ-2569-CAMT-001' && Pages.home({ name: 'home' }).includes('รับคำขอจากหน่วยงาน'), 'M1 import adds approved requests only; home renders');
+Actions.importM1Text(JSON.stringify([Object.assign({}, m1req, { status: 'approved' })])); ok(Store.get().projects.filter((p) => p.srcKey).length === 1, 'M1 import skips duplicates');
+Store.set((s) => { const q = s.projects.find((p) => p.srcKey); q.status = 'approved'; q.approved = 120000; });
+Actions.exportSmartOffice(); const so = ctx.__lastSO.split('\n');
+ok(so.length >= 2 && so[0].includes('แผน ไตรมาส 4') && so.some((l) => l.includes('"EDU"') && l.includes('REQ-2569-CAMT-001')), 'Smart Office export: approved rows with unit code and 4-quarter plan');
+ok(IO.smartOfficeRows(Store.get().projects).every((r) => r.length === IO.SO_HEADER.length), 'Smart Office rows match the header');
 Store.reset();
 console.log(fails ? `\n${fails} failed` : '\nall passed'); process.exit(fails ? 1 : 0);

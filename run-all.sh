@@ -49,7 +49,7 @@ fi
 start module1 8081 sh -c "cd '$ROOT/module1' && exec java -Dfile.encoding=UTF-8 src/BudgetServer.java 8081"
 
 # Index, Module 2 and Module 3: Vite serving the repo root
-start root-vite 8080 node "$VITE" --root "$ROOT" --port 8080 --host 127.0.0.1 --strictPort
+start root-vite 8080 node "$VITE" "$ROOT" --port 8080 --host 127.0.0.1 --strictPort
 
 # Module 4: its own Vite dev server
 start module4 3000 sh -c "cd '$ROOT/module4' && exec npm run dev"
