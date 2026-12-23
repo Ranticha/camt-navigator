@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { PageHeroBanner } from './PageHeroBanner';
+import { DepartmentGroupedOptions } from './DepartmentGroupedOptions';
 import {
   ResponsiveContainer,
   BarChart,
@@ -562,14 +563,11 @@ export const BudgetOfficerScreen = ({
                     setDeptFilter(e.target.value);
                     setCurrentPage(1);
                   }}
-                  className="px-3 py-2 rounded-xl bg-[#f8fafc] border border-[#e5e8ee] text-xs font-semibold text-[#181c20] focus:outline-none focus:border-[#e87722]"
+                  aria-label="เลือกหน่วยงาน"
+                  className="px-3 py-2 rounded-xl bg-[#f8fafc] border border-[#e5e8ee] text-xs font-semibold text-[#181c20] focus:outline-none focus:border-[#e87722] cursor-pointer"
                 >
                   <option value="all">ทุกหน่วยงาน ({departments.length})</option>
-                  {departments.map((d) => (
-                    <option key={d.code} value={d.code}>
-                      {d.code} - {d.name}
-                    </option>
-                  ))}
+                  <DepartmentGroupedOptions departments={departments} />
                 </select>
                 <select
                   value={categoryFilter}
@@ -603,11 +601,12 @@ export const BudgetOfficerScreen = ({
             </div>
 
             <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse min-w-[960px]">
+              <table className="w-full text-left border-collapse min-w-[1040px]">
                 <thead>
                   <tr className="bg-[#f8fafc] border-b border-[#ebeef3] text-[11px] font-bold text-[#79564b]">
                     <th className="py-3 px-4">โครงการ / หน่วยงาน (คลิกแถวเพื่อดูรายละเอียด)</th>
-                    <th className="py-3 px-3 text-right">จัดสรร / จ่ายจริง (บาท)</th>
+                    <th className="py-3 px-3 text-right">งบจัดสรร (บาท)</th>
+                    <th className="py-3 px-3 text-right">จ่ายจริง (บาท)</th>
                     <th className="py-3 px-3 text-right">คงเหลือ (บาท)</th>
                     <th className="py-3 px-3">คืนงบ &amp; ผู้ยืนยัน</th>
                     <th className="py-3 px-3 text-right">สัปดาห์นี้ใช้ (บาท)</th>
@@ -618,12 +617,16 @@ export const BudgetOfficerScreen = ({
                 <tbody className="divide-y divide-[#ebeef3] text-xs">
                   {paginatedProjects.length === 0 ? (
                     <tr>
-                      <td colSpan={7} className="py-10 text-center text-[#79564b]">
+                      <td colSpan={8} className="py-10 text-center text-[#79564b]">
                         ไม่พบโครงการตามเงื่อนไขที่เลือก
                       </td>
                     </tr>
                   ) : (
-                    paginatedProjects.map(({ prj, remaining, isClosed, overdue, weekly, refund }) => (
+                    paginatedProjects.map(({ prj, remaining, isClosed, overdue, weekly, refund }) => {
+                      const spentPct = prj.allocated > 0 ? (prj.spent / prj.allocated) * 100 : 0;
+                      const spentColor = overdue ? 'text-[#ba1a1a]' : 'text-[#366847]';
+                      const barColor = overdue ? 'bg-[#ba1a1a]' : 'bg-[#366847]';
+                      return (
                       <tr
                         key={prj.id}
                         onClick={() => onOpenProjectModal(prj)}
@@ -643,20 +646,25 @@ export const BudgetOfficerScreen = ({
                           </p>
                           <p className="text-[11px] text-[#79564b] line-clamp-1">{prj.dept}</p>
                         </td>
+                        <td className="py-3.5 px-3 text-right tabular-nums whitespace-nowrap font-bold text-[#181c20]">
+                          {formatMoney(prj.allocated, false)}
+                        </td>
                         <td className="py-3.5 px-3 text-right tabular-nums whitespace-nowrap">
-                          <div className="font-semibold text-[#181c20]">{formatMoney(prj.allocated, false)}</div>
+                          <div className={`font-bold ${spentColor}`}>
+                            {formatMoney(prj.spent, false)}
+                          </div>
                           <div className="flex items-center justify-end gap-1.5 mt-1">
-                            <span className="text-[11px] text-[#366847] font-bold">
-                              จ่าย {formatMoney(prj.spent, false)}
-                            </span>
-                            <div className="w-14 h-1.5 bg-[#f1f4f9] rounded-full overflow-hidden">
+                            <div className="w-16 h-1.5 bg-[#f1f4f9] rounded-full overflow-hidden">
                               <div
-                                className={`h-full rounded-full ${overdue ? 'bg-[#ba1a1a]' : 'bg-[#366847]'}`}
+                                className={`h-full rounded-full ${barColor}`}
                                 style={{
-                                  width: `${Math.min(100, prj.allocated > 0 ? (prj.spent / prj.allocated) * 100 : 0)}%`,
+                                  width: `${Math.min(100, spentPct)}%`,
                                 }}
                               />
                             </div>
+                            <span className={`text-[10.5px] font-extrabold ${spentColor}`}>
+                              {formatPercent(spentPct)}
+                            </span>
                           </div>
                         </td>
                         <td className="py-3.5 px-3 text-right tabular-nums whitespace-nowrap">
@@ -710,7 +718,8 @@ export const BudgetOfficerScreen = ({
                           )}
                         </td>
                       </tr>
-                    ))
+                      );
+                    })
                   )}
                 </tbody>
               </table>

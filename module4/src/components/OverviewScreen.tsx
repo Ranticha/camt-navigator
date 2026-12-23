@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react';
 import { PageHeroBanner } from './PageHeroBanner';
+import { DepartmentGroupedOptions } from './DepartmentGroupedOptions';
 import {
   ResponsiveContainer,
   BarChart,
@@ -266,14 +267,10 @@ export const OverviewScreen = ({
                 value={selectedDeptCode}
                 onChange={(e) => setSelectedDeptCode(e.target.value)}
                 aria-label="เลือกหน่วยงาน"
-                className="rounded-lg border border-[#ddc1b2]/60 bg-[#f7f9ff] px-2.5 py-1 text-xs font-bold text-[#181c20] outline-none focus:border-[#e87722] cursor-pointer max-w-[215px]"
+                className="rounded-xl border border-[#ddc1b2]/60 bg-[#f7f9ff] px-3 py-1.5 text-xs font-bold text-[#181c20] outline-none focus:border-[#e87722] cursor-pointer min-w-[230px] max-w-[290px]"
               >
                 <option value="">ทุกหน่วยงาน (37 ส่วนงาน)</option>
-                {INITIAL_DEPARTMENTS.map((d) => (
-                  <option key={d.code} value={d.code}>
-                    {d.code}: {d.name}
-                  </option>
-                ))}
+                <DepartmentGroupedOptions departments={INITIAL_DEPARTMENTS} />
               </select>
               {selectedDeptCode && (
                 <button

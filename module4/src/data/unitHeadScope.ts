@@ -1,4 +1,4 @@
-import { INITIAL_DEPARTMENTS, ProjectItem } from './mockData';
+import { DepartmentSummary, INITIAL_DEPARTMENTS, ProjectItem } from './mockData';
 
 export interface UnitHeadWorkgroup {
   id: string;
@@ -79,3 +79,82 @@ export const getOfficerUnitAssignment = (unitCode: string) =>
 
 export const getOfficerProjects = (projects: ProjectItem[], unitCode: string) =>
   projects.filter((project) => project.dept.includes(`(${unitCode})`));
+
+export interface DepartmentGroupSection {
+  groupLabel: string;
+  items: DepartmentSummary[];
+}
+
+const DEPARTMENT_WORKGROUP_SPECS: { groupLabel: string; order: string[]; test: (code: string) => boolean }[] = [
+  {
+    groupLabel: OFFICER_GROUP_LABELS.general,
+    order: ['ADM-02', 'ADM-01', 'ADM-04', 'ADM-03', 'CEN'],
+    test: (code) => /^(ADM-|CEN$)/.test(code),
+  },
+  {
+    groupLabel: OFFICER_GROUP_LABELS.finance,
+    order: ['FIN-01', 'FIN-02'],
+    test: (code) => /^FIN-/.test(code),
+  },
+  {
+    groupLabel: OFFICER_GROUP_LABELS.planning,
+    order: ['PLN-01', 'STR'],
+    test: (code) => /^(PLN-|STR$)/.test(code),
+  },
+  {
+    groupLabel: OFFICER_GROUP_LABELS.research,
+    order: ['RES-01', 'RES-02'],
+    test: (code) => /^RES-/.test(code),
+  },
+  {
+    groupLabel: OFFICER_GROUP_LABELS.education,
+    order: ['EDU-01', 'EDU-02', 'EDU-04', 'EDU-05', 'EDU-03'],
+    test: (code) => /^EDU-/.test(code),
+  },
+  {
+    groupLabel: OFFICER_GROUP_LABELS.special,
+    order: ['ACA', 'DITC'],
+    test: (code) => /^(ACA|DITC|INNO)$/.test(code),
+  },
+  {
+    groupLabel: OFFICER_GROUP_LABELS.curriculum,
+    order: ['BSC-SE', 'BSC-ANI', 'BSC-MMIT', 'BSC-DG', 'BSC-DII', 'BSC-DF'],
+    test: (code) => /^(BSC|MST|PHD)-/.test(code),
+  },
+];
+
+/**
+ * Group department options into the 7 CAMT workgroups used across Module 4 dropdowns.
+ */
+export function groupDepartmentsByWorkgroup(departments: DepartmentSummary[]): DepartmentGroupSection[] {
+  const assigned = new Set<string>();
+  const sections: DepartmentGroupSection[] = [];
+
+  for (const spec of DEPARTMENT_WORKGROUP_SPECS) {
+    const matched = departments.filter((dept) => {
+      if (assigned.has(dept.code) || !spec.test(dept.code)) return false;
+      assigned.add(dept.code);
+      return true;
+    });
+
+    if (matched.length === 0) continue;
+
+    matched.sort((a, b) => {
+      const ia = spec.order.indexOf(a.code);
+      const ib = spec.order.indexOf(b.code);
+      if (ia !== -1 && ib !== -1) return ia - ib;
+      if (ia !== -1) return -1;
+      if (ib !== -1) return 1;
+      return 0;
+    });
+
+    sections.push({ groupLabel: spec.groupLabel, items: matched });
+  }
+
+  const remaining = departments.filter((dept) => !assigned.has(dept.code));
+  if (remaining.length > 0) {
+    sections.push({ groupLabel: 'หน่วยงานอื่น ๆ', items: remaining });
+  }
+
+  return sections;
+}

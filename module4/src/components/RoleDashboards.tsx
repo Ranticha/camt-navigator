@@ -1,5 +1,6 @@
 import { useEffect, useState, useMemo } from 'react';
 import { PageHeroBanner } from './PageHeroBanner';
+import { DepartmentGroupedOptions } from './DepartmentGroupedOptions';
 import {
   BarChart,
   Bar,
@@ -234,14 +235,9 @@ export const ViceDeanDashboard = ({
               className="rounded-xl border border-[#366847]/40 bg-white px-3 py-1.5 text-xs font-bold text-[#1d5031] outline-none cursor-pointer shadow-xs"
             >
               <option value="all">ทุกหน่วยงานในสายงาน ({activePortfolio.unitCodes.length} หน่วย)</option>
-              {activePortfolio.unitCodes.map((uCode) => {
-                const deptObj = INITIAL_DEPARTMENTS.find((d) => d.code === uCode);
-                return (
-                  <option key={uCode} value={uCode}>
-                    {uCode}: {deptObj?.name || uCode}
-                  </option>
-                );
-              })}
+              <DepartmentGroupedOptions
+                departments={INITIAL_DEPARTMENTS.filter((d) => activePortfolio.unitCodes.includes(d.code))}
+              />
             </select>
 
             <div className="inline-flex p-1 bg-[#ebeef3] rounded-xl text-xs font-bold">

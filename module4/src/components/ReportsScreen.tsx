@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { INITIAL_CATEGORIES, INITIAL_DEPARTMENTS, ProjectItem, QuarterType } from '../data/mockData';
+import { DepartmentGroupedOptions } from './DepartmentGroupedOptions';
 import { ROLE_PROFILES, UserRole } from '../data/roleData';
 import {
   ALL_STANDARD_SUBCATEGORIES,
@@ -638,14 +639,11 @@ export const ReportsScreen = ({
                   <select
                     value={deptFilter}
                     onChange={(e) => setDeptFilter(e.target.value)}
+                    aria-label="เลือกหน่วยงาน"
                     className="rounded-xl border border-[#ddc1b2]/60 bg-white px-3 py-2 font-bold outline-none cursor-pointer"
                   >
                     <option value="ALL">ทุกหน่วยงาน (37 ส่วนงาน)</option>
-                    {INITIAL_DEPARTMENTS.map((d) => (
-                      <option key={d.code} value={d.code}>
-                        {d.code}: {d.name}
-                      </option>
-                    ))}
+                    <DepartmentGroupedOptions departments={INITIAL_DEPARTMENTS} />
                   </select>
 
                   <select
