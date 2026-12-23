@@ -1,4 +1,5 @@
 import { ProjectItem } from '../data/mockData';
+import { formatMoney, formatPercent, formatCount } from '../utils/formatters';
 
 interface ExportPreviewModalProps {
   isOpen: boolean;
@@ -26,7 +27,7 @@ export const ExportPreviewModal = ({
   };
 
   const remaining = totalAllocated - totalSpent;
-  const burnRate = totalAllocated > 0 ? ((totalSpent / totalAllocated) * 100).toFixed(1) : '0';
+  const burnRate = totalAllocated > 0 ? (totalSpent / totalAllocated) * 100 : 0;
 
   return (
     <div className="fixed inset-0 z-50 bg-[#181c20]/65 backdrop-blur-[6px] flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
@@ -92,26 +93,26 @@ export const ExportPreviewModal = ({
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-[#f8fafc] p-4 rounded-xl border border-[#ddc1b2]/30">
               <div className="space-y-1">
                 <span className="text-[11px] text-[#79564b] font-bold">งบจัดสรรรวมทั้งหมด</span>
-                <div className="text-lg font-black text-[#181c20] tabular-nums">
-                  ฿{totalAllocated.toLocaleString()}
+                <div className="text-base font-black text-[#181c20] tabular-nums">
+                  {formatMoney(totalAllocated)}
                 </div>
               </div>
               <div className="space-y-1">
                 <span className="text-[11px] text-[#366847] font-bold">เบิกจ่ายจริงสะสม</span>
-                <div className="text-lg font-black text-[#366847] tabular-nums">
-                  ฿{totalSpent.toLocaleString()} ({burnRate}%)
+                <div className="text-base font-black text-[#366847] tabular-nums">
+                  {formatMoney(totalSpent)} ({formatPercent(burnRate)})
                 </div>
               </div>
               <div className="space-y-1">
                 <span className="text-[11px] text-[#994700] font-bold">งบกลางสำรองคณะ</span>
-                <div className="text-lg font-black text-[#994700] tabular-nums">
-                  ฿{centralReserve.toLocaleString()}
+                <div className="text-base font-black text-[#994700] tabular-nums">
+                  {formatMoney(centralReserve)}
                 </div>
               </div>
               <div className="space-y-1">
                 <span className="text-[11px] text-[#79564b] font-bold">คงเหลือเบิกจ่ายได้อีก</span>
-                <div className="text-lg font-black text-[#181c20] tabular-nums">
-                  ฿{remaining.toLocaleString()}
+                <div className="text-base font-black text-[#181c20] tabular-nums">
+                  {formatMoney(remaining)}
                 </div>
               </div>
             </div>
@@ -121,9 +122,9 @@ export const ExportPreviewModal = ({
               <div className="flex justify-between items-center">
                 <h3 className="font-bold text-sm text-[#181c20] flex items-center gap-1.5">
                   <span className="material-symbols-outlined text-[18px] text-[#e87722]">table_chart</span>
-                  รายละเอียดโครงการที่อยู่ในขอบเขตรายงาน ({projects.length} รายการ)
+                  รายละเอียดโครงการที่อยู่ในขอบเขตรายงาน ({formatCount(projects.length, 'โครงการ')})
                 </h3>
-                <span className="text-[11px] text-[#79564b]">หน่วยเงิน: บาท (THB)</span>
+                <span className="text-[11px] text-[#79564b]">หน่วยเงิน: บาท (ทศนิยม 2 ตำแหน่ง)</span>
               </div>
 
               <div className="border border-[#ddc1b2]/40 rounded-xl overflow-hidden">
@@ -133,8 +134,8 @@ export const ExportPreviewModal = ({
                       <th className="py-2.5 px-3">รหัส/ชื่อโครงการ</th>
                       <th className="py-2.5 px-2">สาขาวิชา/หน่วยงาน</th>
                       <th className="py-2.5 px-2 text-center">ไตรมาส</th>
-                      <th className="py-2.5 px-3 text-right">งบจัดสรร</th>
-                      <th className="py-2.5 px-3 text-right">เบิกจ่ายแล้ว</th>
+                      <th className="py-2.5 px-3 text-right">งบจัดสรร (บาท)</th>
+                      <th className="py-2.5 px-3 text-right">เบิกจ่ายแล้ว (บาท)</th>
                       <th className="py-2.5 px-2 text-center">ความคืบหน้า</th>
                       <th className="py-2.5 px-2 text-center">สถานะ</th>
                     </tr>
@@ -149,17 +150,17 @@ export const ExportPreviewModal = ({
                         <td className="py-2.5 px-2 text-[#564337]">{p.dept}</td>
                         <td className="py-2.5 px-2 text-center">
                           <span className="px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 text-[10px] font-bold uppercase">
-                            {p.quarter}
+                            ไตรมาส {p.quarter.slice(1)}
                           </span>
                         </td>
                         <td className="py-2.5 px-3 text-right font-bold tabular-nums">
-                          ฿{p.allocated.toLocaleString()}
+                          {formatMoney(p.allocated, false)}
                         </td>
                         <td className="py-2.5 px-3 text-right font-bold text-[#366847] tabular-nums">
-                          ฿{p.spent.toLocaleString()}
+                          {formatMoney(p.spent, false)}
                         </td>
-                        <td className="py-2.5 px-2 text-center font-bold">
-                          {p.completionPct}%
+                        <td className="py-2.5 px-2 text-center font-bold tabular-nums">
+                          {formatPercent(p.allocated > 0 ? (p.spent / p.allocated) * 100 : p.completionPct)}
                         </td>
                         <td className="py-2.5 px-2 text-center">
                           <span
@@ -198,7 +199,7 @@ export const ExportPreviewModal = ({
               className="px-5 py-2.5 rounded-xl bg-[#e87722] hover:bg-[#994700] text-white font-bold text-xs shadow-sm flex items-center gap-1.5 cursor-pointer transition-all"
             >
               <span className="material-symbols-outlined text-[18px]">print</span>
-              พิมพ์รายงานนี้ทันที
+              PDF
             </button>
           </div>
         </div>

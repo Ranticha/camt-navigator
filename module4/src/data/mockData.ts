@@ -26,6 +26,12 @@ export interface ProjectItem {
   fund3D?: string;
   act3D?: string;
   id3D?: string;
+  isCarryOver?: boolean;
+  carryOverAmount?: number;
+  carryOverReason?: string;
+  refundAmount?: number;
+  refundConfirmedBy?: string;
+  refundConfirmedAt?: string;
 }
 
 export interface ProjectCommitteeMember {
@@ -131,11 +137,11 @@ export interface CommitmentItem {
 }
 
 export const INITIAL_COMMITMENTS: CommitmentItem[] = [
-  { no: 'PO-2569-DG01', title: 'ค่าพาหนะและที่พักศึกษาดูงานดิจิทัลเกม (2569-DG-P1-001)', vendor: 'บจก. ทราเวล คอนเน็คชั่น แอนด์ ทรานสปอร์ต', amt: '฿310,440', amountNumber: 310440, status: 'ตรวจรับแล้ว รอเบิกจ่าย' },
-  { no: 'PO-2569-041', title: 'ชุดเซิร์ฟเวอร์ Cloud Lab SE', vendor: 'บจก. สยามเน็ตเวิร์ก โซลูชั่นส์', amt: '฿680,000', amountNumber: 680000, status: 'รอตรวจรับ (ส่งมอบ 80%)' },
-  { no: 'PO-2569-038', title: 'ลิขสิทธิ์ซอฟต์แวร์แอนิเมชัน ANIM', vendor: 'บจก. ดิจิทัล ซิสเต็มส์ คอนซัลติ้ง', amt: '฿520,000', amountNumber: 520000, status: 'ตรวจรับแล้ว รอเบิกจ่าย' },
-  { no: 'PO-2569-035', title: 'จ้างพัฒนาระบบ Hybrid Learning DTM', vendor: 'บจก. อินโนเวทีฟ เอ็ดดูเทค', amt: '฿380,000', amountNumber: 380000, status: 'ดำเนินงานงวด 2' },
-  { no: 'PO-2569-029', title: 'ชุดอุปกรณ์เซนเซอร์ IoT ห้อง FabLab DII', vendor: 'หจก. ลานนา ไมโครเทค', amt: '฿295,000', amountNumber: 295000, status: 'ส่งมอบครบถ้วน รอเบิกจ่าย' },
+  { no: 'PO-2569-DG01', title: 'ค่าพาหนะและที่พักศึกษาดูงานดิจิทัลเกม (2569-DG-P1-001)', vendor: 'บจก. ทราเวล คอนเน็คชั่น แอนด์ ทรานสปอร์ต', amt: '310,440.00 บาท', amountNumber: 310440, status: 'อนุมัติเบิกจ่ายเรียบร้อย (ERP Cleared)' },
+  { no: 'PO-2569-041', title: 'ชุดเซิร์ฟเวอร์ Cloud Lab SE', vendor: 'บจก. สยามเน็ตเวิร์ก โซลูชั่นส์', amt: '680,000.00 บาท', amountNumber: 680000, status: 'รอตรวจรับ (ส่งมอบ 80.00%)' },
+  { no: 'PO-2569-038', title: 'ลิขสิทธิ์ซอฟต์แวร์แอนิเมชัน ANIM', vendor: 'บจก. ดิจิทัล ซิสเต็มส์ คอนซัลติ้ง', amt: '520,000.00 บาท', amountNumber: 520000, status: 'ตรวจรับแล้ว รอเบิกจ่าย' },
+  { no: 'PO-2569-035', title: 'จ้างพัฒนาระบบ Hybrid Learning DTM', vendor: 'บจก. อินโนเวทีฟ เอ็ดดูเทค', amt: '380,000.00 บาท', amountNumber: 380000, status: 'ดำเนินงานงวด 2' },
+  { no: 'PO-2569-029', title: 'ชุดอุปกรณ์เซนเซอร์ IoT ห้อง FabLab DII', vendor: 'หจก. ลานนา ไมโครเทค', amt: '295,000.00 บาท', amountNumber: 295000, status: 'ส่งมอบครบถ้วน รอเบิกจ่าย' },
 ];
 
 export interface StrategicCategory {
@@ -158,7 +164,7 @@ export const INITIAL_CATEGORIES: StrategicCategory[] = [
 
 export const INITIAL_DEPARTMENTS: DepartmentSummary[] = [
   { code: 'EDU-01', name: 'หน่วยบริหารการศึกษา', en: 'Education Administration Unit', prjCount: 2, share: '3.6%', amount: 783750, spent: 359887, head: 'ผู้รับผิดชอบ (รอระบุ)' },
-  { code: 'EDU-02', name: 'หน่วยกิจการนักศึกษา & INTER UNIT', en: 'Student Affairs & Inter Unit', prjCount: 1, share: '1.2%', amount: 268125, spent: 182800, head: 'ผู้รับผิดชอบ (รอระบุ)' },
+  { code: 'EDU-02', name: 'หน่วยกิจการนักศึกษา & INTER UNIT', en: 'Student Affairs & Inter Unit', prjCount: 1, share: '1.2%', amount: 268125, spent: 182800, head: 'ดร. นันทกร พรพิมล' },
   { code: 'EDU-03', name: 'หน่วยประชาสัมพันธ์ PR & Marketing', en: 'PR & Marketing Unit', prjCount: 5, share: '1.4%', amount: 296875, spent: 206301, head: 'ผู้รับผิดชอบ (รอระบุ)' },
   { code: 'EDU-04', name: 'ศูนย์ WIL & BRIDGE', en: 'WIL & BRIDGE Center', prjCount: 4, share: '2.5%', amount: 534375, spent: 208882, head: 'ผู้รับผิดชอบ (รอระบุ)' },
   { code: 'EDU-05', name: 'ห้องสร้างสรรค์', en: 'Creative Room', prjCount: 4, share: '2.4%', amount: 515625, spent: 424378, head: 'ผู้รับผิดชอบ (รอระบุ)' },
@@ -166,10 +172,10 @@ export const INITIAL_DEPARTMENTS: DepartmentSummary[] = [
   { code: 'ADM-02', name: 'หน่วยธุรการสารบรรณ', en: 'General Administration Unit', prjCount: 2, share: '2.6%', amount: 212234, spent: 126188, head: 'ผู้รับผิดชอบ (รอระบุ)' },
   { code: 'ADM-03', name: 'หน่วยคอมพิวเตอร์และพัฒนาระบบ', en: 'IT & System Development Unit', prjCount: 10, share: '3.0%', amount: 242553, spent: 242553, head: 'ผู้รับผิดชอบ (รอระบุ)' },
   { code: 'ADM-04', name: 'หน่วยอาคารและสถานที่', en: 'Building & Facility Unit', prjCount: 1, share: '1.9%', amount: 151596, spent: 128913, head: 'ผู้รับผิดชอบ (รอระบุ)' },
-  { code: 'PLN-01', name: 'หน่วยนโยบายและแผนฯ', en: 'Policy & Planning Unit', prjCount: 6, share: '2.5%', amount: 204654, spent: 92595, head: 'ผู้รับผิดชอบ (รอระบุ)' },
-  { code: 'RES-01', name: 'หน่วยวิจัย', en: 'Research Unit', prjCount: 6, share: '1.5%', amount: 506667, spent: 205932, head: 'ผู้รับผิดชอบ (รอระบุ)' },
-  { code: 'RES-02', name: 'หน่วยวิเทศสัมพันธ์', en: 'International Relations Unit', prjCount: 2, share: '3.0%', amount: 1013333, spent: 984889, head: 'ผู้รับผิดชอบ (รอระบุ)' },
-  { code: 'FIN-01', name: 'หน่วยการเงินและบัญชี', en: 'Finance & Accounting Unit', prjCount: 10, share: '2.4%', amount: 197074, spent: 183335, head: 'ผู้รับผิดชอบ (รอระบุ)' },
+  { code: 'PLN-01', name: 'หน่วยนโยบายและแผน', en: 'Policy & Planning Unit', prjCount: 6, share: '2.5%', amount: 204654, spent: 92595, head: 'ผู้รับผิดชอบ (รอระบุ)' },
+  { code: 'RES-01', name: 'หน่วยวิจัย', en: 'Research Unit', prjCount: 6, share: '1.5%', amount: 506667, spent: 205932, head: 'ศ.ดร. สมชาย มงคลศิลป์' },
+  { code: 'RES-02', name: 'หน่วยวิเทศสัมพันธ์', en: 'International Relations Unit', prjCount: 2, share: '3.0%', amount: 1013333, spent: 984889, head: 'ผศ.ดร. นันทกร อินเตอร์' },
+  { code: 'FIN-01', name: 'หน่วยการเงินและบัญชี', en: 'Finance & Accounting Unit', prjCount: 10, share: '2.4%', amount: 197074, spent: 183335, head: 'เจ้าหน้าที่งบ (หัวหน้าทีมงบประมาณ)' },
   { code: 'FIN-02', name: 'หน่วยพัสดุ', en: 'Procurement Unit', prjCount: 8, share: '4.1%', amount: 333511, spent: 143399, head: 'ผู้รับผิดชอบ (รอระบุ)' },
   { code: 'DITC', name: 'ศูนย์ DITC', en: 'DITC Center', prjCount: 7, share: '1.4%', amount: 475000, spent: 353036, head: 'ผู้รับผิดชอบ (รอระบุ)' },
   { code: 'CEN', name: 'ส่วนกลางวิทยาลัย (งบสำรองจ่าย/กองทุนพัฒนา)', en: 'Central Fund & Development', prjCount: 10, share: '3.1%', amount: 127193, spent: 96895, head: 'ผู้รับผิดชอบ (รอระบุ)' },
@@ -186,18 +192,19 @@ export const INITIAL_DEPARTMENTS: DepartmentSummary[] = [
   { code: 'MST-DTM-GAM', name: 'ป.โท DTM : เกมดิจิทัล', en: 'M.Sc. DTM - Digital Games', prjCount: 6, share: '3.3%', amount: 134901, spent: 72140, head: 'ผู้รับผิดชอบ (รอระบุ)' },
   { code: 'MST-DTM-ANI', name: 'ป.โท DTM : แอนิเมชันและวิชวลเอฟเฟกต์', en: 'M.Sc. DTM - Animation & Visual Effects', prjCount: 4, share: '4.3%', amount: 177299, spent: 173940, head: 'ผู้รับผิดชอบ (รอระบุ)' },
   { code: 'MST-DTM-TOU', name: 'ป.โท DTM : เทคโนโลยีการท่องเที่ยว', en: 'M.Sc. DTM - Tourism Technology', prjCount: 6, share: '2.2%', amount: 88650, spent: 72609, head: 'ผู้รับผิดชอบ (รอระบุ)' },
-  { code: 'MST-DTM-LAB', name: 'ป.โท DTM : แลปวิจัยนักศึกษา', en: 'M.Sc. DTM - Student Research Lab', prjCount: 7, share: '3.7%', amount: 150319, spent: 66621, head: 'ผู้รับผิดชอบ (รอระบุ)' },
+  { code: 'MST-DTM-LAB', name: 'ป.โท DTM : ห้องปฏิบัติการวิจัยนักศึกษา', en: 'M.Sc. DTM - Student Research Lab', prjCount: 7, share: '3.7%', amount: 150319, spent: 66621, head: 'ผู้รับผิดชอบ (รอระบุ)' },
   { code: 'MST-DTM-CEN', name: 'ป.โท DTM (งบประมาณกลาง)', en: 'M.Sc. DTM - Central Budget', prjCount: 3, share: '2.4%', amount: 96358, spent: 85250, head: 'ผู้รับผิดชอบ (รอระบุ)' },
-  { code: 'BSC-SE', name: 'ป.ตรี หลักสูตรวิศวกรรมซอฟต์แวร์ (นานาชาติ)', en: 'B.Sc. Software Engineering (Intl)', prjCount: 9, share: '2.4%', amount: 100213, spent: 88809, head: 'ผู้รับผิดชอบ (รอระบุ)' },
-  { code: 'BSC-ANI', name: 'ป.ตรี หลักสูตรแอนิเมชันและวิชวลเอฟเฟกต์', en: 'B.Sc. Animation & Visual Effects', prjCount: 7, share: '4.4%', amount: 181153, spent: 114363, head: 'ผู้รับผิดชอบ (รอระบุ)' },
-  { code: 'BSC-MMIT', name: 'ป.ตรี หลักสูตรการจัดการสมัยใหม่ฯ', en: 'B.Sc. Modern Management & IT', prjCount: 4, share: '1.7%', amount: 69378, spent: 49402, head: 'ผู้รับผิดชอบ (รอระบุ)' },
-  { code: 'BSC-DG', name: 'ป.ตรี หลักสูตรดิจิทัลเกม', en: 'B.Sc. Digital Games', prjCount: 2, share: '1.2%', amount: 50106, spent: 48596, head: 'ผู้รับผิดชอบ (รอระบุ)' },
-  { code: 'BSC-DII', name: 'ป.ตรี หลักสูตรบูรณาการอุตสาหกรรมดิจิทัล', en: 'B.Sc. Digital Industry Integration', prjCount: 3, share: '4.7%', amount: 192716, spent: 87830, head: 'ผู้รับผิดชอบ (รอระบุ)' },
-  { code: 'BSC-DF', name: 'ป.ตรี หลักสูตรภาพยนตร์ดิจิตอล', en: 'B.Sc. Digital Film', prjCount: 7, share: '4.5%', amount: 185007, spent: 71232, head: 'ผู้รับผิดชอบ (รอระบุ)' },
+  { code: 'BSC-SE', name: 'ป.ตรี หลักสูตรวิศวกรรมซอฟต์แวร์ (นานาชาติ)', en: 'B.Sc. Software Engineering (Intl)', prjCount: 9, share: '2.4%', amount: 100213, spent: 88809, head: 'รศ.ดร. อนันต์ วรคุณากร' },
+  { code: 'BSC-ANI', name: 'ป.ตรี หลักสูตรแอนิเมชันและวิชวลเอฟเฟกต์', en: 'B.Sc. Animation & Visual Effects', prjCount: 7, share: '4.4%', amount: 181153, spent: 114363, head: 'ผศ. ศุภลักษณ์ กิจสุวรรณ' },
+  { code: 'BSC-MMIT', name: 'ป.ตรี หลักสูตรการจัดการสมัยใหม่และเทคโนโลยีสารสนเทศ', en: 'B.Sc. Modern Management & IT', prjCount: 4, share: '1.7%', amount: 69378, spent: 49402, head: 'ผู้รับผิดชอบ (รอระบุ)' },
+  { code: 'BSC-DG', name: 'ป.ตรี หลักสูตรดิจิทัลเกม', en: 'B.Sc. Digital Games', prjCount: 2, share: '1.2%', amount: 50106, spent: 48596, head: 'ผศ.ดร. ธีรวัฒน์ กำเนิดศิริ' },
+  { code: 'BSC-DII', name: 'ป.ตรี หลักสูตรบูรณาการอุตสาหกรรมดิจิทัล', en: 'B.Sc. Digital Industry Integration', prjCount: 3, share: '4.7%', amount: 192716, spent: 87830, head: 'อ.ดร. ธีรภัทร์ ภัทรชัย' },
+  { code: 'BSC-DF', name: 'ป.ตรี หลักสูตรภาพยนตร์ดิจิทัล', en: 'B.Sc. Digital Film', prjCount: 7, share: '4.5%', amount: 185007, spent: 71232, head: 'ผู้รับผิดชอบ (รอระบุ)' },
 ];
 
 type ProjectQuarter = 'q1' | 'q2' | 'q3' | 'q4';
-const quarters: ProjectQuarter[] = ['q3', 'q2', 'q1', 'q4'];
+// Quarter 4 has not started yet — all active fiscal year projects up to current period belong to Q1, Q2, Q3
+const quarters: ProjectQuarter[] = ['q3', 'q2', 'q1', 'q3'];
 const periodLabels: Record<string, string> = {
   q1: 'ต.ค. - ธ.ค. 2568',
   q2: 'ม.ค. - มี.ค. 2569',
@@ -251,7 +258,7 @@ const projectThemes: Record<string, string[]> = {
   academic: [
     'โครงการพัฒนาหลักสูตรและการเรียนรู้ดิจิทัล',
     'โครงการอบรมสมรรถนะวิชาชีพและเทคโนโลยีขั้นสูง',
-    'โครงการจัดหาและบำรุงรักษาอุปกรณ์แล็บปฏิบัติการ',
+    'โครงการจัดหาและบำรุงรักษาอุปกรณ์ห้องปฏิบัติการ',
     'โครงการส่งเสริมการเรียนรู้เชิงบูรณาการสู่สากล',
   ],
   research: [
@@ -288,7 +295,7 @@ const flagshipMap: Record<string, Partial<ProjectItem>[]> = {
       title: 'โครงการปรับปรุงห้องปฏิบัติการ AI & Software Architecture',
       head: 'รศ.ดร. อนันต์ วรคุณากร',
       quarter: 'q3',
-      description: 'จัดซื้อเซิร์ฟเวอร์ AI และปรับปรุงระบบเน็ตเวิร์ก 10Gbps ห้อง CAMT 412 สำหรับงานวิจัยและการเรียนการสอนซอฟต์แวร์สถาปัตยกรรมระดับสูง',
+      description: 'จัดซื้อเซิร์ฟเวอร์ AI และปรับปรุงระบบเครือข่ายความเร็วสูง 10Gbps ห้อง CAMT 412 สำหรับงานวิจัยและการเรียนการสอนซอฟต์แวร์สถาปัตยกรรมระดับสูง',
     },
   ],
   'BSC-DG': [
@@ -318,7 +325,7 @@ const flagshipMap: Record<string, Partial<ProjectItem>[]> = {
       code: 'PRJ-2569-Q4-03',
       title: 'โครงการทุนวิจัย Seed Fund สำหรับอาจารย์รุ่นใหม่และนักวิจัยหลังปริญญาเอก',
       head: 'ศ.ดร. สมชาย มงคลศิลป์',
-      quarter: 'q4',
+      quarter: 'q3',
       description: 'จัดสรรทุนวิจัยนำร่องโครงการต่อยอดเชิงพาณิชย์และตีพิมพ์วารสาร Q1 Top Tier',
     },
   ],
@@ -613,48 +620,57 @@ const buildAllSyncedProjects = (): ProjectItem[] => {
       prjsInCat.forEach((p) => {
         const flagship = flagships[p.i] || null;
         let q: ProjectQuarter = flagship?.quarter || ((dept.prjCount === 1 || p.i === 0) ? 'q3' : quarters[(dIdx * 2 + p.i) % quarters.length]);
-        if (q === 'q4' && cellR <= 0) q = 'q3';
+        if (q === 'q4') q = 'q3';
         if (dept.code === 'RES-02') q = p.i === 0 ? 'q2' : 'q3';
         p.quarter = q;
       });
 
-      const nonQ4 = prjsInCat.filter(p => p.quarter !== 'q4');
-      let nonQ4Count = nonQ4.length;
-      if (nonQ4Count === 0 && cellS > 0) {
+      // Ensure at least one Q3 project exists whenever there is remaining unspent budget (cellR > 0),
+      // so Q1 and Q2 projects are always 100% completed (spent === allocated).
+      let q3Prjs = prjsInCat.filter(p => p.quarter === 'q3');
+      if (q3Prjs.length === 0 && cellR > 0) {
         prjsInCat[0].quarter = 'q3';
-        nonQ4Count = 1;
+        q3Prjs = [prjsInCat[0]];
       }
 
-      const baseSpent = nonQ4Count > 0 ? Math.floor(cellS / nonQ4Count) : 0;
-      const spentRem = nonQ4Count > 0 ? cellS - baseSpent * nonQ4Count : 0;
+      const totalCount = prjsInCat.length;
+      const baseSpent = totalCount > 0 ? Math.floor(cellS / totalCount) : 0;
+      const spentRem = totalCount > 0 ? cellS - baseSpent * totalCount : 0;
 
-      const baseR = prjsInCat.length > 0 ? Math.floor(cellR / prjsInCat.length) : 0;
-      const remR = prjsInCat.length > 0 ? cellR - baseR * prjsInCat.length : 0;
+      const q3Count = q3Prjs.length;
+      const baseR = q3Count > 0 ? Math.floor(cellR / q3Count) : 0;
+      const remR = q3Count > 0 ? cellR - baseR * q3Count : 0;
 
-      let assignedNonQ4 = 0;
+      const activeFlagshipCodes = new Set([
+        'PRJ-2569-SE01',
+        'PRJ-2569-DII02',
+        'PRJ-2569-STU01',
+        'PRJ-2569-RES01',
+      ]);
+
+      let assignedQ3 = 0;
       prjsInCat.forEach((p, idxInCat) => {
-        let spent = 0;
-        if (p.quarter !== 'q4') {
-          spent = assignedNonQ4 === 0 ? baseSpent + spentRem : baseSpent;
-          assignedNonQ4++;
+        let spent = idxInCat === 0 ? baseSpent + spentRem : baseSpent;
+        let rShare = 0;
+        if (p.quarter === 'q3' && q3Count > 0) {
+          rShare = assignedQ3 === 0 ? baseR + remR : baseR;
+          assignedQ3++;
         }
-        const rShare = idxInCat === 0 ? baseR + remR : baseR;
-        const alloc = spent + rShare;
+        let alloc = spent + rShare;
 
         const themes = projectThemes[cat] || projectThemes.academic;
         const theme = themes[p.i % themes.length];
         const flagship = flagships[p.i] || null;
 
-        const pct = alloc > 0 ? Math.min(100, Math.round((spent / alloc) * 100)) : 0;
-        const status: ProjectItem['status'] =
-          p.quarter === 'q1' || p.quarter === 'q2'
-            ? 'approved'
-            : p.quarter === 'q3'
-              ? (pct >= 80 ? 'approved' : 'active')
-              : 'pending';
+        // Ensure the 4 active Q3 flagship projects have remaining budget in process
+        if (flagship?.code && activeFlagshipCodes.has(flagship.code) && p.quarter === 'q3' && rShare === 0 && alloc > 0) {
+          spent = Math.round(alloc * 0.68);
+        }
 
-        const completionPct =
-          p.quarter === 'q1' ? 100 : p.quarter === 'q2' ? 92 : p.quarter === 'q3' ? pct : 0;
+        const pct = alloc > 0 ? Math.min(100, Math.round((spent / alloc) * 100)) : 100;
+        const isCompleted = p.quarter === 'q1' || p.quarter === 'q2' || spent >= alloc;
+        const status: ProjectItem['status'] = isCompleted ? 'approved' : 'active';
+        const completionPct = isCompleted ? 100 : pct;
 
         const project: ProjectItem = {
           id: flagship?.id || `prj-${dept.code.toLowerCase().replace(/[^a-z0-9]/g, '-')}-${p.i + 1}`,
@@ -686,6 +702,163 @@ const buildAllSyncedProjects = (): ProjectItem[] => {
 export const INITIAL_PROJECTS: ProjectItem[] = buildAllSyncedProjects();
 export const ALL_SYNCED_PROJECTS: ProjectItem[] = INITIAL_PROJECTS;
 
+// Shared Single Source of Truth helpers for project financial status across Executive, Budget Officer, and Project Owner
+export const isProjectClosed = (prj: ProjectItem): boolean =>
+  prj.quarter === 'q1' ||
+  prj.quarter === 'q2' ||
+  (prj.status === 'approved' && prj.allocated <= prj.spent);
+
+export const isProjectOverdue = (prj: ProjectItem): boolean =>
+  !isProjectClosed(prj) && prj.quarter === 'q3' && prj.completionPct < 55;
+
+export const deriveProjectEncumbered = (prj: ProjectItem): number => {
+  if (isProjectClosed(prj) || prj.quarter !== 'q3') return 0;
+  return Math.round(Math.max(0, prj.allocated - prj.spent) * 0.35);
+};
+
+export interface ProjectWeeklySummary {
+  thisWeekSpent: number;
+  nextWeekPlanned: number;
+  thisWeekLabel: string;
+  nextWeekLabel: string;
+  nextWeekNote: string;
+}
+
+const WEEKLY_NEXT_ACTIVITIES = [
+  'เบิกจ่ายค่าวัสดุและอุปกรณ์ตามแผน',
+  'ชำระงวดงานจ้างเหมาบริการและวิทยากร',
+  'เคลียร์ใบสำคัญเงินยืมทดรองจ่าย',
+  'ตรวจรับพัสดุและตั้งเบิกในระบบ e-Procurement',
+  'สรุปค่าใช้จ่ายเดินทางและที่พักกิจกรรม',
+];
+
+export const getProjectWeeklySummary = (prj: ProjectItem): ProjectWeeklySummary => {
+  const closed = isProjectClosed(prj);
+  const remaining = Math.max(0, prj.allocated - prj.spent);
+  let hash = 0;
+  for (let i = 0; i < prj.code.length; i++) hash = (hash * 31 + prj.code.charCodeAt(i)) >>> 0;
+
+  if (closed) {
+    return {
+      thisWeekSpent: 0,
+      nextWeekPlanned: 0,
+      thisWeekLabel: 'สัปดาห์นี้ (16–22 พ.ค. 69)',
+      nextWeekLabel: 'สัปดาห์หน้า (23–29 พ.ค. 69)',
+      nextWeekNote: 'ปิดโครงการเรียบร้อยแล้ว',
+    };
+  }
+
+  if (prj.quarter === 'q4') {
+    const plannedFirst = Math.round((prj.allocated * (0.04 + (hash % 4) * 0.01)) / 100) * 100;
+    return {
+      thisWeekSpent: 0,
+      nextWeekPlanned: plannedFirst,
+      thisWeekLabel: 'สัปดาห์นี้ (16–22 พ.ค. 69)',
+      nextWeekLabel: 'สัปดาห์หน้า (23–29 พ.ค. 69)',
+      nextWeekNote: 'เตรียมเปิดโครงการงวดไตรมาส 4',
+    };
+  }
+
+  const thisWeekRatio = 0.06 + (hash % 7) * 0.015;
+  const nextWeekRatio = 0.08 + ((hash >> 3) % 8) * 0.02;
+  const thisWeekSpent = Math.min(prj.spent, Math.round((prj.allocated * thisWeekRatio) / 100) * 100);
+  const nextWeekPlanned = Math.min(remaining, Math.round((remaining * nextWeekRatio) / 100) * 100);
+
+  return {
+    thisWeekSpent,
+    nextWeekPlanned,
+    thisWeekLabel: 'สัปดาห์นี้ (16–22 พ.ค. 69)',
+    nextWeekLabel: 'สัปดาห์หน้า (23–29 พ.ค. 69)',
+    nextWeekNote: remaining > 0 ? WEEKLY_NEXT_ACTIVITIES[hash % WEEKLY_NEXT_ACTIVITIES.length] : 'เบิกจ่ายครบตามกรอบแล้ว',
+  };
+};
+
+export interface ProjectRefundInfo {
+  remaining: number;
+  refunded: number;
+  confirmedBy: string | null;
+  confirmedDate: string | null;
+  status: 'confirmed' | 'pending' | 'none';
+}
+
+const REFUND_CONFIRMERS = [
+  'นางสาวสมใจ รักษ์คลัง (การเงิน)',
+  'เจ้าหน้าที่งบประมาณ (งานแผนและงบ)',
+  'ผศ.ดร. พัฒนพงษ์ (รองคณบดีฯ)',
+];
+
+export const getProjectRefundInfo = (prj: ProjectItem): ProjectRefundInfo => {
+  const remaining = Math.max(0, prj.allocated - prj.spent);
+  if (typeof prj.refundAmount === 'number') {
+    return {
+      remaining,
+      refunded: prj.refundAmount,
+      confirmedBy: prj.refundConfirmedBy || null,
+      confirmedDate: prj.refundConfirmedAt || null,
+      status: prj.refundAmount > 0 ? (prj.refundConfirmedBy ? 'confirmed' : 'pending') : 'none',
+    };
+  }
+
+  let hash = 0;
+  for (let i = 0; i < prj.code.length; i++) hash = (hash * 17 + prj.code.charCodeAt(i)) >>> 0;
+
+  if (isProjectClosed(prj)) {
+    const refunded = Math.max(0, Math.round((prj.allocated * (0.03 + (hash % 5) * 0.01)) / 100) * 100);
+    const dates = ['28 ธ.ค. 68', '15 ม.ค. 69', '27 มี.ค. 69', '2 เม.ย. 69'];
+    return {
+      remaining,
+      refunded,
+      confirmedBy: REFUND_CONFIRMERS[hash % REFUND_CONFIRMERS.length],
+      confirmedDate: dates[hash % dates.length],
+      status: 'confirmed',
+    };
+  }
+
+  if (prj.quarter === 'q3' && hash % 4 === 0 && remaining > 0) {
+    const refunded = Math.round((remaining * 0.1) / 100) * 100;
+    return {
+      remaining,
+      refunded,
+      confirmedBy: REFUND_CONFIRMERS[hash % 2],
+      confirmedDate: '12 พ.ค. 69',
+      status: 'confirmed',
+    };
+  }
+
+  return {
+    remaining,
+    refunded: 0,
+    confirmedBy: null,
+    confirmedDate: null,
+    status: 'none',
+  };
+};
+
+export interface QuarterBudgetStatus {
+  allocated: number;
+  spent: number;
+  encumbered: number;
+  netBalance: number;
+  isOverBudget: boolean;
+  overBudgetCount: number;
+}
+
+export const getQuarterBudgetStatus = (items: ProjectItem[]): QuarterBudgetStatus => {
+  const allocated = items.reduce((s, p) => s + p.allocated, 0);
+  const spent = items.reduce((s, p) => s + p.spent, 0);
+  const encumbered = items.reduce((s, p) => s + deriveProjectEncumbered(p), 0);
+  const netBalance = allocated - spent - encumbered;
+  const overBudgetCount = items.filter((p) => p.spent + deriveProjectEncumbered(p) > p.allocated).length;
+  return {
+    allocated,
+    spent,
+    encumbered,
+    netBalance,
+    isOverBudget: netBalance < 0,
+    overBudgetCount,
+  };
+};
+
 export const OFFICIAL_REPORT_2569_DG_P1_001: OfficialProjectReportData = {
   projectCode: '2569-DG-P1-001',
   fund3D: '0201001',
@@ -702,18 +875,18 @@ export const OFFICIAL_REPORT_2569_DG_P1_001: OfficialProjectReportData = {
     { name: 'ผู้ช่วยศาสตราจารย์ ดร.รัศมิ์ลภัส สุตีคา', role: 'ผู้เห็นชอบโครงการ' },
     { name: 'ผู้ช่วยศาสตราจารย์ ดร.วรวิชญ์ จันทร์ฉาย', role: 'ผู้อนุมัติโครงการ' },
   ],
-  rationale: `เนื่องด้วยหลักสูตรดิจิทัลเกม วิทยาลัยศิลปะ สื่อ และเทคโนโลยี มหาวิทยาลัยเชียงใหม่ ได้มีการจัดการเรียนการสอนในหลักสูตรวิทยาศาสตร บัณฑิตสาขาวิชาดิจิทัลเกม ตั้งแต่ปีการศึกษา 2562 ซึ่งในหลักสูตรฯ เป็นการจัดการเรียนการสอนในภาคทฤษฎีและปฏิบัติเป็นส่วนใหญ่ แต่ในทางปฏิบัติจริง นักศึกษาจำเป็นต้องทราบถึงรูปแบบการทำงานและการบริหารจัดการในการประกอบวิชาชีพจริงด้วย เพื่อให้การเรียนการสอนบรรลุวัตถุประสงค์ตามหลักสูตร จำเป็นต้องมีการศึกษาข้อมูล รูปแบบการจัดการ การบริหารงานในสถานประกอบการทางธุรกิจจริง ทั้งนี้เพื่อจะได้ทราบว่าความรู้ทางทฤษฎีที่ได้ศึกษามานั้น มีการนำมาปรับใช้ให้เหมาะสมกับสภาพแวดล้อมในการปฏิบัติงานจริงได้อย่างไร ในด้านต่างๆ ของกระบวนการ ตัวอย่างเช่น ขั้นตอนเตรียมการผลิต ขั้นตอนการผลิต และขั้นตอนหลังการผลิตงานด้านดิจิทัลเกม ของสถานประกอบการจริงเป็นอย่างไร ดังนั้นเพื่อให้การเรียนการสอนในหลักสูตรดิจิทัลเกม ประสบผลสำเร็จ ทางหลักสูตรฯ จึงได้จัดโครงการศึกษาดูงานของนักศึกษาหลักสูตรดิจิทัลเกม ชั้นปีที่ 3 ขึ้น ทั้งนี้ได้รับการตอบรับจากทางสถานประกอบการธุรกิจ และแหล่งเรียนรู้ที่จะเสริมทักษะการสร้างสรรค์และแรงบันดาลใจของนักศึกษาได้ การศึกษาดูงานในครั้งนี้ นักศึกษาจะได้รับทราบถึงประสบการณ์ในการทำงานจริง และสามารถนำความรู้ที่ได้มาประยุกต์ใช้กับการทำงานในหน้าที่ของตนได้อย่างมีประสิทธิภาพ และมีทัศนะคติที่ดีต่อการทำงาน อีกทั้งได้เป็นการแลกเปลี่ยนความรู้และผลงานกับสถาบันการศึกษาที่มีการเรียนการสอนลักษณะเดียวกันอีกด้วย`,
+  rationale: `เนื่องด้วยวิทยาลัยศิลปะ สื่อ และเทคโนโลยี มหาวิทยาลัยเชียงใหม่ จัดการเรียนการสอนในหลักสูตรวิทยาศาสตรบัณฑิต สาขาวิชาดิจิทัลเกม ตั้งแต่ปีการศึกษา 2562 โดยมุ่งเน้นภาคทฤษฎีควบคู่การปฏิบัติ ทั้งนี้ ในการปฏิบัติงานจริงนักศึกษาจำเป็นต้องเข้าใจรูปแบบการบริหารจัดการในสถานประกอบการ เพื่อนำองค์ความรู้ทางทฤษฎีมาประยุกต์ให้เหมาะสมกับสภาพแวดล้อมวิชาชีพ อาทิ ขั้นตอนเตรียมการผลิต การผลิต และหลังการผลิตด้านดิจิทัลเกม ในการนี้ เพื่อให้การจัดการเรียนการสอนบรรลุวัตถุประสงค์ หลักสูตรจึงจัดโครงการศึกษาดูงานสำหรับนักศึกษาชั้นปีที่ 3 ณ สถานประกอบการและแหล่งเรียนรู้ เพื่อเสริมสร้างประสบการณ์ตรง ทักษะสร้างสรรค์ และทัศนคติที่ดีต่อวิชาชีพ รวมถึงแลกเปลี่ยนองค์ความรู้ร่วมกับเครือข่ายสถานศึกษา`,
   objectives: [
     {
       id: 1,
-      objective: 'นักศึกษาได้รับทราบถึงประสบการณ์ในการทำงานจริง และมีทัศนะคติที่ดีต่อการปฏิบัติงานจริงของสถานประกอบการแต่ละแห่ง และสามารถนำความรู้ที่ได้มาประยุกต์ใช้กับการทำงานในหน้าที่ของตนได้อย่างมีประสิทธิภาพ',
-      kpi: 'นักศึกษาที่เข้าร่วมพึงพอใจจากประโยชน์ที่ได้รับ',
+      objective: 'นักศึกษาได้รับประสบการณ์จากการศึกษาดูงานและมีทัศนคติที่ดีต่อการปฏิบัติงานจริง สามารถนำความรู้ไปประยุกต์ใช้ในการปฏิบัติหน้าที่ได้อย่างมีประสิทธิภาพ',
+      kpi: 'นักศึกษาที่เข้าร่วมพึงพอใจต่อประโยชน์ที่ได้รับ',
       target: 80,
       unit: 'ร้อยละ',
     },
   ],
   benefits: [
-    'นักศึกษาได้รับทราบถึงประสบการณ์ในการทำงานจริง และมีทัศนะคติที่ดีต่อการทำงาน',
+    'นักศึกษาได้รับประสบการณ์จากการทำงานจริงและมีทัศนคติที่ดีต่อวิชาชีพ',
     'นักศึกษาได้ข้อมูลของสถานประกอบการแต่ละแห่งเพื่อใช้ในการตัดสินใจเลือกสถานที่ฝึกงาน',
     'ได้ความร่วมมือกับสถานประกอบการที่เกี่ยวข้อง',
   ],

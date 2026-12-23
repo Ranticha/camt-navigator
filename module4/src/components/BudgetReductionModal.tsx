@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { ProjectItem } from '../data/mockData';
+import { formatMoney } from '../utils/formatters';
 
 interface BudgetReductionModalProps {
   isOpen: boolean;
@@ -15,14 +16,14 @@ export const BudgetReductionModal = ({
   onConfirm,
 }: BudgetReductionModalProps) => {
   const [reduceAmount, setReduceAmount] = useState<string>('50000');
-  const [reason, setReason] = useState('โอนคืนเข้ากองทุนสำรองส่วนกลางเพื่อเตรียมงวด Q4');
+  const [reason, setReason] = useState('โอนคืนเข้ากองทุนสำรองส่วนกลางเพื่อเตรียมงวดไตรมาส 4');
 
   useEffect(() => {
     if (isOpen && project) {
       const remaining = project.allocated - project.spent;
       const defaultAmount = remaining > 0 ? Math.min(50000, remaining) : 0;
       setReduceAmount(defaultAmount > 0 ? defaultAmount.toString() : '');
-      setReason('โอนคืนเข้ากองทุนสำรองส่วนกลางเพื่อเตรียมงวด Q4');
+      setReason('โอนคืนเข้ากองทุนสำรองส่วนกลางเพื่อเตรียมงวดไตรมาส 4');
     }
   }, [isOpen, project]);
 
@@ -47,7 +48,7 @@ export const BudgetReductionModal = ({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!reduceAmount || isNaN(numericAmount) || numericAmount <= 0 || numericAmount > remaining) {
-      alert(`กรุณาระบุจำนวนเงินที่ถูกต้อง (ไม่เกินยอดคงเหลือ ฿${remaining.toLocaleString()})`);
+      alert(`กรุณาระบุจำนวนเงินที่ถูกต้อง (ไม่เกินยอดคงเหลือ ${formatMoney(remaining)})`);
       return;
     }
     onConfirm(project.id, numericAmount, reason);
@@ -78,16 +79,16 @@ export const BudgetReductionModal = ({
           <div className="bg-[#f1f4f9] p-3 rounded-xl space-y-1.5 text-xs">
             <div className="flex justify-between">
               <span className="text-[#564337]">งบจัดสรรเดิม:</span>
-              <span className="font-bold text-[#181c20]">฿{project.allocated.toLocaleString()}</span>
+              <span className="font-bold text-[#181c20] tabular-nums">{formatMoney(project.allocated)}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-[#564337]">เบิกจ่ายจริงไปแล้ว:</span>
-              <span className="font-bold text-[#366847]">฿{project.spent.toLocaleString()}</span>
+              <span className="font-bold text-[#366847] tabular-nums">{formatMoney(project.spent)}</span>
             </div>
             <div className="flex justify-between border-t border-[#ddc1b2]/30 pt-1">
               <span className="text-[#79564b] font-bold">คงเหลือปรับลดได้สูงสุด:</span>
-              <span className={`font-extrabold ${remaining <= 0 ? 'text-[#ba1a1a]' : 'text-[#e87722]'}`}>
-                ฿{remaining.toLocaleString()}
+              <span className={`font-extrabold tabular-nums ${remaining <= 0 ? 'text-[#ba1a1a]' : 'text-[#e87722]'}`}>
+                {formatMoney(remaining)}
               </span>
             </div>
           </div>
@@ -101,7 +102,7 @@ export const BudgetReductionModal = ({
               <div className="flex-1 text-xs">
                 <p className="font-bold text-[#ba1a1a]">ไม่มียอดงบประมาณคงเหลือสำหรับปรับลด</p>
                 <p className="text-[#564337] mt-1 leading-relaxed">
-                  โครงการนี้เบิกจ่ายครบตามกรอบงบประมาณแล้ว (฿{project.spent.toLocaleString()} / ฿{project.allocated.toLocaleString()}) จึงไม่สามารถทำรายการปรับลดหรือโอนคืนงบประมาณได้
+                  โครงการนี้เบิกจ่ายครบตามกรอบงบประมาณแล้ว ({formatMoney(project.spent)} / {formatMoney(project.allocated)}) จึงไม่สามารถทำรายการปรับลดหรือโอนคืนงบประมาณได้
                 </p>
               </div>
             </div>
@@ -119,7 +120,7 @@ export const BudgetReductionModal = ({
                 value={reduceAmount}
                 onChange={handleAmountChange}
                 onFocus={(e) => e.target.select()}
-                placeholder={remaining <= 0 ? 'ไม่สามารถปรับลดได้ (งบคงเหลือ ฿0)' : 'ระบุจำนวนเงิน'}
+                placeholder={remaining <= 0 ? 'ไม่สามารถปรับลดได้ (งบคงเหลือ 0.00 บาท)' : 'ระบุจำนวนเงิน'}
                 className={`w-full px-3 py-2 rounded-xl border font-bold text-sm outline-none transition-all ${
                   remaining <= 0
                     ? 'bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed'
@@ -138,7 +139,7 @@ export const BudgetReductionModal = ({
                   <div>
                     <p className="font-bold">ยอดเงินปรับลดเกินงบคงเหลือ</p>
                     <p className="text-[11px] text-[#564337] mt-0.5">
-                      คุณระบุ ฿{numericAmount.toLocaleString()} ซึ่งเกินยอดงบคงเหลือที่ปรับลดได้สูงสุด (฿{remaining.toLocaleString()}) โปรดระบุยอดไม่เกินจำนวนดังกล่าว
+                      คุณระบุ {formatMoney(numericAmount)} ซึ่งเกินยอดงบคงเหลือที่ปรับลดได้สูงสุด ({formatMoney(remaining)}) โปรดระบุยอดไม่เกินจำนวนดังกล่าว
                     </p>
                   </div>
                 </div>
@@ -156,7 +157,7 @@ export const BudgetReductionModal = ({
                         onClick={() => setReduceAmount(val.toString())}
                         className="px-2.5 py-1 rounded-lg bg-[#f1f4f9] hover:bg-[#e87722]/15 text-[#564337] hover:text-[#e87722] font-semibold text-[11px] transition-colors cursor-pointer border border-[#ddc1b2]/30"
                       >
-                        ฿{val.toLocaleString()}
+                        {formatMoney(val)}
                       </button>
                     ))}
                   <button
@@ -164,14 +165,14 @@ export const BudgetReductionModal = ({
                     onClick={() => setReduceAmount(remaining.toString())}
                     className="px-2.5 py-1 rounded-lg bg-[#e87722]/10 hover:bg-[#e87722] text-[#e87722] hover:text-white font-bold text-[11px] transition-colors cursor-pointer border border-[#e87722]/30"
                   >
-                    ทั้งหมด (฿{remaining.toLocaleString()})
+                    ทั้งหมด ({formatMoney(remaining)})
                   </button>
                 </div>
               )}
 
               {remaining > 0 && (
-                <span className="text-[11px] text-[#79564b] mt-1.5 block">
-                  งบประมาณใหม่หลังปรับลด: ฿{Math.max(0, project.allocated - numericAmount).toLocaleString()}
+                <span className="text-[11px] text-[#79564b] mt-1.5 block tabular-nums">
+                  งบประมาณใหม่หลังปรับลด: {formatMoney(Math.max(0, project.allocated - numericAmount))}
                 </span>
               )}
             </div>

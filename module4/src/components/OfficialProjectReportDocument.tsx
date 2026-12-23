@@ -260,31 +260,6 @@ export const OfficialProjectReportDocument = ({
             </span>
           </div>
 
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="text-[11px] text-[#79564b]">เลือกดูหน้า:</span>
-            {(['all', '1', '2', '3', '4', '5'] as const).map((mode) => (
-              <button
-                key={mode}
-                onClick={() => setViewMode(mode)}
-                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                  viewMode === mode
-                    ? 'bg-[#e87722] text-white shadow-xs'
-                    : 'bg-[#f1f4f9] text-[#564337] hover:bg-[#ebeef3]'
-                }`}
-              >
-                {mode === 'all' ? 'ทุกหน้า (1-5)' : `หน้า ${mode}`}
-              </button>
-            ))}
-
-            <button
-              onClick={() => window.print()}
-              className="ml-2 px-3 py-1 rounded-lg bg-[#FFF7F0] border border-[#ddc1b2] text-[#994700] hover:bg-[#ffdbc8] font-bold flex items-center gap-1 transition-colors cursor-pointer"
-              title="พิมพ์เอกสารราชการนี้"
-            >
-              <span className="material-symbols-outlined text-[16px]">print</span>
-              พิมพ์
-            </button>
-          </div>
         </div>
       )}
 
@@ -359,7 +334,7 @@ export const OfficialProjectReportDocument = ({
                     </thead>
                     <tbody className="divide-y divide-[#cbd5e1]">
                       {report.committee.map((c, idx) => (
-                        <tr key={idx} className="hover:bg-slate-50">
+                        <tr key={idx}>
                           <td className="py-1.5 px-3 border-r border-[#cbd5e1]">{c.name}</td>
                           <td className="py-1.5 px-3 text-center">{c.role}</td>
                         </tr>
@@ -419,7 +394,7 @@ export const OfficialProjectReportDocument = ({
                     </thead>
                     <tbody className="divide-y divide-[#cbd5e1]">
                       {report.objectives.map((obj) => (
-                        <tr key={obj.id} className="align-top hover:bg-slate-50">
+                        <tr key={obj.id} className="align-top">
                           <td className="py-2.5 px-2 text-center border-r border-[#cbd5e1]">
                             {obj.id}
                           </td>
@@ -493,7 +468,7 @@ export const OfficialProjectReportDocument = ({
                     </thead>
                     <tbody className="divide-y divide-[#cbd5e1]">
                       {report.actionPlan.map((plan, idx) => (
-                        <tr key={idx} className="hover:bg-slate-50">
+                        <tr key={idx}>
                           <td className="py-2 px-2 border-r border-[#cbd5e1] text-left">
                             {plan.item}
                           </td>
@@ -606,7 +581,7 @@ export const OfficialProjectReportDocument = ({
                 <table className="w-full text-xs border border-[#cbd5e1] border-collapse">
                   <tbody className="divide-y divide-[#cbd5e1]">
                     {report.participants.map((p) => (
-                      <tr key={p.id} className="hover:bg-slate-50">
+                      <tr key={p.id}>
                         <td className="py-2 px-3 border-r border-[#cbd5e1] w-20 text-center">
                           {p.id}
                         </td>
@@ -638,7 +613,7 @@ export const OfficialProjectReportDocument = ({
                     </thead>
                     <tbody className="divide-y divide-[#cbd5e1]">
                       {report.budgetItems.map((item, idx) => (
-                        <tr key={idx} className="hover:bg-slate-50">
+                        <tr key={idx}>
                           <td className="py-2 px-3 border-r border-[#cbd5e1]">
                             <div className="font-semibold text-[#0f172a]">
                               {item.exCode}-{item.categoryName}

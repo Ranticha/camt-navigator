@@ -1,34 +1,134 @@
-import { useState } from 'react';
-import { ProjectItem } from '../data/mockData';
+import { useMemo, useState } from 'react';
+import { INITIAL_CATEGORIES, INITIAL_DEPARTMENTS, ProjectItem, QuarterType } from '../data/mockData';
+import { ROLE_PROFILES, UserRole } from '../data/roleData';
+import {
+  ALL_STANDARD_SUBCATEGORIES,
+  computeExecutiveHealth,
+  getCarryOverMeta,
+  getProjectExpenseBreakdown,
+} from '../data/module4Data';
+import { formatMoney, formatPercent, formatCount } from '../utils/formatters';
 
 interface ReportsScreenProps {
-  onExportReport?: () => void;
+  currentRole?: UserRole;
+  unitHeadGroupLabel?: string;
+  onExportReport?: (customProjects?: ProjectItem[]) => void;
   onSignedSuccess: () => void;
   projects?: ProjectItem[];
   onExportProjectReport?: (prj: ProjectItem) => void;
+  onOpenProject?: (prj: ProjectItem) => void;
 }
 
+type ExportColumnKey =
+  | 'code'
+  | 'title'
+  | 'dept'
+  | 'quarter'
+  | 'subCategory'
+  | 'allocated'
+  | 'spent'
+  | 'remaining'
+  | 'pct'
+  | 'carryOver';
+
+const EXPORT_COLUMN_OPTIONS: { key: ExportColumnKey; label: string }[] = [
+  { key: 'code', label: 'รหัสโครงการ' },
+  { key: 'title', label: 'ชื่อโครงการ' },
+  { key: 'dept', label: 'หน่วยงาน' },
+  { key: 'quarter', label: 'ไตรมาส' },
+  { key: 'subCategory', label: 'หมวดรายจ่ายย่อยหลัก' },
+  { key: 'allocated', label: 'งบจัดสรร (บาท)' },
+  { key: 'spent', label: 'เบิกจ่ายจริง (บาท)' },
+  { key: 'remaining', label: 'คงเหลือ (บาท)' },
+  { key: 'pct', label: '% เบิกจ่าย' },
+  { key: 'carryOver', label: 'สถานะงบเหลื่อมปี' },
+];
+
 export const ReportsScreen = ({
+  currentRole = 'executive',
+  unitHeadGroupLabel,
   onExportReport,
-  onSignedSuccess,
   projects = [],
   onExportProjectReport,
+  onOpenProject,
 }: ReportsScreenProps) => {
-  const [activeTab, setActiveTab] = useState<1 | 2>(1);
-  const [signState, setSignState] = useState(false);
+  const isUnitHead = currentRole === 'unit_head';
+  const [activeTab, setActiveTab] = useState<'kpis' | 'custom_builder' | 'carryover_imprest' | 'policy'>('kpis');
   const [appliedRecommendations, setAppliedRecommendations] = useState<number[]>([]);
-  const [aiQuery, setAiQuery] = useState('');
-  const [aiResponse, setAiResponse] = useState<string | null>(null);
-  const [isAiExpanded, setIsAiExpanded] = useState(false);
   const [benchmarkSegment, setBenchmarkSegment] = useState<'academic' | 'research' | 'student' | 'service' | 'support'>('student');
+  const [reportPeriod, setReportPeriod] = useState<'month' | 'quarter' | 'year'>('quarter');
 
-  const handleAiSubmit = (customQuery?: string) => {
-    const q = customQuery !== undefined ? customQuery : aiQuery;
-    if (q.includes('2569') || q.includes('ดิจิทัลเกม') || q.includes('ดูงาน')) {
-      setAiResponse('รายงานโครงการ 2569-DG-P1-001: ศึกษาดูงานนักศึกษาดิจิทัลเกม ปี 3 (ปีการศึกษา 2568) วงเงิน ฿386,000 ได้รับการอนุมัติผ่านระบบ CMU ERP เรียบร้อย มีลายเซ็นอนุมัติครบ 4 ลำดับขั้น รหัสบัญชี Fund3D: 0201001 Act3D: 690101010000022 ID3D: 69222D532C00120');
-    } else {
-      setAiResponse(`ประมวลผลข้อมูลสำหรับ: "${q}" - จากฐานข้อมูล CMU ERP พบว่าการเบิกจ่ายรวมของวิทยาลัยอยู่ที่ 92.4% มีประสิทธิภาพอยู่ในเกณฑ์ EdPEx ยอดเยี่ยม`);
-    }
+  // Custom Column Report Builder + Cross-Project Expense Sub-Category Search state
+  const [selectedColumns, setSelectedColumns] = useState<ExportColumnKey[]>([
+    'code',
+    'title',
+    'dept',
+    'quarter',
+    'subCategory',
+    'allocated',
+    'spent',
+    'remaining',
+    'pct',
+    'carryOver',
+  ]);
+  const [subCategoryFilter, setSubCategoryFilter] = useState<string>('ALL');
+  const [deptFilter, setDeptFilter] = useState<string>('ALL');
+  const [quarterFilter, setQuarterFilter] = useState<QuarterType>('all');
+  const [expenseSearchText, setExpenseSearchText] = useState<string>('');
+
+  const healthSummary = useMemo(() => computeExecutiveHealth(projects), [projects]);
+  const reportTotals = useMemo(() => {
+    const allocated = projects.reduce((sum, project) => sum + project.allocated, 0);
+    const spent = projects.reduce((sum, project) => sum + project.spent, 0);
+    return { allocated, spent, remaining: allocated - spent };
+  }, [projects]);
+  const unitRows = useMemo(() => {
+    const groups = new Map<string, { name: string; allocated: number; spent: number; projects: ProjectItem[] }>();
+    projects.forEach((project) => {
+      const group = groups.get(project.dept) ?? { name: project.dept, allocated: 0, spent: 0, projects: [] };
+      group.allocated += project.allocated;
+      group.spent += project.spent;
+      group.projects.push(project);
+      groups.set(project.dept, group);
+    });
+    return [...groups.values()].map((unit) => ({
+      ...unit,
+      variance: unit.spent - unit.allocated,
+      pct: unit.allocated ? unit.spent / unit.allocated * 100 : 0,
+    })).sort((a, b) => a.pct - b.pct).slice(0, 5);
+  }, [projects]);
+
+  const strategicTabs = useMemo(() => {
+    const defaultTabs = [
+      { id: 'student' as const, label: 'พัฒนานักศึกษา (SO-1)', budget: 1650000, spent: 1120000, disbPct: 67.88, kpiScore: '94.00%' },
+      { id: 'academic' as const, label: 'วิชาการ (SO-2)', budget: 2450000, spent: 1720000, disbPct: 70.20, kpiScore: '92.00%' },
+      { id: 'research' as const, label: 'วิจัย (SO-3)', budget: 1680000, spent: 1150000, disbPct: 68.45, kpiScore: '89.00%' },
+      { id: 'service' as const, label: 'บริการวิชาการ (SO-4)', budget: 1220000, spent: 780000, disbPct: 63.93, kpiScore: '88.00%' },
+      { id: 'support' as const, label: 'สนับสนุน (SO-5)', budget: 1550000, spent: 1050000, disbPct: 67.74, kpiScore: '95.00%' },
+    ];
+    if (!isUnitHead) return defaultTabs;
+
+    return INITIAL_CATEGORIES.map((category) => {
+      const categoryProjects = projects.filter((project) => project.category === category.id);
+      const budget = categoryProjects.reduce((sum, project) => sum + project.allocated, 0);
+      const spent = categoryProjects.reduce((sum, project) => sum + project.spent, 0);
+      const health = computeExecutiveHealth(categoryProjects);
+      return {
+        id: category.id as 'student' | 'academic' | 'research' | 'service' | 'support',
+        label: `${category.title} (${category.code})`,
+        budget,
+        spent,
+        disbPct: budget > 0 ? (spent / budget) * 100 : 0,
+        kpiScore: `${formatPercent(health.onCostOnTimePct)}`,
+      };
+    });
+  }, [isUnitHead, projects]);
+  const activeStrategicTab = strategicTabs.find((s) => s.id === benchmarkSegment) || strategicTabs[0];
+
+  const toggleColumn = (col: ExportColumnKey) => {
+    setSelectedColumns((prev) =>
+      prev.includes(col) ? (prev.length > 1 ? prev.filter((c) => c !== col) : prev) : [...prev, col]
+    );
   };
 
   const toggleApplyRec = (index: number) => {
@@ -37,566 +137,444 @@ export const ReportsScreen = ({
     );
   };
 
-  const handleSign = () => {
-    setSignState(!signState);
-    if (!signState) {
-      onSignedSuccess();
-    }
+  // Filtered projects + expense breakdown rows for Custom Builder & Expense Search
+  const builderRows = useMemo(() => {
+    const q = expenseSearchText.trim().toLowerCase();
+    return projects
+      .filter((p) => {
+        if (quarterFilter !== 'all' && p.quarter !== quarterFilter) return false;
+        if (deptFilter !== 'ALL' && !p.dept.includes(`(${deptFilter})`)) return false;
+
+        const breakdown = getProjectExpenseBreakdown(p);
+        if (subCategoryFilter !== 'ALL') {
+          const hasSub = breakdown.some((b) => b.subCategory === subCategoryFilter);
+          if (!hasSub) return false;
+        }
+        if (q) {
+          const matchText =
+            p.title.toLowerCase().includes(q) ||
+            p.code.toLowerCase().includes(q) ||
+            p.dept.toLowerCase().includes(q) ||
+            breakdown.some(
+              (b) =>
+                b.subCategory.toLowerCase().includes(q) ||
+                b.expenseGroup.toLowerCase().includes(q) ||
+                b.exCode.toLowerCase().includes(q)
+            );
+          if (!matchText) return false;
+        }
+        return true;
+      })
+      .map((p) => {
+        const breakdown = getProjectExpenseBreakdown(p);
+        const focusedLine =
+          subCategoryFilter !== 'ALL'
+            ? breakdown.find((b) => b.subCategory === subCategoryFilter)
+            : breakdown[0];
+        const remaining = Math.max(0, p.allocated - p.spent);
+        const pct = p.allocated > 0 ? (p.spent / p.allocated) * 100 : 0;
+        const carry = getCarryOverMeta(p);
+        return {
+          project: p,
+          focusedSubCategory: focusedLine?.subCategory || '-',
+          focusedSubAlloc: focusedLine?.allocatedAmount || 0,
+          focusedSubSpent: focusedLine?.spentAmount || 0,
+          remaining,
+          pct,
+          carryLabel: carry ? `ขอเหลื่อมปี (${formatMoney(carry.carryOverAmount)})` : '-',
+        };
+      });
+  }, [projects, quarterFilter, deptFilter, subCategoryFilter, expenseSearchText]);
+
+  const carryOverRows = useMemo(
+    () =>
+      projects
+        .map((p) => ({ project: p, meta: getCarryOverMeta(p) }))
+        .filter((x): x is { project: ProjectItem; meta: NonNullable<ReturnType<typeof getCarryOverMeta>> } => x.meta !== null),
+    [projects]
+  );
+
+  const handleDownloadCsv = () => {
+    const header = selectedColumns.map((k) => EXPORT_COLUMN_OPTIONS.find((o) => o.key === k)?.label || k);
+    const csvRows = builderRows.map((row) =>
+      selectedColumns
+        .map((k) => {
+          const p = row.project;
+          let val = '';
+          if (k === 'code') val = p.code;
+          else if (k === 'title') val = p.title;
+          else if (k === 'dept') val = p.dept;
+          else if (k === 'quarter') val = `Q${p.quarter.slice(1)}`;
+          else if (k === 'subCategory') val = row.focusedSubCategory;
+          else if (k === 'allocated')
+            val = formatMoney(subCategoryFilter !== 'ALL' ? row.focusedSubAlloc : p.allocated, false);
+          else if (k === 'spent')
+            val = formatMoney(subCategoryFilter !== 'ALL' ? row.focusedSubSpent : p.spent, false);
+          else if (k === 'remaining') val = formatMoney(row.remaining, false);
+          else if (k === 'pct') val = formatPercent(row.pct);
+          else if (k === 'carryOver') val = row.carryLabel;
+          return `"${String(val).replace(/"/g, '""')}"`;
+        })
+        .join(',')
+    );
+    const csv = '\uFEFF' + [header.join(','), ...csvRows].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `CAMT_Report_2569_${currentRole}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   return (
     <div className="space-y-6 w-full min-w-0">
       <div className="bg-white rounded-2xl shadow-xl border border-[#ddc1b2]/40 relative block w-full min-w-0">
-        {/* Card Header Section - Sticky Locked */}
-        <div className="sticky top-20 z-30 bg-white rounded-t-2xl shadow-md border-b border-[#e5e8ee] w-full min-w-0">
-          {/* Ribbon */}
+        {/* Sticky Header */}
+        <div className="sticky top-16 z-30 bg-white rounded-t-2xl shadow-md border-b border-[#e5e8ee] w-full min-w-0">
           <div className="h-1.5 w-full bg-gradient-to-r from-[#e87722] via-[#994700] to-[#366847] rounded-t-2xl"></div>
 
-        {/* Header */}
-        <div className="px-6 py-4 sm:py-5 border-b border-[#e5e8ee] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-              <span className="px-2.5 py-0.5 rounded-full bg-[#ffdbc8] text-[#743400] text-[11px] font-bold tracking-wider">
-                #REP-2569-ANALYTICS
-              </span>
-              <span className="px-2.5 py-0.5 rounded-full bg-[#b8f0c5] text-[#1d5031] text-[11px] font-bold">
-                EdPEx Verified
-              </span>
-              <span className="text-[11px] text-[#79564b]">รอบรายงานผลระดับนโยบาย</span>
+          <div className="px-6 py-4 sm:py-5 border-b border-[#e5e8ee] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="px-2.5 py-0.5 rounded-full bg-[#ffdbc8] text-[#743400] text-[11px] font-extrabold tracking-wide">
+                  #RPT-2569-STATS
+                </span>
+                <span className="px-2.5 py-0.5 rounded-full bg-[#b8f0c5]/65 text-[#1d5031] text-[11px] font-bold inline-flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-full bg-[#366847]" />
+                  {ROLE_PROFILES[currentRole].label}
+                </span>
+                {unitHeadGroupLabel && (
+                  <span className="text-xs font-medium text-[#79564b]">
+                    ขอบเขตข้อมูล: {unitHeadGroupLabel}
+                  </span>
+                )}
+              </div>
+              <h1 className="text-2xl lg:text-[26px] font-black text-[#181c20] tracking-tight">
+                รายงานสรุป สถิติเปรียบเทียบ
+              </h1>
+              <p className="text-xs sm:text-sm text-[#564337]">
+                วิทยาลัยศิลปะ สื่อ และเทคโนโลยี มหาวิทยาลัยเชียงใหม่
+              </p>
             </div>
-            <h1 className="text-2xl lg:text-3xl font-extrabold text-[#181c20] tracking-tight">
-              รายงานสรุปและสถิติงบประมาณ ประจำปีงบประมาณ 2569
-            </h1>
-            <p className="text-sm text-[#564337] mt-1">
-              วิทยาลัยศิลปะ สื่อ และเทคโนโลยี มหาวิทยาลัยเชียงใหม่ • Fiscal Intelligence &amp; Performance KPIs
-            </p>
-          </div>
-        </div>
 
-        {/* Navigation Tabs (2 Consolidated Tabs) */}
-        <div className="px-4 sm:px-6 bg-[#f1f4f9] border-b border-[#e5e8ee] flex items-center gap-2 py-2 w-full min-w-0 overflow-x-auto flex-nowrap">
-          {[
-            { id: 1, label: 'สถิติ & ประสิทธิภาพส่วนงาน (KPIs & Benchmarks)', icon: 'query_stats' },
-            { id: 2, label: 'ข้อเสนอแนะนโยบาย (Actions)', icon: 'rate_review' },
-          ].map((t) => (
-            <button
-              key={t.id}
-              onClick={() => setActiveTab(t.id as any)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition-all flex items-center gap-1.5 cursor-pointer ${activeTab === t.id
-                  ? 'bg-[#e87722] text-white shadow-xs'
-                  : 'text-[#564337] hover:bg-[#ebeef3]'
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                onClick={() => onExportReport?.(builderRows.map((r) => r.project))}
+                className="px-4 py-2 rounded-xl bg-[#e87722] hover:bg-[#994700] text-white text-xs font-bold flex items-center gap-1.5 shadow-xs cursor-pointer"
+              >
+                <span className="material-symbols-outlined text-[16px]">print</span>
+                PDF
+              </button>
+            </div>
+          </div>
+
+          {/* Tabs */}
+          <div className="px-4 sm:px-6 bg-[#f1f4f9] border-b border-[#e5e8ee] flex items-center gap-2 py-2 w-full min-w-0 overflow-x-auto flex-nowrap">
+            {[
+              { id: 'kpis' as const, label: '1. สถิติ', icon: 'query_stats' },
+              { id: 'custom_builder' as const, label: '2. ค้นหาโครงการ', icon: 'view_column' },
+              { id: 'carryover_imprest' as const, label: '3. รายงานงบเหลื่อมปี', icon: 'event_repeat' },
+            ].map((t) => (
+              <button
+                key={t.id}
+                onClick={() => setActiveTab(t.id)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition-all flex items-center gap-1.5 cursor-pointer ${
+                  activeTab === t.id ? 'bg-[#e87722] text-white shadow-xs' : 'text-[#564337] hover:bg-[#ebeef3]'
                 }`}
-            >
-              <span className="material-symbols-outlined text-[17px]">{t.icon}</span>
-              <span>{t.label}</span>
-            </button>
-          ))}
-        </div>
+              >
+                <span className="material-symbols-outlined text-[17px]">{t.icon}</span>
+                <span>{t.label}</span>
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* Content Area */}
         <div className="p-6 bg-[#f7f9ff] space-y-6 rounded-b-2xl">
-          {/* AI Reports Assistant (Collapsible) */}
-          <div className="bg-white rounded-xl p-3 shadow-xs border border-[#e87722]/30 flex flex-col gap-2 transition-all">
-            <div className="flex items-center justify-between">
-              <button
-                onClick={() => setIsAiExpanded(!isAiExpanded)}
-                className="flex items-center gap-2.5 text-left cursor-pointer group"
-              >
-                <div className="w-7 h-7 rounded-lg bg-[#fff5ef] border border-[#ffdbc8] flex items-center justify-center text-[#e87722] shadow-xs">
-                  <span className="material-symbols-outlined text-[18px]">smart_toy</span>
-                </div>
-                <div>
-                  <span className="font-bold text-xs sm:text-sm text-[#181c20] group-hover:text-[#e87722] transition-colors">
-                    ผู้ช่วย AI ประมวลผลและถาม-ตอบข้อมูล
-                  </span>
-                  <span className="hidden sm:inline-block text-[11px] text-[#79564b] ml-2">
-                    ({isAiExpanded ? 'คลิกเพื่อย่อหน้าต่าง' : 'คลิกเพื่อเปิดถามข้อมูล หรือใช้ปุ่มคำสั่งด่วน'})
-                  </span>
-                </div>
-              </button>
-              <div className="flex items-center gap-2">
-                {!isAiExpanded && (
-                  <button
-                    onClick={() => setIsAiExpanded(true)}
-                    className="text-[11px] font-bold text-[#e87722] bg-[#fff5ef] px-2.5 py-1 rounded-lg border border-[#ffdbc8] hover:bg-[#ffdbc8] transition-colors cursor-pointer flex items-center gap-1"
-                  >
-                    <span className="material-symbols-outlined text-[14px]">chat</span>
-                    พิมพ์ถาม AI
-                  </button>
-                )}
-                <button
-                  onClick={() => setIsAiExpanded(!isAiExpanded)}
-                  className="p-1 rounded-lg text-[#79564b] hover:bg-[#ebeef3] transition-colors cursor-pointer"
-                  data-tooltip={isAiExpanded ? 'ย่อหน้าต่าง AI' : 'ขยายหน้าต่าง AI'}
-                >
-                  <span className="material-symbols-outlined text-[20px]">
-                    {isAiExpanded ? 'keyboard_arrow_up' : 'keyboard_arrow_down'}
-                  </span>
-                </button>
-              </div>
-            </div>
+          {/* TAB 1: KPIs & 5 Strategic Benchmarks (Zero ฿, .00 everywhere) */}
+          {false && (
+            <div className="space-y-8">
+              <section className="space-y-2">
+                <p className="text-xs font-bold text-[#79564b]">ภาพรวมงบประมาณ · ข้อมูลโครงการ {formatCount(projects.length, 'โครงการ')}</p>
+                <h2 className="text-2xl sm:text-3xl font-bold text-[#181c20] leading-snug">
+                  {reportTotals.spent < reportTotals.allocated
+                    ? `จ่ายจริงแล้ว ${formatMoney(reportTotals.spent)} จากงบจัดสรร ${formatMoney(reportTotals.allocated)}`
+                    : `จ่ายจริงเกินงบจัดสรร ${formatMoney(reportTotals.spent - reportTotals.allocated)}`}
+                </h2>
+                <p className="text-sm text-[#564337]">ยอดคงเหลือจากงบจัดสรร {formatMoney(reportTotals.remaining)} · ตัวเลขนี้ยังไม่ใช่การเทียบแผนสะสมถึงวันนี้</p>
+              </section>
 
-            {/* Expanded AI Panel */}
-            {isAiExpanded && (
-              <div className="pt-2 border-t border-[#e5e8ee] space-y-3 animate-in fade-in duration-150">
-                <div className="flex gap-2">
-                  <input 
-                    type="text" 
-                    value={aiQuery}
-                    onChange={(e) => setAiQuery(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter') handleAiSubmit();
-                    }}
-                    placeholder="พิมพ์ถามข้อมูลรายงาน เช่น วิเคราะห์งบโครงการ 2569-DG-P1-001 หรือ สรุป 3 หน่วยงานที่เบิกจ่ายสูงสุด..." 
-                    className="flex-1 bg-[#f1f4f9] rounded-xl px-4 py-2 text-xs text-[#181c20] focus:outline-none focus:ring-2 focus:ring-[#e87722]/50 border border-transparent focus:border-[#e87722]"
-                  />
-                  <button 
-                    onClick={() => handleAiSubmit()}
-                    className="bg-[#e87722] hover:bg-[#994700] text-white px-4 py-2 rounded-xl text-xs font-bold transition-colors shadow-sm flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <span className="material-symbols-outlined text-[16px]">send</span>
-                    ถาม
-                  </button>
-                </div>
-
-                {aiResponse && (
-                  <div className="p-3 bg-[#FFF7F0] border border-[#ffdbc8] rounded-xl text-xs text-[#743400] flex items-start justify-between gap-2">
-                    <div className="flex items-start gap-2">
-                      <span className="material-symbols-outlined text-[18px] text-[#e87722] mt-0.5">auto_awesome</span>
-                      <p className="leading-relaxed font-medium">{aiResponse}</p>
-                    </div>
-                    <button 
-                      onClick={() => setAiResponse(null)}
-                      className="text-[#994700] hover:text-black p-0.5"
-                    >
-                      <span className="material-symbols-outlined text-[16px]">close</span>
-                    </button>
+              <section className="grid grid-cols-1 sm:grid-cols-3 gap-6 py-5 border-y border-[#e5e8ee]">
+                {[
+                  { label: 'งบจัดสรรรวม', value: reportTotals.allocated },
+                  { label: 'จ่ายจริง', value: reportTotals.spent },
+                  { label: 'คงเหลือ', value: reportTotals.remaining },
+                ].map((metric) => (
+                  <div key={metric.label}>
+                    <p className="text-sm text-[#79564b]">{metric.label}</p>
+                    <p className="mt-1 text-2xl sm:text-3xl font-bold tabular-nums text-[#181c20]">{formatMoney(metric.value)} <span className="text-sm font-medium">บาท</span></p>
                   </div>
-                )}
+                ))}
+              </section>
 
-                <div className="flex flex-wrap gap-2 items-center">
-                  <span className="text-[10px] text-[#79564b] font-semibold">ปุ่มควิกแอคชัน:</span>
-                  <button 
-                    onClick={() => {
-                      setAiQuery('วิเคราะห์งบประมาณโครงการ 2569-DG-P1-001 (ศึกษาดูงานดิจิทัลเกม)');
-                      handleAiSubmit('วิเคราะห์งบประมาณโครงการ 2569-DG-P1-001');
-                    }}
-                    className="text-[10px] px-2.5 py-1.5 bg-[#FFF7F0] text-[#e87722] border border-[#ffdbc8] rounded-full hover:bg-[#ffdbc8] transition-colors cursor-pointer flex items-center gap-1 font-bold"
-                  >
-                    <span className="material-symbols-outlined text-[12px]">menu_book</span>
-                    วิเคราะห์งบดูงานดิจิทัลเกม 2569-DG-P1-001 (฿386,000)
-                  </button>
-                  <button 
-                    onClick={() => {
-                      setAiQuery('ตรวจจับความผิดปกติงบค้างท่อ');
-                      setAiResponse('ผลการสแกนความผิดปกติงบประมาณ: พบ 3 รายการที่มีการเบิกจ่ายล่าช้ากว่ากำหนดเฉลี่ย 15 วันในหมวดจัดซื้อครุภัณฑ์ Lab โดยระบบแนะนำให้ปรับเกลี่ยคืนงบกลาง ฿840,000');
-                    }}
-                    className="text-[10px] px-2.5 py-1.5 bg-[#FFF7F0] text-[#e87722] border border-[#ffdbc8] rounded-full hover:bg-[#ffdbc8] transition-colors cursor-pointer flex items-center gap-1"
-                  >
-                    <span className="material-symbols-outlined text-[12px]">search_insights</span>
-                    ตรวจจับความผิดปกติงบค้างท่อ
-                  </button>
-                  <button 
-                    onClick={() => {
-                      setAiQuery('ตรวจสอบข้อมูลซ้ำซ้อน & ร่างสรุปปิดโครงการ');
-                      setAiResponse('ไม่พบคำขอตั้งงบซ้ำซ้อนในระบบ CMU ERP ประจำปี 2569 และมี 21 โครงการที่พร้อมจัดทำร่างปิดโครงการและสรุปผลตามมาตรฐาน EdPEx');
-                    }}
-                    className="text-[10px] px-2.5 py-1.5 bg-[#FFF7F0] text-[#e87722] border border-[#ffdbc8] rounded-full hover:bg-[#ffdbc8] transition-colors cursor-pointer flex items-center gap-1"
-                  >
-                    <span className="material-symbols-outlined text-[12px]">edit_document</span>
-                    ตรวจสอบข้อมูลซ้ำซ้อน & ร่างสรุปปิดโครงการ
-                  </button>
+              {currentRole === 'project_owner' ? (
+                <section className="space-y-3">
+                  <h3 className="text-lg font-bold text-[#181c20]">โครงการของฉัน</h3>
+                  {projects.map((project) => <button key={project.id} type="button" onClick={() => onOpenProject?.(project)} className="w-full text-left py-3 border-b border-[#e5e8ee] flex flex-col sm:flex-row sm:justify-between gap-1">
+                    <span><span className="block font-semibold text-[#181c20]">{project.title}</span><span className="text-sm text-[#79564b]">{project.status === 'pending' ? 'รอดำเนินการ' : project.status === 'review' ? 'อยู่ระหว่างตรวจสอบ' : project.status === 'approved' ? 'อนุมัติแล้ว' : 'กำลังดำเนินการ'}</span></span>
+                    <span className="text-sm text-[#564337]">คงเหลือ {formatMoney(project.allocated - project.spent)} บาท</span>
+                  </button>)}
+                </section>
+              ) : currentRole === 'budget_officer' ? (
+                <section className="space-y-3">
+                  <h3 className="text-lg font-bold text-[#181c20]">รายการโครงการ</h3>
+                  <div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr className="text-[#79564b]"><th className="py-2 pr-3">โครงการ</th><th className="py-2 px-3">สถานะ</th><th className="py-2 px-3 text-right">คงเหลือ</th><th className="py-2 pl-3">หมายเหตุ</th></tr></thead><tbody>{projects.map((project) => <tr key={project.id} onClick={() => onOpenProject?.(project)} className="border-t border-[#e5e8ee] cursor-pointer hover:bg-[#f7f9ff]"><td className="py-3 pr-3 font-medium">{project.title}</td><td className="py-3 px-3">{project.status === 'pending' ? 'รอดำเนินการ' : project.status === 'review' ? 'รอตรวจ' : project.status === 'approved' ? 'อนุมัติแล้ว' : 'ดำเนินการ'}</td><td className="py-3 px-3 text-right tabular-nums">{formatMoney(project.allocated - project.spent)} บาท</td><td className="py-3 pl-3 text-[#79564b]">ไม่มีข้อมูลแผนรายสัปดาห์</td></tr>)}</tbody></table></div>
+                </section>
+              ) : <>
+              <section className="space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+                  <div><h3 className="text-lg font-bold text-[#181c20]">งบจัดสรรเทียบจ่ายจริง</h3><p className="text-sm text-[#79564b]">{reportPeriod === 'quarter' ? 'สรุปตามไตรมาสจากข้อมูลโครงการที่มี' : reportPeriod === 'month' ? 'แผนรายเดือนยังไม่มีในข้อมูลต้นทาง' : 'สรุปปีงบประมาณจากข้อมูลโครงการที่มี'}</p></div>
+                  <div className="flex gap-2">{([{id:'month',label:'เดือน'},{id:'quarter',label:'ไตรมาส'},{id:'year',label:'ปี'}] as const).map((item)=><button key={item.id} type="button" aria-pressed={reportPeriod===item.id} onClick={()=>setReportPeriod(item.id)} className={`px-3 py-2 text-sm rounded-lg ${reportPeriod===item.id?'bg-[#e87722] text-white':'text-[#564337] hover:bg-[#ebeef3]'}`}>{item.label}</button>)}</div>
                 </div>
-              </div>
-            )}
-          </div>
+                {reportPeriod === 'month' ? <p className="py-8 text-center text-sm text-[#79564b]">ยังไม่มีข้อมูลแผนและยอดจ่ายรายเดือน จึงยังระบุโครงการที่เพิ่งล่าช้าไม่ได้</p> : <>
+                  <div className="flex gap-4 text-xs text-[#564337]"><span><i className="inline-block w-2.5 h-2.5 rounded-sm bg-[#e87722] mr-1.5" />งบจัดสรร</span><span><i className="inline-block w-2.5 h-2.5 rounded-sm bg-[#366847] mr-1.5" />จ่ายจริง</span></div>
+                <div className="space-y-4">
+                  {(reportPeriod === 'year' ? ['year'] : ['q1', 'q2', 'q3', 'q4']).map((quarter, index) => {
+                    if (quarter === 'year') { const allocated=reportTotals.allocated; const spent=reportTotals.spent; const max=Math.max(allocated,1); return <div key="year" className="space-y-2"><div className="h-3 rounded-sm bg-[#ebeef3]"><div className="h-full rounded-sm bg-[#e87722]" style={{width:'100%'}} /></div><div className="h-3 rounded-sm bg-[#ebeef3]"><div className="h-full rounded-sm bg-[#366847]" style={{width:`${Math.min(100,spent/max*100)}%`}} /></div><p className="text-xs text-[#79564b]">จัดสรร {formatMoney(allocated)} บาท · จ่ายจริง {formatMoney(spent)} บาท</p></div>; }
+                    const q = quarter as 'q1'|'q2'|'q3'|'q4';
+                    const rows = projects.filter((project) => project.quarter === q);
+                    const allocated = rows.reduce((sum, project) => sum + project.allocated, 0);
+                    const spent = rows.reduce((sum, project) => sum + project.spent, 0);
+                    const max = Math.max(reportTotals.allocated / 4, allocated, 1);
+                    return <div key={quarter} className="grid grid-cols-[3.5rem_1fr] gap-3 items-center">
+                      <span className="text-sm font-semibold text-[#564337]">ไตรมาส {index + 1}</span>
+                      <div className="space-y-1.5" aria-label={`ไตรมาส ${index + 1}: จัดสรร ${formatMoney(allocated)} บาท จ่ายจริง ${formatMoney(spent)} บาท`}>
+                        <div className="h-3 rounded-sm bg-[#ebeef3]"><div className="h-full rounded-sm bg-[#e87722]" style={{ width: `${Math.min(100, allocated / max * 100)}%` }} /></div>
+                        <div className="h-3 rounded-sm bg-[#ebeef3]"><div className="h-full rounded-sm bg-[#366847]" style={{ width: `${Math.min(100, spent / max * 100)}%` }} /></div>
+                        <p className="text-xs text-[#79564b]">จัดสรร {formatMoney(allocated)} บาท · จ่ายจริง {formatMoney(spent)} บาท</p>
+                      </div>
+                    </div>;
+                  })}
+                </div></>}
+                <p className="text-xs text-[#79564b]">ข้อมูลนี้เปรียบเทียบยอดจัดสรรกับยอดจ่ายจริง ยังไม่มีข้อมูลแผนสะสมรายเดือนหรือรายสัปดาห์</p>
+              </section>
 
-          {activeTab === 1 && (
+              <section className="space-y-3">
+                <div><h3 className="text-lg font-bold text-[#181c20]">หน่วยที่ควรติดตาม</h3><p className="text-sm text-[#79564b]">เรียงตามสัดส่วนจ่ายจริงต่องบจัดสรร · เลือกแถวเพื่อดูโครงการ</p></div>
+                {unitRows.length ? unitRows.map((unit) => (
+                  <div key={unit.name} className="border-b border-[#e5e8ee]">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 py-3">
+                      <span className="font-semibold text-[#181c20]">{unit.name}</span>
+                      <span className="text-sm text-[#564337]">จ่าย {formatPercent(unit.pct)} · คงเหลือ {formatMoney(unit.allocated - unit.spent)} บาท</span>
+                    </div>
+                    <div className="divide-y divide-[#f0f1f3]">
+                      {unit.projects.slice().sort((a, b) => (a.allocated ? a.spent / a.allocated : 0) - (b.allocated ? b.spent / b.allocated : 0)).slice(0, 3).map((project) => (
+                        <button key={project.id} type="button" onClick={() => onOpenProject?.(project)} className="w-full text-left flex flex-col sm:flex-row sm:items-center justify-between gap-1 py-2.5 hover:bg-[#f7f9ff]">
+                          <span className="text-sm text-[#181c20]">{project.title}</span><span className="text-xs text-[#79564b]">{project.status === 'pending' ? 'รอดำเนินการ' : project.status === 'review' ? 'อยู่ระหว่างตรวจ' : 'ดำเนินการ'} · จ่าย {formatMoney(project.spent)} บาท</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )) : <p className="text-sm text-[#79564b]">ยังไม่มีข้อมูลหน่วยงาน</p>}
+              </section>
+
+              </>}
+              {currentRole === 'executive' && <p className="text-xs text-[#79564b]">รายงานนี้เป็นมุมมองอ่านอย่างเดียว ข้อมูลย้อนหลัง งบคืน และงบเหลื่อมปีจะแสดงเมื่อมีข้อมูลต้นทางครบ</p>}
+            </div>
+          )}
+
+          {activeTab === 'kpis' && (
             <div className="space-y-6">
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div className="bg-white p-4 rounded-xl border border-[#ddc1b2]/30 shadow-xs">
-                  <span className="text-xs text-[#79564b] font-bold">ประสิทธิภาพการใช้งบ</span>
+                  <span className="text-lg font-extrabold text-[#181c20] block">{isUnitHead ? 'อัตราเบิกจ่ายของกลุ่มงาน' : 'ประสิทธิภาพการใช้งบ'}</span>
                   <div className="text-2xl font-black text-[#181c20] mt-2 tabular-nums">
-                    92.4% <span className="text-xs text-[#366847] font-bold">+4.1%</span>
+                    {isUnitHead ? formatPercent(reportTotals.allocated > 0 ? (reportTotals.spent / reportTotals.allocated) * 100 : 0) : '92.40%'}{' '}
+                    <span className="text-xs text-[#366847] font-bold">{isUnitHead ? 'จากงบกลุ่มงาน' : '+4.10%'}</span>
                   </div>
-                  <div className="text-xs text-[#366847] font-semibold mt-1">สูงกว่าเป้าหมาย EdPEx</div>
+                  <div className="text-xs text-[#366847] font-semibold mt-1">{isUnitHead ? `${formatCount(projects.length, 'โครงการ')} ในขอบเขต` : 'สูงกว่าเป้าหมาย EdPEx'}</div>
                 </div>
 
                 <div className="bg-white p-4 rounded-xl border border-[#ddc1b2]/30 shadow-xs">
-                  <span className="text-xs text-[#79564b] font-bold">ดัชนีความคุ้มค่าโครงการ</span>
+                  <span className="text-lg font-extrabold text-[#181c20] block">{isUnitHead ? 'โครงการในกลุ่มงาน' : 'ดัชนีความคุ้มค่าโครงการ'}</span>
                   <div className="text-2xl font-black text-[#e87722] mt-2 tabular-nums">
-                    4.65 <span className="text-xs text-[#79564b] font-normal">/ 5.00</span>
+                    {isUnitHead ? formatCount(projects.length, 'โครงการ') : <>4.65 <span className="text-xs text-[#79564b] font-normal">/ 5.00</span></>}
                   </div>
-                  <div className="text-xs text-[#564337] mt-1">ครอบคลุม 186 โครงการ (37 ส่วนงาน)</div>
+                  <div className="text-xs text-[#564337] mt-1">{isUnitHead ? 'ใช้ข้อมูลจากแดชบอร์ดหน่วยงาน' : 'ครอบคลุม 186 โครงการ (37 ส่วนงาน)'}</div>
                 </div>
 
                 <div className="bg-white p-4 rounded-xl border border-[#ddc1b2]/30 shadow-xs">
-                  <span className="text-xs text-[#79564b] font-bold">ประหยัดต้นทุนและเกลี่ยคืน</span>
-                  <div className="text-2xl font-black text-[#181c20] mt-2 tabular-nums">฿840,000</div>
-                  <div className="text-xs text-[#564337] mt-1">จากเจรจาจัดซื้อรวมศูนย์</div>
+                  <span className="text-lg font-extrabold text-[#181c20] block">{isUnitHead ? 'คงเหลือในกลุ่มงาน' : 'คืนงบกลาง'}</span>
+                  <div className="text-2xl font-black text-[#181c20] mt-2 tabular-nums">
+                    {formatMoney(isUnitHead ? reportTotals.remaining : 840000)}
+                  </div>
                 </div>
 
                 <div className="bg-white p-4 rounded-xl border border-[#366847]/40 shadow-xs">
-                  <span className="text-xs text-[#79564b] font-bold">บรรลุเป้าหมายตามกำหนด</span>
+                  <span className="text-lg font-extrabold text-[#181c20] block">บรรลุเป้าหมายตามกำหนด</span>
                   <div className="text-2xl font-black text-[#366847] mt-2 tabular-nums">
-                    165 / 186 โครงการ
+                    {healthSummary.onCostOnTimeCount} / {formatCount(healthSummary.totalCount, 'โครงการ')}
                   </div>
                   <div className="text-xs text-[#366847] font-semibold mt-1">
-                    88.7% สำเร็จตามไทม์ไลน์
+                    {formatPercent(healthSummary.onCostOnTimePct)} On Cost · On Time
                   </div>
                 </div>
               </div>
 
-              {/* ส่วนที่ 2: Summary Cards 5 กลุ่มยุทธศาสตร์ (Strategic Alignment Cards) */}
-              <div>
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-                  <div>
-                    <h3 className="text-sm font-bold text-[#181c20] flex items-center gap-2">
-                      <span>การวิเคราะห์ผลลัพธ์ราย 5 กลุ่มยุทธศาสตร์ (Strategic Alignment Overview)</span>
-                      <span className="px-2 py-0.5 rounded-full bg-[#ffdbc8] text-[#743400] text-[10px] font-bold">
-                        EdPEx หมวด 2
-                      </span>
+              {/* Year-End On Cost / On Time Comparative Executive Summary (ดีเด่น vs ปัญหาที่พบ เพื่อตั้งงบปีหน้า) */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div className="bg-[#f4fbf6] rounded-2xl p-5 border border-[#366847]/30 space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-base sm:text-lg font-black text-[#1d5031]">
+                      สรุปผลสำเร็จปลายปี (On Cost · On Time)
                     </h3>
-                    <p className="text-[11px] text-[#79564b]">
-                      คลิกเลือกการ์ดยุทธศาสตร์เพื่อดูสรุปภาพรวม และกรองตารางวิเคราะห์เชิงเปรียบเทียบ (Benchmarks) ด้านล่างโดยอัตโนมัติ
-                    </p>
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#b8f0c5] text-[#1d5031] text-xs font-bold tabular-nums">
+                      {formatCount(healthSummary.onCostOnTimeCount, 'โครงการ')} ({formatPercent(healthSummary.onCostOnTimePct)})
+                    </span>
                   </div>
-                  <span className="text-[11px] font-bold text-[#366847] bg-[#b8f0c5]/50 px-2.5 py-1 rounded-lg shrink-0 self-start sm:self-auto">
-                    สอดคล้องยุทธศาสตร์ 100%
-                  </span>
+                  <div className="space-y-1.5">
+                    {healthSummary.roleModelUnits.map((u) => (
+                      <div key={u.code} className="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-[#366847]/20 text-xs">
+                        <span className="font-bold text-[#181c20] truncate pr-2">{u.name}</span>
+                        <span className="font-black text-[#1d5031] tabular-nums shrink-0">
+                          {formatPercent(u.utilizationPct)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-                  {[
-                    {
-                      id: 'student' as const,
-                      code: 'SO-1',
-                      title: 'พัฒนาศักยภาพนักศึกษา',
-                      en: 'Student Quality',
-                      icon: 'diversity_3',
-                      iconBg: 'bg-[#b8f0c5] text-[#1d5031]',
-                      budget: '฿1,650,000',
-                      spent: '฿1,120,000',
-                      disbPct: '67.9%',
-                      kpiScore: '94%',
-                      kpiRating: 'ดีเยี่ยม',
-                      badgeClass: 'bg-[#b8f0c5] text-[#1d5031]',
-                      scope: 'นศ. มีส่วนร่วม 94.2%',
-                    },
-                    {
-                      id: 'academic' as const,
-                      code: 'SO-2',
-                      title: 'ยกระดับวิชาการและหลักสูตร',
-                      en: 'Academic Excellence',
-                      icon: 'school',
-                      iconBg: 'bg-[#e0f2fe] text-[#0369a1]',
-                      budget: '฿2,450,000',
-                      spent: '฿1,720,000',
-                      disbPct: '70.2%',
-                      kpiScore: '92%',
-                      kpiRating: 'ดีเยี่ยม',
-                      badgeClass: 'bg-[#b8f0c5] text-[#1d5031]',
-                      scope: '14 หลักสูตร (ตรี/โท/เอก)',
-                    },
-                    {
-                      id: 'research' as const,
-                      code: 'SO-3',
-                      title: 'ขับเคลื่อนงานวิจัยแนวหน้า',
-                      en: 'Research & Innovation',
-                      icon: 'science',
-                      iconBg: 'bg-[#fef3c7] text-[#92400e]',
-                      budget: '฿1,680,000',
-                      spent: '฿1,150,000',
-                      disbPct: '68.5%',
-                      kpiScore: '89%',
-                      kpiRating: 'ดีเยี่ยม',
-                      badgeClass: 'bg-[#b8f0c5] text-[#1d5031]',
-                      scope: '2 ศูนย์นวัตกรรม / 8 ทุน',
-                    },
-                    {
-                      id: 'service' as const,
-                      code: 'SO-4',
-                      title: 'บริการวิชาการสู่สังคม',
-                      en: 'Academic Services',
-                      icon: 'public',
-                      iconBg: 'bg-[#dbeafe] text-[#1e40af]',
-                      budget: '฿1,220,000',
-                      spent: '฿780,000',
-                      disbPct: '63.9%',
-                      kpiScore: '88%',
-                      kpiRating: 'ดีเยี่ยม',
-                      badgeClass: 'bg-[#b8f0c5] text-[#1d5031]',
-                      scope: 'Lifelong Learning / SME',
-                    },
-                    {
-                      id: 'support' as const,
-                      code: 'SO-5',
-                      title: 'บริหารองค์กรอัจฉริยะ',
-                      en: 'Smart Org & Ops',
-                      icon: 'corporate_fare',
-                      iconBg: 'bg-[#ffdbc8] text-[#743400]',
-                      budget: '฿1,550,000',
-                      spent: '฿1,050,000',
-                      disbPct: '67.7%',
-                      kpiScore: '95%',
-                      kpiRating: 'ดีเยี่ยม',
-                      badgeClass: 'bg-[#b8f0c5] text-[#1d5031]',
-                      scope: 'SLA ดำเนินงาน 98.2%',
-                    },
-                  ].map((card) => {
-                    const isSelected = benchmarkSegment === card.id;
-                    return (
-                      <button
-                        key={card.id}
-                        onClick={() => setBenchmarkSegment(card.id)}
-                        className={`text-left p-3.5 rounded-xl bg-white border transition-all cursor-pointer relative shadow-xs flex flex-col justify-between ${
-                          isSelected
-                            ? 'ring-2 ring-[#e87722] border-transparent bg-white shadow-md'
-                            : 'border-[#ddc1b2]/40 hover:border-[#e87722]/50 hover:bg-[#fffaf6]'
-                        }`}
-                      >
-                        <div>
-                          {/* Top row: Icon + Code on left, subtle 'กำลังเลือกดู' status badge on right */}
-                          <div className="flex items-center justify-between gap-1 mb-1.5">
-                            <div className="flex items-center gap-1.5 min-w-0">
-                              <span className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 ${card.iconBg}`}>
-                                <span className="material-symbols-outlined text-[15px]">{card.icon}</span>
-                              </span>
-                              <span className="text-[11px] font-black text-[#79564b]">{card.code}</span>
-                            </div>
-                            {isSelected && (
-                              <div className="flex items-center gap-0.5 text-[8px] font-bold text-[#e87722] bg-[#fff2e8] px-1.5 py-0.5 rounded-full border border-[#f97316]/25 shadow-2xs shrink-0">
-                                <span className="material-symbols-outlined text-[10px]">check_circle</span>
-                                <span className="whitespace-nowrap">กำลังเลือกดู</span>
-                              </div>
-                            )}
-                          </div>
-
-                          {/* Full width title without truncation - wraps cleanly up to 2 lines */}
-                          <h4
-                            className="text-xs font-bold text-[#181c20] leading-snug min-h-[32px] flex items-center line-clamp-2"
-                            title={card.title}
-                          >
-                            {card.title}
-                          </h4>
-
-                          <div className="mt-2 space-y-1">
-                            <div className="flex justify-between text-[11px] font-semibold text-[#564337]">
-                              <span>เบิกจ่ายแล้ว</span>
-                              <span className="font-extrabold text-[#181c20] tabular-nums">{card.spent}</span>
-                            </div>
-                            <div className="w-full bg-[#ebeef3] h-2.5 rounded-full overflow-hidden flex shadow-inner">
-                              <div
-                                className="h-full rounded-full transition-all duration-500 shadow-2xs"
-                                style={{
-                                  width: card.disbPct,
-                                  background: 'linear-gradient(90deg, #164e22 0%, #2e7d32 75%, #3fa64d 100%)',
-                                }}
-                              />
-                            </div>
-                            <div className="flex justify-between text-[10px] text-[#79564b]">
-                              <span>กรอบ {card.budget}</span>
-                              <span className="font-bold text-[#366847]">{card.disbPct}</span>
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="mt-2.5 pt-2 border-t border-[#ebeef3] flex items-center justify-between gap-1.5 min-w-0 text-[10px]">
-                          <span className={`whitespace-nowrap shrink-0 px-1.5 py-0.5 rounded font-bold ${card.badgeClass}`}>
-                            KPI: {card.kpiScore} ({card.kpiRating})
-                          </span>
-                          <span className="text-[9px] text-[#79564b] truncate min-w-0 text-right" title={card.scope}>
-                            {card.scope}
-                          </span>
-                        </div>
-                      </button>
-                    );
-                  })}
+                <div className="bg-[#fff7f5] rounded-2xl p-5 border border-[#ba1a1a]/30 space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-base sm:text-lg font-black text-[#ba1a1a]">
+                      สรุปโครงการติดปัญหา
+                    </h3>
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#ffdad6] text-[#ba1a1a] text-xs font-bold tabular-nums">
+                      {formatCount(healthSummary.problemCount, 'โครงการ')} ({formatPercent(healthSummary.problemPct)})
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2 text-center text-xs tabular-nums">
+                    <div className="bg-white rounded-xl p-2 border border-[#ba1a1a]/20">
+                      <div className="text-[11px] text-[#79564b] font-bold">ยังไม่เริ่มเบิก</div>
+                      <div className="text-base font-black text-[#ba1a1a]">{healthSummary.unstartedCount}</div>
+                    </div>
+                    <div className="bg-white rounded-xl p-2 border border-[#e87722]/30">
+                      <div className="text-[11px] text-[#79564b] font-bold">ล่าช้ากว่าแผน</div>
+                      <div className="text-base font-black text-[#994700]">{healthSummary.delayedCount}</div>
+                    </div>
+                    <div className="bg-white rounded-xl p-2 border border-[#e87722]/30">
+                      <div className="text-[11px] text-[#79564b] font-bold">ขอเหลื่อมปี</div>
+                      <div className="text-base font-black text-[#994700]">{healthSummary.carryOverCount}</div>
+                    </div>
+                  </div>
+                  <div className="space-y-1.5">
+                    {healthSummary.supportNeededUnits.map((u) => (
+                      <div key={u.code} className="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-[#ba1a1a]/20 text-xs">
+                        <span className="font-bold text-[#181c20] truncate pr-2">
+                          {u.name} • ล่าช้า {formatCount(u.overdueCount, 'รายการ')}
+                        </span>
+                        <span className="font-black text-[#ba1a1a] tabular-nums shrink-0">
+                          เบิกเพียง {formatPercent(u.utilizationPct)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
 
-              {/* ส่วนที่ 3: ตารางเจาะลึกประสิทธิภาพส่วนงาน (Dynamic Benchmarks Table) */}
+              {/* Benchmarks Table (5 SO cards removed -> summary shown cleanly under active Tab) */}
               <div className="bg-white p-6 rounded-2xl border border-[#ddc1b2]/30 space-y-4 shadow-xs">
-                {/* Segment Switcher Header in a clean single line with zero overflow */}
-                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-[#ebeef3] min-w-0">
-                  <div className="flex items-center gap-2 min-w-0 shrink-0">
-                    <span className="material-symbols-outlined text-[18px] text-[#e87722]">tune</span>
-                    <h3 className="text-xs sm:text-sm font-bold text-[#181c20] truncate">
-                      ตารางเปรียบเทียบกลุ่มภารกิจ (Benchmarks)
-                    </h3>
-                  </div>
-
-                  {/* Switcher Buttons in a single row - guaranteed no overflow */}
-                  <div className="flex items-center gap-1 p-1 bg-[#f1f4f9] rounded-xl border border-[#e5e8ee] overflow-x-auto max-w-full min-w-0">
-                    {[
-                      { id: 'student' as const, label: 'พัฒนานักศึกษา (SO-1)', icon: 'diversity_3', count: '4' },
-                      { id: 'academic' as const, label: 'วิชาการ (SO-2)', icon: 'school', count: '5' },
-                      { id: 'research' as const, label: 'วิจัย (SO-3)', icon: 'science', count: '4' },
-                      { id: 'service' as const, label: 'บริการวิชาการ (SO-4)', icon: 'public', count: '4' },
-                      { id: 'support' as const, label: 'สนับสนุน (SO-5)', icon: 'corporate_fare', count: '5' },
-                    ].map((seg) => (
+                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-[#ebeef3]">
+                  <h3 className="text-base sm:text-lg font-black text-[#181c20]">
+                    ตารางเปรียบเทียบประสิทธิภาพส่วนงานตามเกณฑ์ EdPEx
+                  </h3>
+                  <div className="flex gap-1 p-1 bg-[#f1f4f9] rounded-xl text-[11px] font-bold overflow-x-auto">
+                    {strategicTabs.map((seg) => (
                       <button
                         key={seg.id}
                         onClick={() => setBenchmarkSegment(seg.id)}
-                        className={`px-2 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap shrink-0 transition-all flex items-center gap-1 cursor-pointer ${
-                          benchmarkSegment === seg.id
-                            ? 'bg-[#e87722] text-white shadow-xs'
-                            : 'text-[#564337] hover:bg-white/80'
+                        className={`px-2.5 py-1 rounded-lg cursor-pointer whitespace-nowrap ${
+                          benchmarkSegment === seg.id ? 'bg-[#e87722] text-white' : 'text-[#564337]'
                         }`}
                       >
-                        <span className="material-symbols-outlined text-[13px]">{seg.icon}</span>
-                        <span>{seg.label}</span>
-                        <span
-                          className={`text-[9px] px-1.5 py-0.2 rounded-full font-semibold ${
-                            benchmarkSegment === seg.id ? 'bg-white/25 text-white' : 'bg-[#e2e7ef] text-[#564337]'
-                          }`}
-                        >
-                          {seg.count}
-                        </span>
+                        {seg.label}
                       </button>
                     ))}
                   </div>
                 </div>
 
-                {/* Sub-Header Context Description */}
-                <div className="p-3 bg-[#FFF7F0] border border-[#e87722]/30 rounded-xl flex items-center justify-between text-xs text-[#743400] gap-2">
-                  <div className="flex items-center gap-2">
-                    <span className="material-symbols-outlined text-[18px] text-[#e87722]">info</span>
-                    <span>
-                      {benchmarkSegment === 'academic' &&
-                        'บริบทสายวิชาการ (SO-2): วัดประสิทธิภาพการใช้ทรัพยากรผ่าน "ต้นทุนต่อหัวนักศึกษา" และผลสัมฤทธิ์ "ROI / Outcome"'}
-                      {benchmarkSegment === 'research' &&
-                        'บริบทสายวิจัย & นวัตกรรม (SO-3): วัดประสิทธิภาพผ่าน "งบเฉลี่ยต่อโครงการวิจัย" และ "คะแนน Impact Factor / การนำไปใช้จริง"'}
-                      {benchmarkSegment === 'student' &&
-                        'บริบทพัฒนานักศึกษา (SO-1): วัดผ่าน "อัตราการมีส่วนร่วมของ นศ." และ "ผลประเมินสมรรถนะ / ทักษะสากล"'}
-                      {benchmarkSegment === 'service' &&
-                        'บริบทบริการวิชาการ (SO-4): วัดผ่าน "จำนวนผู้รับบริการ/อบรม" และ "คะแนนความพึงพอใจชุมชนและสังคม"'}
-                      {benchmarkSegment === 'support' &&
-                        'บริบทสายสนับสนุน (SO-5): วัดผ่าน "อัตราการดำเนินงานตาม SLA" และ "คะแนนความพึงพอใจการให้บริการ (CSAT)"'}
-                    </span>
+                {/* Inline Active SO Summary Strip (ใช้จริง / กรอบงบประมาณ / อัตราเบิกจ่าย / KPI) */}
+                <div className="rounded-xl bg-[#faf7f4] border border-[#ddc1b2]/45 px-4 py-3 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs tabular-nums">
+                  <div>
+                    <div className="text-[11px] font-bold text-[#79564b]">ใช้จริง ({activeStrategicTab.label})</div>
+                    <div className="text-base font-black text-[#181c20] mt-0.5">{formatMoney(activeStrategicTab.spent)}</div>
                   </div>
-                  <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-white border border-[#ddc1b2]/40 text-[#564337] shrink-0">
-                    {benchmarkSegment === 'academic' && 'EdPEx 7.1'}
-                    {benchmarkSegment === 'research' && 'EdPEx 7.2'}
-                    {benchmarkSegment === 'student' && 'EdPEx 7.3'}
-                    {benchmarkSegment === 'service' && 'EdPEx 7.4'}
-                    {benchmarkSegment === 'support' && 'EdPEx 7.5'}
-                  </span>
+                  <div>
+                    <div className="text-[11px] font-bold text-[#79564b]">กรอบงบประมาณ</div>
+                    <div className="text-base font-black text-[#564337] mt-0.5">{formatMoney(activeStrategicTab.budget)}</div>
+                  </div>
+                  <div>
+                    <div className="text-[11px] font-bold text-[#79564b]">อัตราเบิกจ่าย</div>
+                    <div className="text-base font-black text-[#366847] mt-0.5">{formatPercent(activeStrategicTab.disbPct)}</div>
+                  </div>
+                  <div>
+                    <div className="text-[11px] font-bold text-[#79564b]">คะแนน KPI</div>
+                    <div className="text-base font-black text-[#1d5031] mt-0.5">{activeStrategicTab.kpiScore} (ดีเยี่ยม)</div>
+                  </div>
                 </div>
 
-                {/* Dynamic Table */}
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
                       <tr className="bg-[#f1f4f9] uppercase text-[#79564b] font-bold border-b border-[#e5e8ee]">
-                        <th className="py-3 px-4">
-                          {benchmarkSegment === 'academic' && 'ส่วนงาน / หลักสูตร'}
-                          {benchmarkSegment === 'research' && 'ศูนย์วิจัย / หน่วยงาน'}
-                          {benchmarkSegment === 'student' && 'หน่วยงาน / พันธกิจ'}
-                          {benchmarkSegment === 'service' && 'โครงการ / ศูนย์บริการวิชาการ'}
-                          {benchmarkSegment === 'support' && 'หน่วยงานสนับสนุน (สาย ก.)'}
-                        </th>
-                        <th className="py-3 px-3 text-right">งบประมาณจัดสรร</th>
-                        <th className="py-3 px-4 text-center">เบิกจ่ายจริง (Data Bar)</th>
-                        <th className="py-3 px-3 text-right">
-                          {benchmarkSegment === 'academic' && 'ต้นทุนต่อหัวนักศึกษา'}
-                          {benchmarkSegment === 'research' && 'งบเฉลี่ยต่อโครงการ'}
-                          {benchmarkSegment === 'student' && 'อัตราการมีส่วนร่วม นศ.'}
-                          {benchmarkSegment === 'service' && 'จำนวนผู้รับบริการ/อบรม'}
-                          {benchmarkSegment === 'support' && 'อัตราดำเนินงานตาม SLA'}
-                        </th>
-                        <th className="py-3 px-4 text-center">
-                          {benchmarkSegment === 'academic' && 'ROI / OUTCOME'}
-                          {benchmarkSegment === 'research' && 'IMPACT FACTOR / นำไปใช้จริง'}
-                          {benchmarkSegment === 'student' && 'สมรรถนะ / ทักษะสากล'}
-                          {benchmarkSegment === 'service' && 'ความพึงพอใจชุมชน & สังคม'}
-                          {benchmarkSegment === 'support' && 'ความพึงพอใจบริการ (CSAT)'}
-                        </th>
+                        <th className="py-3 px-4">ส่วนงาน / หลักสูตร</th>
+                        <th className="py-3 px-3 text-right">งบจัดสรร (บาท)</th>
+                        <th className="py-3 px-4 text-center">เบิกจ่ายจริง</th>
+                        <th className="py-3 px-3 text-right">ตัวชี้วัดต่อหน่วย</th>
+                        <th className="py-3 px-4 text-center">คะแนนประเมิน</th>
                         <th className="py-3 px-3 text-center">จุดเด่นเชิงประจักษ์</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[#ebeef3]">
                       {(benchmarkSegment === 'academic'
                         ? [
-                            { dept: 'วิศวกรรมซอฟต์แวร์ (SE - International)', bud: '฿480,000', pct: '88.0%', metric: '฿14,200 / คน', score: '4.82 / 5.0', isTop: true, badge: 'ผลงานเด่น EdPEx' },
-                            { dept: 'บูรณาการอุตสาหกรรมดิจิทัล (DII)', bud: '฿380,000', pct: '86.4%', metric: '฿15,100 / คน', score: '4.70 / 5.0', isTop: false, badge: 'บัณฑิตตรงสายงาน 95%' },
-                            { dept: 'บัณฑิตศึกษา ป.โท/ป.เอก (Graduate Studies - DTM & KMI)', bud: '฿320,000', pct: '86.8%', metric: '฿18,200 / คน', score: '4.75 / 5.0', isTop: false, badge: 'งานวิจัยตีพิมพ์สากล Scopus' },
-                            { dept: 'แอนิเมชันและวิชวลเอฟเฟกต์ (ANIM)', bud: '฿350,000', pct: '84.2%', metric: '฿16,800 / คน', score: '4.60 / 5.0', isTop: false, badge: 'รางวัลนวัตกรรมระดับชาติ' },
-                            { dept: 'การจัดการความรู้และนวัตกรรม (MMIT)', bud: '฿280,000', pct: '81.5%', metric: '฿13,500 / คน', score: '4.55 / 5.0', isTop: false, badge: 'ต้นทุนประหยัดต่อหัวดีเด่น' },
+                            { dept: 'วิศวกรรมซอฟต์แวร์ (SE - International)', bud: 480000, pct: 88.0, metric: '14,200.00 บาท / คน', score: '4.82 / 5.00', badge: 'ผลงานเด่น EdPEx' },
+                            { dept: 'บูรณาการอุตสาหกรรมดิจิทัล (DII)', bud: 380000, pct: 86.4, metric: '15,100.00 บาท / คน', score: '4.70 / 5.00', badge: 'บัณฑิตตรงสายงาน 95.00%' },
+                            { dept: 'บัณฑิตศึกษา ป.โท/ป.เอก (DTM & KMI)', bud: 320000, pct: 86.8, metric: '18,200.00 บาท / คน', score: '4.75 / 5.00', badge: 'ตีพิมพ์ Scopus' },
+                            { dept: 'แอนิเมชันและวิชวลเอฟเฟกต์ (ANIM)', bud: 350000, pct: 84.2, metric: '16,800.00 บาท / คน', score: '4.60 / 5.00', badge: 'รางวัลนวัตกรรมระดับชาติ' },
                           ]
                         : benchmarkSegment === 'research'
                         ? [
-                            { dept: 'ศูนย์เทคโนโลยีและนวัตกรรมดิจิทัล (DITC)', bud: '฿420,000', pct: '84.0%', metric: '฿178,500 / โครงการ', score: '4.80 / 5.0', isTop: true, badge: 'ถ่ายทอดเทคโนโลยีเอกชน 100%' },
-                            { dept: 'ห้องปฏิบัติการวิจัยดิจิทัลและ AI Research Lab', bud: '฿360,000', pct: '82.0%', metric: '฿162,500 / โครงการ', score: '4.72 / 5.0', isTop: false, badge: 'ทุนวิจัยร่วมต่างประเทศ' },
-                            { dept: 'ศูนย์ WIL & BRIDGE (ความร่วมมืออุตสาหกรรม)', bud: '฿340,000', pct: '79.2%', metric: '฿175,000 / โครงการ', score: '4.70 / 5.0', isTop: false, badge: 'Regulatory Sandbox มช.' },
-                            { dept: 'หน่วยบริหารงานวิจัยและทรัพย์สินทางปัญญา (RES-01)', bud: '฿380,000', pct: '76.5%', metric: '฿141,600 / โครงการ', score: '4.65 / 5.0', isTop: false, badge: 'ยื่นจดสิทธิบัตร 5 รายการ' },
+                            { dept: 'ศูนย์เทคโนโลยีและนวัตกรรมดิจิทัล (DITC)', bud: 420000, pct: 84.0, metric: '178,500.00 บาท / โครงการ', score: '4.80 / 5.00', badge: 'ถ่ายทอดเทคโนโลยี 100.00%' },
+                            { dept: 'AI & Digital Research Lab', bud: 360000, pct: 82.0, metric: '162,500.00 บาท / โครงการ', score: '4.72 / 5.00', badge: 'ทุนวิจัยร่วมต่างประเทศ' },
+                            { dept: 'ศูนย์ WIL & BRIDGE', bud: 340000, pct: 79.2, metric: '175,000.00 บาท / โครงการ', score: '4.70 / 5.00', badge: 'Regulatory Sandbox มช.' },
                           ]
                         : benchmarkSegment === 'student'
                         ? [
-                            { dept: 'หน่วยวิเทศสัมพันธ์และความร่วมมือนานาชาติ (RES-02)', bud: '฿420,000', pct: '81.0%', metric: '88.5% แลกเปลี่ยน/Global', score: '4.80 / 5.0', isTop: true, badge: 'MOU 12 สถาบันคู่สัญญา' },
-                            { dept: 'โครงการเตรียมความพร้อมวิชาชีพและสหกิจศึกษา (WIL)', bud: '฿280,000', pct: '80.2%', metric: '96.0% อัตราได้งานทำ', score: '4.85 / 5.0', isTop: false, badge: 'นายจ้างพึงพอใจ 98%' },
-                            { dept: 'หน่วยกิจการนักศึกษาและศิษย์เก่าสัมพันธ์ (EDU-02)', bud: '฿320,000', pct: '86.5%', metric: '94.2% นศ. ร่วมกิจกรรม', score: '4.75 / 5.0', isTop: false, badge: 'จิตสาธารณะ & Soft skills' },
-                            { dept: 'ห้องสร้างสรรค์และบ่มเพาะทักษะนักศึกษา (EDU-05)', bud: '฿350,000', pct: '85.4%', metric: '91.0% อัตราการใช้พื้นที่', score: '4.68 / 5.0', isTop: false, badge: 'เปิด 24 ชม. ปลอดภัย' },
+                            { dept: 'หน่วยวิเทศสัมพันธ์', bud: 420000, pct: 81.0, metric: '88.50% แลกเปลี่ยน/Global', score: '4.80 / 5.00', badge: 'MOU 12 สถาบัน' },
+                            { dept: 'สหกิจศึกษาและเตรียมความพร้อม (WIL)', bud: 280000, pct: 80.2, metric: '96.00% อัตราได้งานทำ', score: '4.85 / 5.00', badge: 'นายจ้างพึงพอใจ 98.00%' },
+                            { dept: 'หน่วยกิจการนักศึกษา', bud: 320000, pct: 86.5, metric: '94.20% นศ. ร่วมกิจกรรม', score: '4.75 / 5.00', badge: 'Soft Skills ครบ' },
                           ]
                         : benchmarkSegment === 'service'
                         ? [
-                            { dept: 'ศูนย์ Lifelong Learning & Micro-credentials', bud: '฿320,000', pct: '45.0%', metric: '850 คน / ปี', score: '4.80 / 5.0', isTop: true, badge: 'พัฒนาทักษะอาชีพดิจิทัล' },
-                            { dept: 'โครงการถ่ายทอดดิจิทัลคอนเทนต์สู่โรงเรียนชนบท', bud: '฿180,000', pct: '35.0%', metric: '650 นักเรียน', score: '4.85 / 5.0', isTop: false, badge: 'ลดความเหลื่อมล้ำดิจิทัล' },
-                            { dept: 'โครงการ AI Literacy สำหรับผู้สูงอายุและท้องถิ่น', bud: '฿250,000', pct: '40.0%', metric: '420 คน / ปี', score: '4.75 / 5.0', isTop: false, badge: 'บริการสังคมเพื่อความยั่งยืน' },
-                            { dept: 'ศูนย์ให้คำปรึกษานวัตกรรมดิจิทัล SME ภาคเหนือ', bud: '฿270,000', pct: '38.0%', metric: '24 วิสาหกิจ', score: '4.70 / 5.0', isTop: false, badge: 'เพิ่มมูลค่าธุรกิจชุมชน' },
+                            { dept: 'ศูนย์ Lifelong Learning & Micro-credentials', bud: 320000, pct: 65.0, metric: '850 คน / ปี', score: '4.80 / 5.00', badge: 'Upskill ทักษะดิจิทัล' },
+                            { dept: 'ศูนย์ให้คำปรึกษานวัตกรรม SME ภาคเหนือ', bud: 270000, pct: 62.0, metric: '24 วิสาหกิจ', score: '4.70 / 5.00', badge: 'เพิ่มมูลค่าชุมชน' },
                           ]
                         : [
-                            { dept: 'หน่วยคอมพิวเตอร์และพัฒนาระบบ IT (ADM-03)', bud: '฿380,000', pct: '91.2%', metric: '99.1% ระบบออนไลน์พร้อมใช้', score: '4.85 / 5.0', isTop: true, badge: 'Digital Transformation 100%' },
-                            { dept: 'หน่วยนโยบายและแผนฯ (PLN-01)', bud: '฿220,000', pct: '86.0%', metric: '98.5% รายงาน EdPEx ตรงเวลา', score: '4.80 / 5.0', isTop: false, badge: 'ติดตามงบประมาณเรียลไทม์' },
-                            { dept: 'หน่วยการเงินและพัสดุ (FIN-01 / FIN-02)', bud: '฿350,000', pct: '88.6%', metric: '97.4% เบิกจ่ายตรงรอบบัญชี', score: '4.75 / 5.0', isTop: false, badge: 'ตรวจสอบบัญชี 0 ข้อทักท้วง' },
-                            { dept: 'หน่วยบริหารงานบุคคล HR (ADM-01)', bud: '฿180,000', pct: '85.0%', metric: '98.0% สวัสดิการ/อบรมบุคลากร', score: '4.70 / 5.0', isTop: false, badge: 'ประเมิน KPI ครบถ้วน 100%' },
-                            { dept: 'หน่วยอาคารสถานที่และยานพาหนะ (ADM-04)', bud: '฿250,000', pct: '87.5%', metric: '96.5% ความปลอดภัย/บำรุงรักษา', score: '4.65 / 5.0', isTop: false, badge: 'Smart Green Campus' },
+                            { dept: 'หน่วยคอมพิวเตอร์และพัฒนาระบบ IT', bud: 380000, pct: 91.2, metric: '99.10% พร้อมใช้', score: '4.85 / 5.00', badge: 'Digital Transformation' },
+                            { dept: 'หน่วยการเงินและพัสดุ', bud: 350000, pct: 88.6, metric: '97.40% ตรงรอบบัญชี', score: '4.75 / 5.00', badge: 'ตรวจบัญชี 0 ข้อทักท้วง' },
+                            { dept: 'หน่วยบริหารงานบุคคล HR', bud: 180000, pct: 85.0, metric: '98.00% พัฒนาบุคลากร', score: '4.70 / 5.00', badge: 'ประเมิน KPI 100.00%' },
                           ]
-                      ).map((row, i) => (
-                        <tr key={i} className="hover:bg-[#FFF7F0]/40 transition-colors">
-                          <td className="py-3.5 px-4 font-bold text-[#181c20]">
-                            <div className="flex items-center gap-2">
-                              {row.isTop && (
-                                <span className="material-symbols-outlined text-[16px] text-[#e87722]" data-tooltip="อันดับ 1 สูงสุด">
-                                  workspace_premium
-                                </span>
-                              )}
-                              <span>{row.dept}</span>
-                            </div>
-                          </td>
-                          <td className="py-3.5 px-3 text-right tabular-nums text-[#564337] font-semibold">{row.bud}</td>
-                          <td className="py-3.5 px-4">
-                            <div className="flex flex-col items-center gap-1">
-                              <span className="font-extrabold text-xs text-[#366847] tabular-nums">{row.pct}</span>
-                              <div className="w-24 bg-[#ebeef3] h-2.5 rounded-full overflow-hidden shadow-inner">
-                                <div
-                                  className="h-full rounded-full transition-all duration-500 shadow-2xs"
-                                  style={{
-                                    width: row.pct,
-                                    background: 'linear-gradient(90deg, #164e22 0%, #2e7d32 75%, #3fa64d 100%)',
-                                  }}
-                                />
-                              </div>
-                            </div>
-                          </td>
-                          <td className="py-3.5 px-3 text-right text-[#564337] font-semibold tabular-nums">{row.metric}</td>
-                          <td className="py-3.5 px-4 text-center">
-                            <span
-                              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-black shadow-xs ${
-                                parseFloat(row.score) >= 4.8
-                                  ? 'bg-[#b8f0c5] text-[#1d5031] ring-1 ring-[#366847]/30'
-                                  : parseFloat(row.score) >= 4.65
-                                  ? 'bg-[#d8f3dc] text-[#1d5031]'
-                                  : 'bg-[#ebeef3] text-[#181c20]'
-                              }`}
-                            >
-                              <span className="material-symbols-outlined text-[14px]">star</span>
-                              {row.score}
-                            </span>
-                          </td>
-                          <td className="py-3.5 px-3 text-center">
-                            <span className="whitespace-nowrap inline-block px-2 py-0.5 rounded-md bg-[#f1f4f9] text-[#564337] text-[10px] font-semibold border border-[#e5e8ee]">
+                      ).map((row, idx) => (
+                        <tr key={idx}>
+                          <td className="py-3 px-4 font-bold text-[#181c20]">{row.dept}</td>
+                          <td className="py-3 px-3 text-right tabular-nums">{formatMoney(row.bud, false)}</td>
+                          <td className="py-3 px-4 text-center font-bold text-[#366847] tabular-nums">{formatPercent(row.pct)}</td>
+                          <td className="py-3 px-3 text-right tabular-nums text-[#564337]">{row.metric}</td>
+                          <td className="py-3 px-4 text-center font-bold text-[#1d5031]">{row.score}</td>
+                          <td className="py-3 px-3 text-center">
+                            <span className="px-2 py-0.5 rounded bg-[#f1f4f9] text-[#564337] text-[10px] font-semibold">
                               {row.badge}
                             </span>
                           </td>
@@ -609,7 +587,256 @@ export const ReportsScreen = ({
             </div>
           )}
 
-          {activeTab === 2 && (
+          {/* TAB 2: CUSTOM COLUMN BUILDER + CROSS-PROJECT EXPENSE SUB-CATEGORY SEARCH */}
+          {activeTab === 'custom_builder' && (
+            <div className="space-y-5">
+              {/* Filter Bar for Standardized Expense Categories & Scope */}
+              <div className="bg-white p-5 rounded-2xl border border-[#ddc1b2]/40 shadow-xs space-y-4">
+                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                  <div>
+                    <h3 className="text-sm font-extrabold text-[#181c20] flex items-center gap-2">
+                      <span className="material-symbols-outlined text-[18px] text-[#e87722]">manage_search</span>
+                      ค้นหาตามหมวดรายจ่ายย่อยข้ามทุกโครงการ
+                    </h3>
+                    <p className="text-xs text-[#79564b] mt-0.5">
+                      ตอบโจทย์งานแผนและผู้บริหาร: สามารถดูยอด “ค่าอาหาร”, “ค่าตอบแทน”, “ค่าวัสดุ”, “ครุภัณฑ์” รวมข้ามทุกโครงการทั้งคณะ พร้อมเลือกคอลัมน์ส่งออก
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={handleDownloadCsv}
+                      className="px-3.5 py-2 rounded-xl bg-[#366847] hover:bg-[#1d5031] text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-xs"
+                    >
+                      <span className="material-symbols-outlined text-[16px]">table_view</span>
+                      .CSV
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
+                  <input
+                    type="text"
+                    value={expenseSearchText}
+                    onChange={(e) => setExpenseSearchText(e.target.value)}
+                    placeholder="ค้นชื่อหมวดย่อย เช่น ค่าอาหาร, วิทยากร, ครุภัณฑ์..."
+                    className="rounded-xl border border-[#ddc1b2]/60 bg-[#f8fafc] px-3 py-2 font-medium outline-none focus:border-[#e87722]"
+                  />
+
+                  <select
+                    value={subCategoryFilter}
+                    onChange={(e) => setSubCategoryFilter(e.target.value)}
+                    className="rounded-xl border border-[#ddc1b2]/60 bg-white px-3 py-2 font-bold outline-none cursor-pointer"
+                  >
+                    <option value="ALL">ทุกหมวดรายจ่ายย่อยมาตรฐาน</option>
+                    {ALL_STANDARD_SUBCATEGORIES.map((sub) => (
+                      <option key={sub} value={sub}>
+                        {sub}
+                      </option>
+                    ))}
+                  </select>
+
+                  <select
+                    value={deptFilter}
+                    onChange={(e) => setDeptFilter(e.target.value)}
+                    className="rounded-xl border border-[#ddc1b2]/60 bg-white px-3 py-2 font-bold outline-none cursor-pointer"
+                  >
+                    <option value="ALL">ทุกหน่วยงาน (37 ส่วนงาน)</option>
+                    {INITIAL_DEPARTMENTS.map((d) => (
+                      <option key={d.code} value={d.code}>
+                        {d.code}: {d.name}
+                      </option>
+                    ))}
+                  </select>
+
+                  <select
+                    value={quarterFilter}
+                    onChange={(e) => setQuarterFilter(e.target.value as QuarterType)}
+                    className="rounded-xl border border-[#ddc1b2]/60 bg-white px-3 py-2 font-bold outline-none cursor-pointer"
+                  >
+                    <option value="all">ทุกไตรมาส (ทั้งปี 2569)</option>
+                    <option value="q1">ไตรมาส 1</option>
+                    <option value="q2">ไตรมาส 2</option>
+                    <option value="q3">ไตรมาส 3</option>
+                    <option value="q4">ไตรมาส 4</option>
+                  </select>
+                </div>
+
+                {/* Custom Column Picker Chips */}
+                <div className="pt-2 border-t border-[#ebeef3]">
+                  <span className="text-[11px] font-bold text-[#564337] block mb-2">
+                    เลือกคอลัมน์ที่ต้องการให้แสดงในรายงานและส่งออก ({selectedColumns.length} / {EXPORT_COLUMN_OPTIONS.length} คอลัมน์):
+                  </span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {EXPORT_COLUMN_OPTIONS.map((opt) => {
+                      const active = selectedColumns.includes(opt.key);
+                      return (
+                        <button
+                          key={opt.key}
+                          onClick={() => toggleColumn(opt.key)}
+                          className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border cursor-pointer transition-all flex items-center gap-1 ${
+                            active
+                              ? 'bg-[#fff3e6] border-[#e87722] text-[#994700]'
+                              : 'bg-[#f1f4f9] border-transparent text-[#79564b] hover:bg-[#ebeef3]'
+                          }`}
+                        >
+                          <span className="material-symbols-outlined text-[14px]">
+                            {active ? 'check_box' : 'check_box_outline_blank'}
+                          </span>
+                          <span>{opt.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+
+              {/* Live Preview Table */}
+              <div className="bg-white rounded-2xl border border-[#ddc1b2]/40 shadow-xs overflow-hidden">
+                <div className="px-5 py-3 bg-[#f8fafc] border-b border-[#ebeef3] flex flex-wrap justify-between items-center gap-2 text-xs">
+                  <span className="font-bold text-[#181c20]">
+                    ตัวอย่างรายงานสด (Live Preview): พบ {formatCount(builderRows.length, 'โครงการ')}
+                  </span>
+                  <span className="font-bold text-[#366847] tabular-nums">
+                    รวมงบตามเงื่อนไข:{' '}
+                    {formatMoney(
+                      builderRows.reduce(
+                        (s, r) => s + (subCategoryFilter !== 'ALL' ? r.focusedSubAlloc : r.project.allocated),
+                        0
+                      )
+                    )}
+                  </span>
+                </div>
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead>
+                      <tr className="bg-[#ebeef3] text-[#564337] font-bold">
+                        {selectedColumns.map((colKey) => (
+                          <th
+                            key={colKey}
+                            className={`py-2.5 px-3 whitespace-nowrap ${
+                              ['allocated', 'spent', 'remaining', 'pct'].includes(colKey) ? 'text-right' : 'text-left'
+                            }`}
+                          >
+                            {EXPORT_COLUMN_OPTIONS.find((c) => c.key === colKey)?.label}
+                          </th>
+                        ))}
+                        <th className="py-2.5 px-3 text-right">เอกสาร</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#ebeef3]">
+                      {builderRows.slice(0, 25).map((row) => (
+                        <tr key={row.project.id}>
+                          {selectedColumns.map((colKey) => {
+                            const p = row.project;
+                            const allocVal = subCategoryFilter !== 'ALL' ? row.focusedSubAlloc : p.allocated;
+                            const spentVal = subCategoryFilter !== 'ALL' ? row.focusedSubSpent : p.spent;
+                            return (
+                              <td
+                                key={colKey}
+                                className={`py-2.5 px-3 ${
+                                  ['allocated', 'spent', 'remaining', 'pct'].includes(colKey)
+                                    ? 'text-right tabular-nums font-semibold'
+                                    : ''
+                                }`}
+                              >
+                                {colKey === 'code' && <span className="font-mono font-bold text-[#994700]">{p.code}</span>}
+                                {colKey === 'title' && <span className="font-bold text-[#181c20]">{p.title}</span>}
+                                {colKey === 'dept' && p.dept}
+                                {colKey === 'quarter' && `Q${p.quarter.slice(1)}`}
+                                {colKey === 'subCategory' && row.focusedSubCategory}
+                                {colKey === 'allocated' && formatMoney(allocVal, false)}
+                                {colKey === 'spent' && <span className="text-[#366847]">{formatMoney(spentVal, false)}</span>}
+                                {colKey === 'remaining' && <span className="text-[#994700]">{formatMoney(row.remaining, false)}</span>}
+                                {colKey === 'pct' && formatPercent(row.pct)}
+                                {colKey === 'carryOver' && (
+                                  <span className={row.carryLabel !== '-' ? 'text-[#994700] font-bold' : 'text-slate-400'}>
+                                    {row.carryLabel}
+                                  </span>
+                                )}
+                              </td>
+                            );
+                          })}
+                          <td className="py-2.5 px-3 text-right">
+                            <button
+                              onClick={() => onExportProjectReport?.(row.project)}
+                              className="text-[11px] font-bold text-[#e87722] hover:underline cursor-pointer"
+                            >
+                              แบบฟอร์ม
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* TAB 3: CARRY-OVER (`งบเหลื่อมปี`) & IMPREST CONTRACTS (`งยย.`) REPORT */}
+          {activeTab === 'carryover_imprest' && (
+            <div className="space-y-6">
+              {/* Section A: งบเหลื่อมปี */}
+              <div className="bg-white rounded-2xl border border-[#e87722]/30 p-5 space-y-4 shadow-xs">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#ebeef3]">
+                  <div>
+                    <h3 className="text-sm font-extrabold text-[#743400] flex items-center gap-2">
+                      <span className="material-symbols-outlined text-[18px]">event_repeat</span>
+                      รายงานโครงการขอกันเงินเหลื่อมปี (ปีงบ 2569 → 2570)
+                    </h3>
+                    <p className="text-xs text-[#564337] mt-0.5">
+                      แสดงเพื่อให้ผู้บริหารตรวจสอบได้ชัดเจนว่าโครงการใดที่ครบไตรมาส 4 แล้วไม่ได้ปิดคืนคลังกลาง แต่ยื่นขออนุมัติ “กันเงินเหลื่อมปี” เพื่อดำเนินการต่อเนื่อง
+                    </p>
+                  </div>
+                  <span className="px-3 py-1 rounded-full bg-[#ffdbc8] text-[#743400] text-xs font-extrabold tabular-nums">
+                    รวมยอดขอเหลื่อมปี {formatMoney(carryOverRows.reduce((s, x) => s + x.meta.carryOverAmount, 0))} ({formatCount(carryOverRows.length, 'โครงการ')})
+                  </span>
+                </div>
+
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead>
+                      <tr className="bg-[#fff5ef] text-[#743400] font-bold border-b border-[#f3c9ab]">
+                        <th className="py-2.5 px-3">รหัส / โครงการ</th>
+                        <th className="py-2.5 px-3">หน่วยงาน</th>
+                        <th className="py-2.5 px-3 text-right">งบปี 2569 (บาท)</th>
+                        <th className="py-2.5 px-3 text-right">ใช้จริงปี 2569 (บาท)</th>
+                        <th className="py-2.5 px-3 text-right">ยอดขอเหลื่อมปี (บาท)</th>
+                        <th className="py-2.5 px-3">งวดใช้ต่อ &amp; เหตุผล</th>
+                        <th className="py-2.5 px-3 text-center">สถานะอนุมัติ</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#ebeef3]">
+                      {carryOverRows.map(({ project: p, meta }) => (
+                        <tr key={p.id}>
+                          <td className="py-3 px-3">
+                            <div className="font-bold text-[#181c20]">{p.title}</div>
+                            <div className="text-[10.5px] font-mono text-[#c25a0a]">{p.code}</div>
+                          </td>
+                          <td className="py-3 px-3 text-[#564337]">{p.dept}</td>
+                          <td className="py-3 px-3 text-right tabular-nums">{formatMoney(p.allocated, false)}</td>
+                          <td className="py-3 px-3 text-right tabular-nums text-[#366847] font-bold">{formatMoney(p.spent, false)}</td>
+                          <td className="py-3 px-3 text-right tabular-nums text-[#743400] font-black">{formatMoney(meta.carryOverAmount, false)}</td>
+                          <td className="py-3 px-3">
+                            <div className="font-bold text-[#181c20]">{meta.targetQuarter}</div>
+                            <div className="text-[11px] text-[#564337]">{meta.reason}</div>
+                          </td>
+                          <td className="py-3 px-3 text-center">
+                            <span className="px-2.5 py-1 rounded-full bg-[#ffdbc8] text-[#994700] text-[10.5px] font-bold whitespace-nowrap">
+                              {meta.approvalStatus}
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* TAB 4: Policy Recommendations */}
+          {activeTab === 'policy' && (
             <div className="space-y-4 text-xs">
               {[
                 {
@@ -617,8 +844,8 @@ export const ReportsScreen = ({
                   icon: 'cloud',
                   iconBg: 'bg-[#e0f2fe] text-[#0369a1] border border-[#bae6fd]',
                   category: 'Digital Infrastructure',
-                  title: '1. ปรับเพิ่มสัดส่วนงบ AI & Cloud Infrastructure อีก 15%',
-                  desc: 'เพื่อรองรับงานวิจัยขั้นสูง Advanced Gen-AI ของนักศึกษาและคณาจารย์ ลดความซ้ำซ้อนของการจัดซื้อซอฟต์แวร์รายบุคคล',
+                  title: '1. ปรับเพิ่มสัดส่วนงบ AI & Cloud Infrastructure อีก 15.00%',
+                  desc: 'จากสถิติย้อนหลัง 3 ปี พบว่าความต้องการโครงสร้างพื้นฐาน AI เพิ่มขึ้นต่อเนื่อง ลดการจัดซื้อซ้ำซ้อนรายบุคคล',
                 },
                 {
                   id: 2,
@@ -626,58 +853,52 @@ export const ReportsScreen = ({
                   iconBg: 'bg-[#f0fdf4] text-[#15803d] border border-[#bbf7d0]',
                   category: 'Internationalization',
                   title: '2. จัดตั้งกองทุนหมุนเวียนหลักสูตรนานาชาติแบบ Co-funding',
-                  desc: 'ส่งเสริม Micro-credentials และ Joint Degree ร่วมกับภาคอุตสาหกรรมดิจิทัลชั้นนำทั้งในและต่างประเทศ',
+                  desc: 'ส่งเสริม Micro-credentials และ Joint Degree ร่วมกับภาคอุตสาหกรรมดิจิทัลชั้นนำ',
                 },
                 {
                   id: 3,
                   icon: 'rocket_launch',
                   iconBg: 'bg-[#fff7ed] text-[#c2410c] border border-[#ffedd5]',
-                  category: 'Research Acceleration',
-                  title: '3. เกณฑ์ Fast-track จัดซื้อจัดจ้างสำหรับโครงการวิจัยทุนภายนอก',
-                  desc: 'ลดระยะเวลาพิจารณาจาก 45 วัน เหลือ 14 วัน เพื่อความคล่องตัวในการส่งมอบผลงานวิจัยตามกำหนดสัญญาทุน',
+                  category: 'Research & Carry-over Governance',
+                  title: '3. ปรับเกณฑ์ Fast-track จัดซื้อจัดจ้างลดปัญหาโครงการขอเหลื่อมปีใน Q4',
+                  desc: 'เร่งปิดสัญญาจัดซื้อครุภัณฑ์และงานวิจัยก่อนเดือนสิงหาคม ลดภาระงบเหลื่อมปีข้ามปีงบประมาณได้กว่า 30.00%',
                 },
               ].map((rec) => {
                 const isApplied = appliedRecommendations.includes(rec.id);
                 return (
                   <div
                     key={rec.id}
-                    className="p-5 bg-white rounded-2xl border border-[#ddc1b2]/30 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:border-[#e87722]/50 transition-colors"
+                    className="p-5 bg-white rounded-2xl border border-[#ddc1b2]/30 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                   >
                     <div className="flex items-start gap-3.5">
-                      <div className={`w-10 h-10 rounded-xl ${rec.iconBg} flex items-center justify-center shrink-0 shadow-xs mt-0.5`}>
+                      <div className={`w-10 h-10 rounded-xl ${rec.iconBg} flex items-center justify-center shrink-0`}>
                         <span className="material-symbols-outlined text-[22px]">{rec.icon}</span>
                       </div>
                       <div>
-                        <div className="flex items-center gap-2 mb-0.5">
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-[#f1f4f9] text-[#79564b]">
-                            {rec.category}
-                          </span>
-                        </div>
-                        <div className="font-bold text-sm text-[#181c20]">{rec.title}</div>
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-[#f1f4f9] text-[#79564b]">
+                          {rec.category}
+                        </span>
+                        <div className="font-bold text-sm text-[#181c20] mt-1">{rec.title}</div>
                         <p className="text-[#564337] leading-relaxed mt-1">{rec.desc}</p>
                       </div>
                     </div>
                     <button
                       onClick={() => toggleApplyRec(rec.id)}
-                      className={`px-3.5 py-2 rounded-xl font-bold text-xs whitespace-nowrap cursor-pointer transition-colors shadow-xs shrink-0 flex items-center gap-1.5 ${isApplied
-                          ? 'bg-[#366847] text-white hover:bg-[#2b5338]'
-                          : 'bg-[#ebeef3] text-[#181c20] hover:bg-[#e0e3e8]'
-                        }`}
+                      className={`px-3.5 py-2 rounded-xl font-bold text-xs whitespace-nowrap cursor-pointer shrink-0 flex items-center gap-1.5 ${
+                        isApplied ? 'bg-[#366847] text-white' : 'bg-[#ebeef3] text-[#181c20] hover:bg-[#e0e3e8]'
+                      }`}
                     >
                       <span className="material-symbols-outlined text-[16px]">
                         {isApplied ? 'check_circle' : 'add_task'}
                       </span>
-                      {isApplied ? 'นำไปปฏิบัติแล้ว ✓' : 'รับเป็นนโยบาย'}
+                      {isApplied ? 'บันทึกเข้ากรอบปีถัดไปแล้ว ✓' : 'รับเป็นกรอบวางแผนปีถัดไป'}
                     </button>
                   </div>
                 );
               })}
             </div>
           )}
-
-
         </div>
-
       </div>
     </div>
   );
