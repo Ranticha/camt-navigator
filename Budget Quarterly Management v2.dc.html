@@ -27,7 +27,7 @@ button:active{transform:scale(.98)}
 @keyframes cam-fade{from{opacity:0}to{opacity:1}}
 @keyframes cam-grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
 .cam-pop{animation:cam-fade-up .25s var(--ease-apple) both}
-.cam-overlay{animation:cam-fade .2s var(--ease-apple) both}
+.cam-overlay{animation:cam-fade .2s var(--ease-apple) both;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}:root:has(.cam-overlay),:root:has(.cam-catch){overflow:hidden}
 .cam-bar{transform-origin:bottom;animation:cam-grow .6s var(--ease-apple) both}
 .cam-cell{transition:background-color .3s var(--ease-apple),border-color .3s var(--ease-apple)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -36,15 +36,15 @@ button:active{transform:scale(.98)}
 <div style="display:grid;transition:grid-template-columns .3s cubic-bezier(.25,.1,.25,1);grid-template-columns:{{ sbGrid }};min-height:100vh;min-width:1280px;background:#FDFCF8;font-family:'Sarabun',system-ui,sans-serif;color:#212529;font-size:14px;line-height:1.55">
 
   <aside style="position:sticky;top:0;height:100vh;background:#fff;border-right:1px solid #E8DFD5;display:flex;flex-direction:column;overflow:auto;z-index:20">
-    <div style="height:56px;flex:none;display:flex;align-items:center;justify-content:{{ sbJustify }};gap:10px;padding:0 12px;box-shadow:0 1px 3px rgba(0,0,0,.08)">
-      <button onClick="{{ toggleSb }}" aria-label="เปิดหรือปิดเมนู" title="เปิดหรือปิดเมนู" style="width:36px;height:36px;flex:none;border:none;border-radius:6px;background:none;cursor:pointer;color:#212529;font-size:20px;display:flex;align-items:center;justify-content:center"><span class="ico" style="--ico:url(./assets/icons/menu.svg)"></span></button>
-      <img src="./assets/camt-logo.svg" alt="CAMT" style="width:36px;height:36px;border-radius:6px;flex:none;display:{{ sbShow }}">
+    <div style="height:56px;flex:none;display:flex;align-items:center;justify-content:{{ sbJustify }};gap:10px;padding:0 12px;position:relative;border-bottom:1px solid #E8DFD5;box-shadow:0 3px 10px rgba(62,39,35,.10)">
+      <button onClick="{{ toggleSb }}" aria-label="เปิดหรือปิดเมนู" title="เปิดหรือปิดเมนู" style="opacity:{{ sbBurgerOp }};pointer-events:{{ sbBurgerPe }};transition:opacity .2s ease;width:36px;height:36px;flex:none;border:none;border-radius:6px;background:none;cursor:pointer;color:#212529;font-size:20px;display:flex;align-items:center;justify-content:center"><span class="ico" style="--ico:url(./assets/icons/menu.svg)"></span></button>
+      <button onClick="{{ toggleSb }}" aria-label="CAMT: เปิดเมนู" title="เปิดเมนู" style="position:absolute;top:10px;left:{{ sbLogoLeft }};width:36px;height:36px;padding:0;border:none;background:none;cursor:pointer;pointer-events:{{ sbLogoPe }};transition:left .3s cubic-bezier(.25,.1,.25,1)"><img src="./assets/camt-logo.svg" alt="" style="width:36px;height:36px;border-radius:6px;display:block"></button>
     </div>
     <nav style="display:flex;flex-direction:column;padding:8px 0">
       <sc-for list="{{ nav }}" as="n" hint-placeholder-count="5">
         <button onClick="{{ n.onClick }}" title="{{ n.label }}" style="display:flex;align-items:center;gap:14px;min-height:48px;padding:0 12px 0 16px;border:none;border-left:4px solid {{ n.bar }};background:{{ n.bg }};cursor:pointer;text-align:left;color:{{ n.color }};font-size:14px" style-hover="background:#FFF1E6">
-          <span style="width:20px;text-align:center;color:{{ n.iconColor }};font-size:15px"><span class="ico" style="--ico:{{ n.ico }}"></span></span>
-          <span style="flex:1;min-width:0;display:{{ sbShow }};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ n.label }}</span>
+          <span style="width:20px;flex:none;text-align:center;color:{{ n.iconColor }};font-size:15px"><span class="ico" style="--ico:{{ n.ico }}"></span></span>
+          <span style="flex:1;min-width:0;opacity:{{ sbOp }};transition:opacity .2s ease;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ n.label }}</span>
           <sc-if value="{{ n.hasBadge }}" hint-placeholder-val="{{ false }}"><span style="flex:none;min-width:22px;height:20px;padding:0 6px;border-radius:10px;background:#B42318;color:#fff;font-size:12px;font-weight:700;display:{{ sbShow }};align-items:center;justify-content:center">{{ n.badge }}</span></sc-if>
         </button>
       </sc-for>
@@ -53,7 +53,7 @@ button:active{transform:scale(.98)}
   </aside>
 
   <div style="display:flex;flex-direction:column;min-width:0">
-    <header style="height:56px;background:#FFFFFF;border-bottom:1px solid #E8DFD5;display:flex;align-items:center;gap:18px;padding:0 24px 0 20px;position:sticky;top:0;z-index:15">
+    <header style="height:56px;background:#FFFFFF;border-bottom:1px solid #E8DFD5;box-shadow:0 3px 10px rgba(62,39,35,.10);display:flex;align-items:center;gap:18px;padding:0 24px 0 20px;position:sticky;top:0;z-index:15">
       <span style="font-weight:700;font-size:14px;color:#3E2723;letter-spacing:.02em">CAMT NAVIGATOR</span>
       <span style="font-size:13px;color:#5C636A">Module 3 · ติดตามงบประมาณรายไตรมาส</span>
       <div style="flex:1"></div>
@@ -65,7 +65,7 @@ button:active{transform:scale(.98)}
           <span style="width:36px;height:36px;border-radius:50%;background:#fff;border:2px solid #E87722;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#B8530A">{{ user.init }}</span>
         </button>
         <sc-if value="{{ profileOpen }}" hint-placeholder-val="{{ false }}">
-          <div onClick="{{ closeProfile }}" style="position:fixed;inset:0;z-index:30"></div>
+          <div onClick="{{ closeProfile }}" class="cam-catch" style="position:fixed;inset:0;z-index:30;background:rgba(62,39,35,.10);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)"></div>
           <div class="cam-pop" style="position:absolute;right:0;top:calc(100% + 8px);width:300px;background:#fff;border:1px solid #E8DFD5;border-radius:8px;box-shadow:0 8px 24px rgba(62,39,35,.14);padding:10px;z-index:31;display:flex;flex-direction:column;gap:6px">
             <span style="font-size:12px;font-weight:600;color:#5C636A;padding:2px 6px">สลับบทบาท (ต้นแบบ)</span>
             <sc-for list="{{ roleOpts }}" as="o" hint-placeholder-count="5">
@@ -99,14 +99,14 @@ button:active{transform:scale(.98)}
 
         <div style="background:#fff;border:1px solid #E8DFD5;border-radius:4px;padding:12px 16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap">
           <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:#5C636A">ปีงบประมาณ
-            <div style="position:relative;display:inline-block"><button onClick="{{ ddYear.toggle }}" style="height:38px;min-width:{{ ddYear.minW }};display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 10px 0 12px;border:1px solid #D1C4B6;border-radius:4px;background:#fff;color:#212529;font-size:14px;cursor:pointer;font-family:inherit;white-space:nowrap"><span>{{ ddYear.label }}</span><span aria-hidden="true" style="display:inline-block;width:6px;height:6px;flex:none;margin-top:-3px;border-right:1.5px solid #5C636A;border-bottom:1.5px solid #5C636A;transform:rotate(45deg)"></span></button><sc-if value="{{ ddYear.open }}" hint-placeholder-val="{{ false }}"><div onClick="{{ ddYear.shut }}" style="position:fixed;inset:0;z-index:40"></div><div class="cam-pop" style="position:absolute;left:0;top:calc(100% + 6px);min-width:100%;background:#fff;border:1px solid #E8DFD5;border-radius:6px;box-shadow:0 8px 24px rgba(62,39,35,.14);padding:4px;z-index:41;display:flex;flex-direction:column;white-space:nowrap"><sc-for list="{{ ddYear.opts }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" style="display:flex;justify-content:space-between;gap:18px;padding:8px 10px;border:none;border-radius:4px;background:{{ o.bg }};color:#212529;font-size:14px;cursor:pointer;text-align:left;font-family:inherit"><span>{{ o.label }}</span><span style="color:#B8530A;font-weight:700">{{ o.tick }}</span></button></sc-for></div></sc-if></div>
+            <div style="position:relative;display:inline-block"><button onClick="{{ ddYear.toggle }}" style="height:38px;min-width:{{ ddYear.minW }};display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 10px 0 12px;border:1px solid #D1C4B6;border-radius:4px;background:#fff;color:#212529;font-size:14px;cursor:pointer;font-family:inherit;white-space:nowrap"><span>{{ ddYear.label }}</span><span aria-hidden="true" style="display:inline-block;width:6px;height:6px;flex:none;margin-top:-3px;border-right:1.5px solid #5C636A;border-bottom:1.5px solid #5C636A;transform:rotate(45deg)"></span></button><sc-if value="{{ ddYear.open }}" hint-placeholder-val="{{ false }}"><div onClick="{{ ddYear.shut }}" class="cam-catch" style="position:fixed;inset:0;z-index:40;background:rgba(62,39,35,.10);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)"></div><div class="cam-pop" style="position:absolute;left:0;top:calc(100% + 6px);min-width:100%;background:#fff;border:1px solid #E8DFD5;border-radius:6px;box-shadow:0 8px 24px rgba(62,39,35,.14);padding:4px;z-index:41;display:flex;flex-direction:column;white-space:nowrap"><sc-for list="{{ ddYear.opts }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" style="display:flex;justify-content:space-between;gap:18px;padding:8px 10px;border:none;border-radius:4px;background:{{ o.bg }};color:#212529;font-size:14px;cursor:pointer;text-align:left;font-family:inherit"><span>{{ o.label }}</span><span style="color:#B8530A;font-weight:700">{{ o.tick }}</span></button></sc-for></div></sc-if></div>
           </div>
           <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:#5C636A">ไตรมาส
-            <div style="position:relative;display:inline-block"><button onClick="{{ ddQf.toggle }}" style="height:38px;min-width:{{ ddQf.minW }};display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 10px 0 12px;border:1px solid #D1C4B6;border-radius:4px;background:#fff;color:#212529;font-size:14px;cursor:pointer;font-family:inherit;white-space:nowrap"><span>{{ ddQf.label }}</span><span aria-hidden="true" style="display:inline-block;width:6px;height:6px;flex:none;margin-top:-3px;border-right:1.5px solid #5C636A;border-bottom:1.5px solid #5C636A;transform:rotate(45deg)"></span></button><sc-if value="{{ ddQf.open }}" hint-placeholder-val="{{ false }}"><div onClick="{{ ddQf.shut }}" style="position:fixed;inset:0;z-index:40"></div><div class="cam-pop" style="position:absolute;left:0;top:calc(100% + 6px);min-width:100%;background:#fff;border:1px solid #E8DFD5;border-radius:6px;box-shadow:0 8px 24px rgba(62,39,35,.14);padding:4px;z-index:41;display:flex;flex-direction:column;white-space:nowrap"><sc-for list="{{ ddQf.opts }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" style="display:flex;justify-content:space-between;gap:18px;padding:8px 10px;border:none;border-radius:4px;background:{{ o.bg }};color:#212529;font-size:14px;cursor:pointer;text-align:left;font-family:inherit"><span>{{ o.label }}</span><span style="color:#B8530A;font-weight:700">{{ o.tick }}</span></button></sc-for></div></sc-if></div>
+            <div style="position:relative;display:inline-block"><button onClick="{{ ddQf.toggle }}" style="height:38px;min-width:{{ ddQf.minW }};display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 10px 0 12px;border:1px solid #D1C4B6;border-radius:4px;background:#fff;color:#212529;font-size:14px;cursor:pointer;font-family:inherit;white-space:nowrap"><span>{{ ddQf.label }}</span><span aria-hidden="true" style="display:inline-block;width:6px;height:6px;flex:none;margin-top:-3px;border-right:1.5px solid #5C636A;border-bottom:1.5px solid #5C636A;transform:rotate(45deg)"></span></button><sc-if value="{{ ddQf.open }}" hint-placeholder-val="{{ false }}"><div onClick="{{ ddQf.shut }}" class="cam-catch" style="position:fixed;inset:0;z-index:40;background:rgba(62,39,35,.10);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)"></div><div class="cam-pop" style="position:absolute;left:0;top:calc(100% + 6px);min-width:100%;background:#fff;border:1px solid #E8DFD5;border-radius:6px;box-shadow:0 8px 24px rgba(62,39,35,.14);padding:4px;z-index:41;display:flex;flex-direction:column;white-space:nowrap"><sc-for list="{{ ddQf.opts }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" style="display:flex;justify-content:space-between;gap:18px;padding:8px 10px;border:none;border-radius:4px;background:{{ o.bg }};color:#212529;font-size:14px;cursor:pointer;text-align:left;font-family:inherit"><span>{{ o.label }}</span><span style="color:#B8530A;font-weight:700">{{ o.tick }}</span></button></sc-for></div></sc-if></div>
           </div>
           <sc-if value="{{ canPickUnit }}" hint-placeholder-val="{{ true }}">
             <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:#5C636A">หน่วยงาน
-              <div style="position:relative;display:inline-block"><button onClick="{{ ddUnit.toggle }}" style="height:38px;min-width:{{ ddUnit.minW }};display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 10px 0 12px;border:1px solid #D1C4B6;border-radius:4px;background:#fff;color:#212529;font-size:14px;cursor:pointer;font-family:inherit;white-space:nowrap"><span>{{ ddUnit.label }}</span><span aria-hidden="true" style="display:inline-block;width:6px;height:6px;flex:none;margin-top:-3px;border-right:1.5px solid #5C636A;border-bottom:1.5px solid #5C636A;transform:rotate(45deg)"></span></button><sc-if value="{{ ddUnit.open }}" hint-placeholder-val="{{ false }}"><div onClick="{{ ddUnit.shut }}" style="position:fixed;inset:0;z-index:40"></div><div class="cam-pop" style="position:absolute;left:0;top:calc(100% + 6px);min-width:100%;background:#fff;border:1px solid #E8DFD5;border-radius:6px;box-shadow:0 8px 24px rgba(62,39,35,.14);padding:4px;z-index:41;display:flex;flex-direction:column;white-space:nowrap"><sc-for list="{{ ddUnit.opts }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" style="display:flex;justify-content:space-between;gap:18px;padding:8px 10px;border:none;border-radius:4px;background:{{ o.bg }};color:#212529;font-size:14px;cursor:pointer;text-align:left;font-family:inherit"><span>{{ o.label }}</span><span style="color:#B8530A;font-weight:700">{{ o.tick }}</span></button></sc-for></div></sc-if></div>
+              <div style="position:relative;display:inline-block"><button onClick="{{ ddUnit.toggle }}" style="height:38px;min-width:{{ ddUnit.minW }};display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 10px 0 12px;border:1px solid #D1C4B6;border-radius:4px;background:#fff;color:#212529;font-size:14px;cursor:pointer;font-family:inherit;white-space:nowrap"><span>{{ ddUnit.label }}</span><span aria-hidden="true" style="display:inline-block;width:6px;height:6px;flex:none;margin-top:-3px;border-right:1.5px solid #5C636A;border-bottom:1.5px solid #5C636A;transform:rotate(45deg)"></span></button><sc-if value="{{ ddUnit.open }}" hint-placeholder-val="{{ false }}"><div onClick="{{ ddUnit.shut }}" class="cam-catch" style="position:fixed;inset:0;z-index:40;background:rgba(62,39,35,.10);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)"></div><div class="cam-pop" style="position:absolute;left:0;top:calc(100% + 6px);min-width:100%;background:#fff;border:1px solid #E8DFD5;border-radius:6px;box-shadow:0 8px 24px rgba(62,39,35,.14);padding:4px;z-index:41;display:flex;flex-direction:column;white-space:nowrap"><sc-for list="{{ ddUnit.opts }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" style="display:flex;justify-content:space-between;gap:18px;padding:8px 10px;border:none;border-radius:4px;background:{{ o.bg }};color:#212529;font-size:14px;cursor:pointer;text-align:left;font-family:inherit"><span>{{ o.label }}</span><span style="color:#B8530A;font-weight:700">{{ o.tick }}</span></button></sc-for></div></sc-if></div>
             </div>
           </sc-if>
           <div style="flex:1"></div>
@@ -153,6 +153,33 @@ button:active{transform:scale(.98)}
                   <span style="color:#212529">{{ c.act }}<sc-if value="{{ c.hasAct }}" hint-placeholder-val="{{ true }}"><span class="baht">บาท</span></sc-if></span>
                   <sc-if value="{{ c.hasAct }}" hint-placeholder-val="{{ true }}"><span style="font-weight:600;color:{{ c.pctC }}">{{ c.pct }} · {{ c.status }}</span></sc-if>
                 </div>
+              </div>
+            </sc-for>
+          </div>
+        </section>
+
+        <section style="background:#fff;border:1px solid #E8DFD5;border-radius:4px;padding:16px 18px;display:flex;flex-direction:column;gap:12px">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
+            <div style="display:flex;flex-direction:column"><span style="font-size:17px;font-weight:600;color:#3E2723">แผนและเบิกจ่ายสะสมตลอดปี</span><span style="font-size:12px;color:#5C636A">ยอดสะสมตั้งแต่ Q1 ถึงไตรมาสปัจจุบัน เส้นเบิกจ่ายจริงหยุดที่ไตรมาสที่ปิดแล้ว</span></div>
+            <div style="display:flex;align-items:center;gap:14px;font-size:12px;color:#5C636A">
+              <span style="display:flex;align-items:center;gap:6px"><span style="width:16px;border-top:2px dashed #5C636A"></span>แผนที่ยืนยันสะสม</span>
+              <span style="display:flex;align-items:center;gap:6px"><span style="width:16px;border-top:3px solid #E87722"></span>เบิกจ่ายจริงสะสม</span>
+            </div>
+          </div>
+          <div style="position:relative;width:100%">
+            <img src="{{ cumImg }}" alt="กราฟแผนและเบิกจ่ายสะสม" style="width:100%;height:auto;display:block"/>
+            <span style="position:absolute;left:0;top:0;font-size:12px;color:#8A8F94">ล้านบาท</span><sc-for list="{{ cumTicks }}" as="t" hint-placeholder-count="5"><span style="position:absolute;{{ t.pos }};transform:{{ t.tf }};font-size:12px;color:#8A8F94;font-variant-numeric:tabular-nums;white-space:nowrap">{{ t.txt }}</span></sc-for>
+            <sc-for list="{{ cumPtLbls }}" as="p" hint-placeholder-count="8"><span style="position:absolute;{{ p.pos }};transform:{{ p.tf }};font-size:13px;font-weight:600;color:{{ p.c }};font-variant-numeric:tabular-nums;white-space:nowrap;text-shadow:0 0 3px #fff,0 0 3px #fff">{{ p.txt }}</span></sc-for>
+            <sc-for list="{{ cumQLbls }}" as="q" hint-placeholder-count="4"><div style="position:absolute;left:{{ q.left }};top:93%;transform:translate(-50%,-50%);text-align:center;white-space:nowrap;display:flex;flex-direction:column;align-items:center;line-height:1.3"><span style="font-size:14px;font-weight:600;color:#3E2723">{{ q.name }}</span><span style="font-size:12px;color:#8A8F94">{{ q.range }}</span></div></sc-for>
+            <sc-if value="{{ cumNowShow }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;left:{{ cumNowLeft }};top:12.5%;transform:translate(-50%,-50%);font-size:12px;font-weight:600;color:#B8530A;white-space:nowrap">ไตรมาสปัจจุบัน</span></sc-if>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px">
+            <sc-for list="{{ cumCols }}" as="c" hint-placeholder-count="4">
+              <div style="display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:4px;background:{{ c.bg }};border:1px solid #E8DFD5;font-size:12px;line-height:1.4;font-variant-numeric:tabular-nums">
+                <span style="font-weight:600;color:#3E2723">{{ c.name }} <span style="font-weight:400;color:#5C636A">{{ c.range }}</span></span>
+                <span style="color:#5C636A">แผนสะสม {{ c.plan }}</span>
+                <span style="color:#212529">{{ c.act }}</span>
+                <span style="font-weight:600;color:{{ c.pctC }}">{{ c.pct }}</span>
               </div>
             </sc-for>
           </div>
@@ -542,37 +569,48 @@ button:active{transform:scale(.98)}
 
       <!-- ===== ALERTS ===== -->
       <sc-if value="{{ isAlerts }}" hint-placeholder-val="{{ false }}">
-        <div style="display:flex;flex-direction:column;gap:2px"><h1 style="margin:0;font-size:28px;line-height:1.3">{{ al.title }}</h1><span style="font-size:13px;color:#5C636A">แจ้งเตือนภายใน Navigator เท่านั้น ไม่ส่งทางอีเมล · ตรวจจากข้อมูลเบิกจ่ายที่นำเข้า {{ importAt }}</span></div>
+      <div style="display:flex;flex-direction:column;gap:20px;width:100%">
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <h1 style="margin:0;font-size:28px;font-weight:700;letter-spacing:-0.02em;line-height:1.15">{{ al.title }}</h1>
+          <span style="font-size:13px;color:#5C636A">แจ้งเตือนภายใน Navigator เท่านั้น ไม่ส่งทางอีเมล · ตรวจจากข้อมูลเบิกจ่ายที่นำเข้า {{ importAt }}</span>
+        </div>
+        <div style="display:flex;gap:4px;padding:4px;background:#F7F3EC;border:1px solid #E8DFD5;border-radius:4px;flex-wrap:wrap;align-self:stretch">
+          <sc-for list="{{ al.tiles }}" as="g" hint-placeholder-count="6">
+            <button onClick="{{ g.pick }}" style="border:none;border-radius:4px;padding:7px 12px;flex:1 1 auto;font-size:14px;font-weight:{{ g.w }};color:{{ g.fg }};background:{{ g.bg }};box-shadow:{{ g.sh }};cursor:pointer;font-family:inherit;white-space:nowrap">{{ g.title }} <span style="font-variant-numeric:tabular-nums;color:{{ g.nc }}">{{ g.count }}</span></button>
+          </sc-for>
+        </div>
         <sc-if value="{{ al.hasNotices }}" hint-placeholder-val="{{ false }}">
           <section style="background:#fff;border:1px solid #E8DFD5;border-radius:4px;overflow:hidden">
-            <div style="padding:14px 18px;display:flex;justify-content:space-between;align-items:center"><span style="font-size:17px;font-weight:600">{{ al.noticeTitle }}</span><span style="font-size:11px;font-weight:600;color:#6C3FB5;border:1px dashed #6C3FB5;border-radius:4px;padding:1px 6px">[P] ข้อความในระบบ</span></div>
+            <div style="padding:16px 18px 12px;display:flex;justify-content:space-between;align-items:center"><span style="font-size:17px;font-weight:600">{{ al.noticeTitle }}</span><span style="font-size:11px;font-weight:600;color:#6C3FB5;border:1px dashed #6C3FB5;border-radius:4px;padding:1px 6px">[P] ข้อความในระบบ</span></div>
             <sc-for list="{{ al.notices }}" as="n" hint-placeholder-count="2">
               <div style="display:flex;gap:12px;padding:12px 18px;border-top:1px solid #E8DFD5;align-items:flex-start">
-                <span style="width:32px;height:32px;border-radius:50%;background:#E87722;color:#212529;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex:none">{{ n.init }}</span>
+                <span style="width:30px;height:30px;border-radius:50%;background:#FFE8D6;color:#B8530A;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex:none">{{ n.init }}</span>
                 <span style="display:flex;flex-direction:column;flex:1;line-height:1.45;min-width:0"><span style="font-size:12px;color:#5C636A">{{ n.head }}</span><span style="font-size:14px">{{ n.msg }}</span></span>
-                <sc-if value="{{ n.hasItem }}" hint-placeholder-val="{{ false }}"><button onClick="{{ n.open }}" style="min-height:36px;padding:0 12px;border-radius:4px;border:1px solid #D1C4B6;background:#fff;color:#212529;cursor:pointer;font-size:13px;flex:none">ดูโครงการ</button></sc-if>
+                <sc-if value="{{ n.hasItem }}" hint-placeholder-val="{{ false }}"><button onClick="{{ n.open }}" style="border:1px solid #D1C4B6;border-radius:4px;padding:6px 12px;background:#fff;color:#3E2723;cursor:pointer;font-size:13px;flex:none;font-family:inherit">ดูโครงการ</button></sc-if>
               </div>
             </sc-for>
           </section>
         </sc-if>
         <sc-for list="{{ al.groups }}" as="g" hint-placeholder-count="4">
           <section style="background:#fff;border:1px solid #E8DFD5;border-radius:4px;overflow:hidden">
-            <div style="display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid #E8DFD5">
-              <span style="width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none;color:{{ g.c }};background:{{ g.bg }}"><sc-if value="{{ g.ico }}"><span class="ico" style="--ico:{{ g.ico }}"></span></sc-if>{{ g.icon }}</span>
-              <span style="display:flex;flex-direction:column;flex:1"><span style="font-size:16px;font-weight:600">{{ g.title }}</span><span style="font-size:12px;color:#5C636A">{{ g.sub }}</span><span style="font-size:12px;color:#212529">{{ g.rule }}</span></span>
-              <span style="font-size:13px;font-weight:700;color:#5C636A">{{ g.count }} โครงการ</span>
+            <div title="{{ g.rule }}" style="display:flex;align-items:center;gap:12px;padding:16px 18px">
+              <span style="width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none;color:{{ g.c }};background:{{ g.bg }}"><sc-if value="{{ g.ico }}"><span class="ico" style="--ico:{{ g.ico }}"></span></sc-if>{{ g.icon }}</span>
+              <span style="display:flex;flex-direction:column;flex:1;min-width:0"><span style="font-size:16px;font-weight:600">{{ g.title }}</span><span style="font-size:13px;color:#5C636A">{{ g.sub }}</span></span>
+              <span style="font-size:13px;color:#5C636A;font-variant-numeric:tabular-nums;flex:none">{{ g.count }} รายการ</span>
             </div>
-            <sc-for list="{{ g.items }}" as="a" hint-placeholder-count="3">
-              <div style="display:flex;align-items:center;gap:14px;padding:10px 18px;min-height:62px;border-bottom:1px solid #F7F3EC">
-                <span style="display:flex;flex-direction:column;flex:1;min-width:0;line-height:1.45"><span style="font-weight:600">{{ a.name }}</span><span style="font-size:12px;color:#5C636A;font-variant-numeric:tabular-nums">{{ a.unit }} · {{ a.desc }}</span></span>
-                <sc-if value="{{ a.followed }}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;font-weight:600;color:#1A4D2E;background:#E6EFE9;border-radius:3px;padding:2px 8px;flex:none"><span class="ico" style="--ico:url(./assets/icons/check.svg)"></span> ติดตามแล้ว {{ a.followedAt }}</span></sc-if>
-                <button onClick="{{ a.open }}" style="min-height:38px;padding:0 12px;border-radius:4px;border:1px solid #D1C4B6;background:#fff;color:#212529;cursor:pointer;font-size:13px;flex:none">ดูโครงการ</button>
-                <sc-if value="{{ a.canFollow }}" hint-placeholder-val="{{ false }}"><button onClick="{{ a.follow }}" style="min-height:38px;padding:0 14px;border-radius:4px;border:none;background:#E87722;color:#212529;cursor:pointer;font-size:13px;font-weight:600;flex:none" style-hover="background:#B8530A">ส่งข้อความติดตาม</button></sc-if>
+            <sc-for list="{{ g.shown }}" as="a" hint-placeholder-count="3">
+              <div style="display:flex;align-items:center;gap:14px;padding:12px 18px;border-top:1px solid #E8DFD5">
+                <span style="display:flex;flex-direction:column;flex:1;min-width:0;gap:2px"><span style="font-size:15px;font-weight:500">{{ a.name }}</span><span style="font-size:12px;color:#5C636A;font-variant-numeric:tabular-nums">{{ a.unit }} · {{ a.desc }}</span></span>
+                <sc-if value="{{ a.followed }}" hint-placeholder-val="{{ false }}"><span style="font-size:12px;font-weight:600;color:#1A4D2E;background:#E6EFE9;border-radius:4px;padding:3px 10px;flex:none"><span class="ico" style="--ico:url(./assets/icons/check.svg)"></span> ติดตามแล้ว {{ a.followedAt }}</span></sc-if>
+                <button onClick="{{ a.open }}" style="border:none;background:none;color:#5C636A;font-size:13px;cursor:pointer;padding:6px 4px;font-family:inherit;flex:none">ดูโครงการ</button>
+                <sc-if value="{{ a.canFollow }}" hint-placeholder-val="{{ false }}"><button onClick="{{ a.follow }}" style="border:1px solid #E87722;border-radius:4px;padding:6px 14px;background:#fff;color:#B8530A;cursor:pointer;font-size:13px;font-weight:600;flex:none;font-family:inherit" style-hover="background:#FFE3CC">ส่งข้อความติดตาม</button></sc-if>
               </div>
             </sc-for>
-            <sc-if value="{{ g.empty }}" hint-placeholder-val="{{ false }}"><div style="padding:14px 18px;font-size:13px;color:#1A4D2E"><span class="ico" style="--ico:url(./assets/icons/check.svg)"></span> ไม่มีรายการ</div></sc-if>
+            <sc-if value="{{ g.hasMore }}" hint-placeholder-val="{{ false }}"><div style="border-top:1px solid #E8DFD5;text-align:center"><button onClick="{{ g.toggle }}" style="border:none;background:none;padding:12px;color:#B8530A;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit">{{ g.moreLabel }}</button></div></sc-if>
+            <sc-if value="{{ g.empty }}" hint-placeholder-val="{{ false }}"><div style="padding:14px 18px;font-size:13px;color:#1A4D2E;border-top:1px solid #E8DFD5"><span class="ico" style="--ico:url(./assets/icons/check.svg)"></span> ไม่มีรายการ</div></sc-if>
           </section>
         </sc-for>
+      </div>
       </sc-if>
 
       <!-- ===== REPORT ===== -->
@@ -614,7 +652,7 @@ button:active{transform:scale(.98)}
   </div>
 
   <sc-if value="{{ hasModal }}" hint-placeholder-val="{{ false }}">
-    <div class="cam-overlay" style="position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:flex;align-items:center;justify-content:center;padding:24px">
+    <div class="cam-overlay" style="position:fixed;inset:0;background:rgba(62,39,35,.32);z-index:50;display:flex;align-items:center;justify-content:center;padding:24px">
       <div class="cam-pop" role="dialog" aria-modal="true" style="width:540px;max-width:100%;background:#fff;border-radius:6px;box-shadow:0 20px 50px rgba(0,0,0,.25);display:flex;flex-direction:column;overflow:hidden">
         <div style="padding:14px 22px;background:#E87722;font-weight:600;font-size:19px;color:#3E2723">{{ modal.title }}</div>
         <div style="padding:18px 22px 6px;display:flex;flex-direction:column;gap:12px">
@@ -637,8 +675,8 @@ button:active{transform:scale(.98)}
     </div>
   </sc-if>
   <sc-if value="{{ hasImp }}" hint-placeholder-val="{{ false }}">
-    <div class="cam-overlay" style="position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:55;display:flex;align-items:center;justify-content:center;padding:24px">
-      <div role="dialog" aria-modal="true" aria-label="นำเข้าข้อมูลเบิกจ่ายจาก Smart Office" style="width:760px;max-width:100%;max-height:calc(100vh - 48px);background:#fff;border-radius:6px;box-shadow:0 20px 50px rgba(0,0,0,.25);display:flex;flex-direction:column;overflow:hidden">
+    <div class="cam-overlay" style="position:fixed;inset:0;background:rgba(62,39,35,.32);z-index:55;display:flex;align-items:center;justify-content:center;padding:24px">
+      <div role="dialog" aria-modal="true" aria-label="นำเข้าข้อมูลเบิกจ่ายจาก Smart Office" style="width:960px;max-width:100%;max-height:calc(100vh - 48px);background:#fff;border-radius:6px;box-shadow:0 20px 50px rgba(0,0,0,.25);display:flex;flex-direction:column;overflow:hidden">
         <div style="padding:14px 22px;background:#E87722;font-weight:600;font-size:19px;color:#3E2723;flex:none">นำเข้าข้อมูลเบิกจ่ายจาก Smart Office</div>
         <div style="display:flex;align-items:center;gap:10px;padding:12px 22px;border-bottom:1px solid #E8DFD5;flex:none;flex-wrap:wrap">
           <sc-for list="{{ iv.steps }}" as="p" hint-placeholder-count="4">
@@ -663,8 +701,8 @@ button:active{transform:scale(.98)}
                   <span style="font-size:12px;color:#5C636A">ยังไม่พร้อมใช้งาน · รอยืนยันกับผู้พัฒนา Smart Office</span>
                 </div>
               </div>
-              <div style="display:flex;align-items:center;gap:10px;font-size:13px;color:#5C636A">ช่วงข้อมูล
-                <div style="position:relative;display:inline-block"><button onClick="{{ iv.ddRange.toggle }}" style="height:38px;min-width:{{ iv.ddRange.minW }};display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 10px 0 12px;border:1px solid #D1C4B6;border-radius:4px;background:#fff;color:#212529;font-size:14px;cursor:pointer;font-family:inherit;white-space:nowrap"><span>{{ iv.ddRange.label }}</span><span aria-hidden="true" style="display:inline-block;width:6px;height:6px;flex:none;margin-top:-3px;border-right:1.5px solid #5C636A;border-bottom:1.5px solid #5C636A;transform:rotate(45deg)"></span></button><sc-if value="{{ iv.ddRange.open }}" hint-placeholder-val="{{ false }}"><div onClick="{{ iv.ddRange.shut }}" style="position:fixed;inset:0;z-index:40"></div><div class="cam-pop" style="position:absolute;left:0;top:calc(100% + 6px);min-width:100%;background:#fff;border:1px solid #E8DFD5;border-radius:6px;box-shadow:0 8px 24px rgba(62,39,35,.14);padding:4px;z-index:41;display:flex;flex-direction:column;white-space:nowrap"><sc-for list="{{ iv.ddRange.opts }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" style="display:flex;justify-content:space-between;gap:18px;padding:8px 10px;border:none;border-radius:4px;background:{{ o.bg }};color:#212529;font-size:14px;cursor:pointer;text-align:left;font-family:inherit"><span>{{ o.label }}</span><span style="color:#B8530A;font-weight:700">{{ o.tick }}</span></button></sc-for></div></sc-if></div>
+              <div style="display:flex;align-items:flex-start;gap:10px;font-size:13px;color:#5C636A"><span style="height:38px;display:flex;align-items:center">ช่วงข้อมูล</span>
+                <div style="position:relative;display:inline-block"><button onClick="{{ iv.ddRange.toggle }}" style="height:38px;min-width:{{ iv.ddRange.minW }};display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 10px 0 12px;border:1px solid #D1C4B6;border-radius:4px;background:#fff;color:#212529;font-size:14px;cursor:pointer;font-family:inherit;white-space:nowrap"><span>{{ iv.ddRange.label }}</span><span aria-hidden="true" style="display:inline-block;width:6px;height:6px;flex:none;margin-top:-3px;border-right:1.5px solid #5C636A;border-bottom:1.5px solid #5C636A;transform:rotate(45deg)"></span></button><sc-if value="{{ iv.ddRange.open }}" hint-placeholder-val="{{ false }}"><div onClick="{{ iv.ddRange.shut }}" class="cam-catch" style="position:fixed;inset:0;z-index:40;background:rgba(62,39,35,.10);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)"></div><div class="cam-pop" style="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,calc(100vw - 48px));max-height:min(360px,60vh);overflow:auto;z-index:70;overscroll-behavior:contain;background:#fff;border:1px solid #E8DFD5;border-radius:6px;box-shadow:0 8px 24px rgba(62,39,35,.14);padding:4px;z-index:41;display:flex;flex-direction:column;white-space:nowrap"><sc-for list="{{ iv.ddRange.opts }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" style="display:flex;justify-content:space-between;gap:18px;padding:8px 10px;border:none;border-radius:4px;background:{{ o.bg }};color:#212529;font-size:14px;cursor:pointer;text-align:left;font-family:inherit"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ o.label }}</span><span style="color:#B8530A;font-weight:700">{{ o.tick }}</span></button></sc-for></div></sc-if></div>
               </div>
               <div onDragOver="{{ iv.onDragOver }}" onDrop="{{ iv.onDrop }}" style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:20px 16px;border:2px dashed #D1C4B6;border-radius:6px;background:#FDFCF8;text-align:center">
                 <sc-if value="{{ iv.noFile }}" hint-placeholder-val="{{ true }}">
@@ -746,15 +784,15 @@ button:active{transform:scale(.98)}
                 </sc-for>
               </div>
               <div style="border:1px solid #E8DFD5;border-radius:4px;overflow:auto;max-height:320px">
-                <div style="min-width:680px">
-                  <div style="display:grid;grid-template-columns:56px 128px 100px minmax(110px,1fr) 104px 128px;gap:8px;padding:0 12px;min-height:38px;align-items:center;background:#F7F3EC;color:#3E2723;border-bottom:1px solid #E8DFD5;font-size:12px;font-weight:600;position:sticky;top:0">
+                <div style="min-width:840px">
+                  <div style="display:grid;grid-template-columns:64px 124px 104px minmax(260px,1fr) 104px 130px;gap:8px;padding:0 12px;min-height:38px;align-items:center;background:#F7F3EC;color:#3E2723;border-bottom:1px solid #E8DFD5;font-size:12px;font-weight:600;position:sticky;top:0">
                     <span>วันที่</span><span>เลขที่เอกสาร</span><span>รหัสในไฟล์</span><span>โครงการที่จับคู่</span><span style="text-align:right">จำนวนเงิน</span><span>สถานะ</span>
                   </div>
                   <sc-for list="{{ iv.rows }}" as="r" hint-placeholder-count="6">
-                    <div style="display:grid;grid-template-columns:56px 128px 100px minmax(110px,1fr) 104px 128px;gap:8px;padding:6px 12px;min-height:44px;align-items:center;border-bottom:1px solid #E8DFD5;font-size:12px;background:{{ r.bg }}">
+                    <div style="display:grid;grid-template-columns:64px 124px 104px minmax(260px,1fr) 104px 130px;gap:8px;padding:6px 12px;min-height:44px;align-items:center;border-bottom:1px solid #E8DFD5;font-size:12px;background:{{ r.bg }}">
                       <span>{{ r.date }}</span><span style="font-family:monospace;font-size:11px;word-break:break-all">{{ r.doc }}</span><span style="font-family:monospace;font-size:11px;color:{{ r.codeC }}">{{ r.code }}</span>
                       <span style="min-width:0">
-                        <sc-if value="{{ r.isUn }}" hint-placeholder-val="{{ false }}"><div style="position:relative;display:inline-block"><button onClick="{{ r.fixDd.toggle }}" style="height:32px;min-width:{{ r.fixDd.minW }};display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 10px 0 12px;border:1px solid #D1C4B6;border-radius:4px;background:#fff;color:#212529;font-size:12px;cursor:pointer;font-family:inherit;white-space:nowrap"><span>{{ r.fixDd.label }}</span><span aria-hidden="true" style="display:inline-block;width:6px;height:6px;flex:none;margin-top:-3px;border-right:1.5px solid #5C636A;border-bottom:1.5px solid #5C636A;transform:rotate(45deg)"></span></button><sc-if value="{{ r.fixDd.open }}" hint-placeholder-val="{{ false }}"><div onClick="{{ r.fixDd.shut }}" style="position:fixed;inset:0;z-index:40"></div><div class="cam-pop" style="position:absolute;left:0;top:calc(100% + 6px);min-width:100%;background:#fff;border:1px solid #E8DFD5;border-radius:6px;box-shadow:0 8px 24px rgba(62,39,35,.14);padding:4px;z-index:41;display:flex;flex-direction:column;white-space:nowrap"><sc-for list="{{ r.fixDd.opts }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" style="display:flex;justify-content:space-between;gap:18px;padding:8px 10px;border:none;border-radius:4px;background:{{ o.bg }};color:#212529;font-size:12px;cursor:pointer;text-align:left;font-family:inherit"><span>{{ o.label }}</span><span style="color:#B8530A;font-weight:700">{{ o.tick }}</span></button></sc-for></div></sc-if></div></sc-if>
+                        <sc-if value="{{ r.isUn }}" hint-placeholder-val="{{ false }}"><div style="position:relative;display:block;width:100%"><button onClick="{{ r.fixDd.toggle }}" style="height:32px;width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 10px 0 12px;border:1px solid #D1C4B6;border-radius:4px;background:#fff;color:#212529;font-size:12px;cursor:pointer;font-family:inherit;white-space:nowrap"><span>{{ r.fixDd.label }}</span><span aria-hidden="true" style="display:inline-block;width:6px;height:6px;flex:none;margin-top:-3px;border-right:1.5px solid #5C636A;border-bottom:1.5px solid #5C636A;transform:rotate(45deg)"></span></button><sc-if value="{{ r.fixDd.open }}" hint-placeholder-val="{{ false }}"><div onClick="{{ r.fixDd.shut }}" class="cam-catch" style="position:fixed;inset:0;z-index:40;background:rgba(62,39,35,.10);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)"></div><div class="cam-pop" style="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,calc(100vw - 48px));max-height:min(360px,60vh);overflow:auto;z-index:70;overscroll-behavior:contain;background:#fff;border:1px solid #E8DFD5;border-radius:6px;box-shadow:0 8px 24px rgba(62,39,35,.14);padding:4px;z-index:41;display:flex;flex-direction:column;white-space:nowrap"><sc-for list="{{ r.fixDd.opts }}" as="o" hint-placeholder-count="3"><button onClick="{{ o.pick }}" style="display:flex;justify-content:space-between;gap:18px;padding:8px 10px;border:none;border-radius:4px;background:{{ o.bg }};color:#212529;font-size:12px;cursor:pointer;text-align:left;font-family:inherit"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ o.label }}</span><span style="color:#B8530A;font-weight:700">{{ o.tick }}</span></button></sc-for></div></sc-if></div></sc-if>
                         <sc-if value="{{ r.notUn }}" hint-placeholder-val="{{ true }}">{{ r.proj }}</sc-if>
                       </span>
                       <span style="text-align:right;font-variant-numeric:tabular-nums">{{ r.amt }}</span>
@@ -1030,6 +1068,33 @@ class Component extends DCLogic {
         confTip:QN[r.q]+' แผนที่ยืนยัน '+fmtB(r.conf)+' (แผนเดิม '+fmtB(r.plan)+')',
         actTip:QN[r.q]+(r.act==null?' ยังไม่ถึงไตรมาส':' เบิกจ่ายจริง '+fmtB(r.act)),
         tip:QN[r.q]+' '+QR[r.q]}});
+    // cumulative plan vs actual across the fiscal year (follows the unit filter through SX)
+    const cumRun=(()=>{let pc=0,ac=0;return [0,1,2,3].map(q=>{pc+=qrows[q].conf;if(q<cqi)ac+=qrows[q].act;return{q,plan:pc,act:q<cqi?ac:null};});})();
+    const cumMax=Math.max(1,...cumRun.map(r=>r.plan));
+    const cumTop=Math.ceil(cumMax/1e6)*1e6;
+    const cumX=[191,394,596,799];
+    const cumY=v=>(200-v/cumTop*160).toFixed(1);
+    const cumM=v=>(v/1e6).toFixed(2);
+    const cumPlanD=cumRun.map((r,i)=>(i?'L':'M')+cumX[r.q]+' '+cumY(r.plan)).join(' ');
+    const cumActD=cumRun.filter(r=>r.act!=null).map((r,i)=>(i?'L':'M')+cumX[r.q]+' '+cumY(r.act)).join(' ');
+    const cumPts=cumRun.map(r=>[cumX[r.q],+cumY(r.plan)]);
+    const cumActPts=cumRun.filter(r=>r.act!=null).map(r=>[cumX[r.q],+cumY(r.act)]);
+    const cumPath=pts=>pts.map((p,i)=>(i?'L':'M')+p[0]+' '+p[1]).join(' ');
+    const cumFill=pts=>pts.length?cumPath(pts)+' L'+pts[pts.length-1][0]+' 200 L'+pts[0][0]+' 200 Z':'';
+    const cumGridYs=[0,0.25,0.5,0.75,1].map(f=>+cumY(cumTop*f));
+    const cumSafeY=c=>{const ok=v=>cumGridYs.every(g=>Math.abs(g-v)>=9);for(const d of [0,-14,14,-28,28]){if(ok(c+d))return c+d;}return c;};
+    const cumPct=(v,base)=>(v/base*100).toFixed(2)+'%';
+    const cumTicks=[0,0.25,0.5,0.75,1].map(f=>({pos:'right:'+cumPct(900-78,900)+';top:'+cumPct(+cumY(cumTop*f),255),tf:'translateY(-50%)',txt:(cumTop*f/1e6).toFixed(1)}));
+    const cumPtLbls=cumRun.flatMap(r=>{const x=cumX[r.q];const out=[{pos:'right:'+cumPct(900-(x-10),900)+';top:'+cumPct(cumSafeY(+cumY(r.plan)-10),255),tf:'translateY(-50%)',txt:cumM(r.plan),c:'#3E2723'}];if(r.act!=null)out.push({pos:'left:'+cumPct(x+12,900)+';top:'+cumPct(cumSafeY(+cumY(r.act)+14),255),tf:'translateY(-50%)',txt:cumM(r.act),c:'#B8530A'});return out;});
+    const cumQLbls=cumRun.map(r=>({left:cumPct(cumX[r.q],900),name:QN[r.q],range:QR[r.q]}));
+    const cumNowShow=!!(isCur&&cqi>=0&&cqi<=3);
+    const cumNowLeft=cumNowShow?cumPct(cumX[cqi],900):'0%';
+    const cumNow=cumNowShow?'<line x1="'+cumX[cqi]+'" x2="'+cumX[cqi]+'" y1="40" y2="200" stroke="#E87722" stroke-width="1.5" stroke-dasharray="2 4" opacity="0.6"/>':'';
+    const cumGrid=cumGridYs.map(y=>'<line x1="90" x2="900" y1="'+y+'" y2="'+y+'" stroke="#EFE9E0"/>').join('');
+    const cumDots=cumRun.map(r=>{const x=cumX[r.q],py=+cumY(r.plan);let s='<circle cx="'+x+'" cy="'+py+'" r="5" fill="#fff" stroke="#5C636A" stroke-width="2"/>';if(r.act!=null){const ay=+cumY(r.act);s+='<circle cx="'+x+'" cy="'+ay+'" r="6" fill="#E87722" stroke="#fff" stroke-width="2"/>';}return s;}).join('');
+    const cumSvg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 255"><defs><linearGradient id="gPlan" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5C636A" stop-opacity="0.12"/><stop offset="1" stop-color="#5C636A" stop-opacity="0"/></linearGradient><linearGradient id="gAct" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E87722" stop-opacity="0.30"/><stop offset="1" stop-color="#E87722" stop-opacity="0"/></linearGradient></defs>'+cumGrid+'<path d="'+cumFill(cumPts)+'" fill="url(#gPlan)"/><path d="'+cumFill(cumActPts)+'" fill="url(#gAct)"/>'+cumNow+'<path d="'+cumPath(cumPts)+'" fill="none" stroke="#5C636A" stroke-width="2" stroke-dasharray="6 5" stroke-linecap="round" stroke-linejoin="round"/><path d="'+cumPath(cumActPts)+'" fill="none" stroke="#E87722" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>'+cumDots+'<line x1="90" x2="900" y1="200" y2="200" stroke="#D1C4B6"/></svg>';
+    const cumImg='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(cumSvg);
+    const cumCols=cumRun.map(r=>{const p=r.act!=null&&r.plan?r.act/r.plan*100:null;return{name:QN[r.q],range:QR[r.q],isCur:r.q===cqi&&isCur,bg:r.q===cqi&&isCur?'#FFF1E6':'#fff',plan:fmtB(r.plan),act:r.act==null?'ยังไม่ถึงไตรมาส':fmtB(r.act),pct:p==null?'':pctS(p)+' ของแผนสะสม',pctC:p==null?'#8A8F94':pctC(p)==='#E87722'?C.warn:pctC(p)}});
     const riskPool=SX.filter(x=>!x.it.closed&&met(x).conf>0).map(x=>({x,p:met(x).act/met(x).conf*100})).sort((a,b)=>a.p-b.p);
     const lowN=riskPool.filter(r=>r.p<50).length;
     const risk=riskPool.slice(0,5).filter(r=>r.p<80).map(({x,p})=>({name:x.it.name,unit:x.it.unit.n,toQ:qLabel,conf:fmt(met(x).conf),act:fmt(met(x).act),pct:pctS(p),barW:Math.min(p,100)+'%',c:pctC(p),open:open(x.it)}));
@@ -1119,7 +1184,9 @@ class Component extends DCLogic {
     const RULE={zero:'เกณฑ์: ไตรมาสที่ผ่านมาแล้วมีแผนเบิกจ่าย แต่ยอดเบิกจ่ายจริงเป็น 0 บาท · ข้อมูลจาก Smart Office',timing:'เกณฑ์: ไตรมาสที่วางแผนเบิกจ่ายเป็น 0 บาท และไตรมาสถัดไปเบิกจ่ายเกิน 130% ของแผนที่ยืนยัน',over:'เกณฑ์: ใช้จริงเกินงบจัดสรร หรือเบิกจ่ายในไตรมาสที่ผ่านมาเกินแผนที่ยืนยันมากกว่า 5%',near:'เกณฑ์: ใช้ไปแล้ว 90% ขึ้นไปของงบจัดสรร และโครงการยังไม่ปิด',under:'เกณฑ์: ไตรมาสที่ผ่านมาเบิกจ่ายต่ำกว่า 50% ของแผนที่ยืนยัน (แต่ไม่ใช่ 0 บาท)'};
     const alertKey=a=>a.g+a.x.it.id;
     const al={title:isAdmin?'การแจ้งเตือนและการติดตาม':'ข้อความและการแจ้งเตือน',
-      groups:Object.keys(GDEF).map(g=>{const its=aList.filter(a=>a.g===g).map(a=>{const f=S.followed[alertKey(a)];return{name:a.x.it.name,unit:a.x.it.unit.n,desc:a.desc,open:open(a.x.it),followed:!!f,followedAt:f?dS(f):'',canFollow:isAdmin,follow:()=>this.openMsg(a.x.it.unit,a.x.it,(g==='zero'?'โครงการนี้'+a.desc.split('·')[1]+' กรุณาแจ้งแผนการใช้เงิน':'กรุณาตรวจสอบ: '+a.desc),alertKey(a))}});return{...GDEF[g],rule:RULE[g],items:its,count:its.length,empty:!its.length}})};
+      groups:Object.keys(GDEF).map(g=>{const its=aList.filter(a=>a.g===g).map(a=>{const f=S.followed[alertKey(a)];return{name:a.x.it.name,unit:a.x.it.unit.n,desc:a.desc,open:open(a.x.it),followed:!!f,followedAt:f?dS(f):'',canFollow:isAdmin,follow:()=>this.openMsg(a.x.it.unit,a.x.it,(g==='zero'?'โครงการนี้'+a.desc.split('·')[1]+' กรุณาแจ้งแผนการใช้เงิน':'กรุณาตรวจสอบ: '+a.desc),alertKey(a))}});return{...GDEF[g],key:g,rule:RULE[g],items:its,count:its.length,empty:!its.length}})};
+    al.tiles=[{title:'ทั้งหมด',count:aList.length,pick:()=>this.setState({alertGroup:''}),on:!S.alertGroup}].concat(al.groups.map(g=>({title:({zero:'ไม่มีเบิกจ่าย',timing:'ไม่ตรงเวลา',over:'เกินแผน',near:'งบใกล้หมด',under:'ต่ำกว่าแผน'})[g.key],count:g.count,pick:()=>this.setState(s=>({alertGroup:s.alertGroup===g.key?'':g.key})),on:S.alertGroup===g.key}))).map(t=>({...t,fg:t.on?'#3E2723':'#5C636A',w:t.on?600:500,bg:t.on?'#FFFFFF':'transparent',sh:t.on?'0 0 0 1px #E8DFD5':'none',nc:t.on?'#B8530A':'#8A8F94'}));
+    al.groups=al.groups.filter(g=>!S.alertGroup||S.alertGroup===g.key).map(g=>{const open=!!(S.alertOpen&&S.alertOpen[g.key]);return{...g,shown:open?g.items:g.items.slice(0,3),hasMore:g.items.length>3,moreLabel:open?'แสดงน้อยลง':'ดูทั้งหมด '+g.items.length+' รายการ',toggle:()=>this.setState(s=>({alertOpen:{...(s.alertOpen||{}),[g.key]:!open}}))};});
     const myNotices=S.notices.filter(n=>isAdmin?true:scopeCode&&n.unit===scopeCode).slice().reverse();
     al.hasNotices=!!myNotices.length&&(isUnitRole||isAdmin);
     al.noticeTitle=isAdmin?'ข้อความที่ส่งถึงหน่วยงาน':'ข้อความจากงานแผน';
@@ -1242,7 +1309,7 @@ class Component extends DCLogic {
     const mo=S.modal;
     return{
       nav,roleOpts,user:R,nowLabel:dT(now),fyLabel:String(fy),cqLabel:isCur?QN[cqi]+' '+QR[cqi]:'ปิดปีแล้ว',cqName:isCur?QN[cqi]:'-',cqRange:isCur?QR[cqi]:'',prevQName:cqi>0&&cqi<4?QN[cqi-1]:'ไตรมาสก่อน',
-      goAlerts:()=>this.go('alerts'),sbGrid:(S.sbCollapsed?'64px':'240px')+' minmax(0,1fr)',sbShow:S.sbCollapsed?'none':'flex',sbJustify:'space-between',toggleSb:()=>this.setState(s=>({sbCollapsed:!s.sbCollapsed})),profileOpen:!!S.profileOpen,toggleProfile:()=>this.setState(s=>({profileOpen:!s.profileOpen})),ddYear,ddQf,ddUnit,closeProfile:()=>this.setState({profileOpen:false}),hasBell:bellCount>0,bellCount,
+      goAlerts:()=>this.go('alerts'),sbGrid:(S.sbCollapsed?'64px':'240px')+' minmax(0,1fr)',sbShow:S.sbCollapsed?'none':'flex',sbOp:S.sbCollapsed?'0':'1',sbBurgerOp:S.sbCollapsed?'0':'1',sbBurgerPe:S.sbCollapsed?'none':'auto',sbLogoLeft:S.sbCollapsed?'calc(50% - 18px)':'calc(100% - 48px)',sbLogoPe:S.sbCollapsed?'auto':'none',sbJustify:'space-between',toggleSb:()=>this.setState(s=>({sbCollapsed:!s.sbCollapsed})),profileOpen:!!S.profileOpen,toggleProfile:()=>this.setState(s=>({profileOpen:!s.profileOpen})),ddYear,ddQf,ddUnit,closeProfile:()=>this.setState({profileOpen:false}),hasBell:bellCount>0,bellCount,
       isDash:S.screen==='dash',isDetail:S.screen==='detail',isConfirm:S.screen==='confirm',isWindow:S.screen==='window',isReturn:S.screen==='return',isAlerts:S.screen==='alerts',isReport:S.screen==='report',
       isAdmin,isCurYear:isCur,notCurYear:!isCur,showBack:R.all&&!!S.unitView,backAll:()=>this.go('dash',{unitView:null}),scopeName:scopeU?scopeU.n:'ทุกหน่วยงาน',
       dashTitle:scopeU?scopeU.n:S.role==='exec'?'ภาพรวมงบประมาณวิทยาลัย':'ภาพรวมงบประมาณ ปีงบประมาณ '+fy,
@@ -1250,7 +1317,7 @@ class Component extends DCLogic {
       askImport:()=>this.impOpen(),hasImp,iv,
       yearVal:String(fy),onYear:e=>this.setState({year:+e.target.value,reportQ:undefined}),qfVal:String(S.qf),onQf:e=>this.setState({qf:e.target.value}),
       canPickUnit:!!R.all,unitList:UNITS,unitVal:S.unitView||'',onUnit:e=>this.go('dash',{unitView:e.target.value||null}),importAt:dT(LI.at),importNote:(isAdmin?'ข้อมูลเบิกจ่ายจาก Smart Office · นำเข้าล่าสุด ':'ข้อมูลเบิกจ่ายจาก Smart Office · งานแผนเป็นผู้นำเข้า · อัปเดตล่าสุด ')+dT(LI.at),
-      banner,kpis,qchart,ganttRows,ganttHead,ganttSub,scopeAll:!scopeCode,scopeOne:!!scopeCode,st,riskSub:lowN+' จาก '+riskPool.length+' โครงการเบิกจ่ายต่ำกว่า 50% ของแผนที่ยืนยัน ('+qLabel+')',risk,riskEmpty:!risk.length,
+      banner,kpis,qchart,cumImg,cumTicks,cumPtLbls,cumQLbls,cumNowShow,cumNowLeft,cumCols,ganttRows,ganttHead,ganttSub,scopeAll:!scopeCode,scopeOne:!!scopeCode,st,riskSub:lowN+' จาก '+riskPool.length+' โครงการเบิกจ่ายต่ำกว่า 50% ของแผนที่ยืนยัน ('+qLabel+')',risk,riskEmpty:!risk.length,
       goWindowOrConfirm:()=>this.go(isAdmin?'window':S.role==='unit'?'confirm':'dash'),tableTitle:dashMode==='unit'?'โครงการตามแผน / ไม่ตามแผน รายหน่วยงาน':'ภาพรวมตามประเภทหน่วยงาน',firstCol:dashMode==='unit'?'หน่วยงาน':'ประเภทหน่วยงาน',modeOpts,groupRows,projRows,projRowsN:projRows.length,
       d,showCode:S.showCode,toggleCode:()=>this.setState(s=>({showCode:!s.showCode})),goBack:()=>this.go(S.prev||'dash'),
       cf,qSteps,wn,reqs,reqN:reqs.length,reqEmpty:!reqs.length,unls,unlN:unls.length,unlEmpty:!unls.length,rt,al,rp,
